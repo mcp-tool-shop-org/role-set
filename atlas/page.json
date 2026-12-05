@@ -54,73 +54,30 @@
   "changes": {
     "fileCounts": {
       "added": 0,
-      "changed": 5,
+      "assigned": 0,
+      "changed": 1,
       "moved": 0,
-      "parts": 3,
-      "removed": 0
+      "parts": 1,
+      "removed": 0,
+      "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-11-11; 5 files changed content.",
+        "sentence": "Nothing structural changed since 2026-12-05; 1 file changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "15cb913eec06d8907db7ede8db1c95e6118e0605",
-      "generatedAt": "2026-11-11T22:37:59.911Z"
+      "commit": "173f2c34f9b2a447ffd0621fbd01482242f0f2b6",
+      "generatedAt": "2026-12-05T18:38:55.738Z"
     },
     "unchanged": true
   },
   "changesTogether": [
     {
-      "a": "src/role_set/mock.py",
-      "b": "src/role_set/runner.py",
-      "either": 8,
-      "partLabels": [
-        "src",
-        "src"
-      ],
-      "parts": [
-        "src",
-        "src"
-      ],
-      "relation": "inside",
-      "shared": 5
-    },
-    {
-      "a": "src/role_set/mock.py",
-      "b": "src/role_set/write.py",
-      "either": 8,
-      "partLabels": [
-        "src",
-        "src"
-      ],
-      "parts": [
-        "src",
-        "src"
-      ],
-      "relation": "inside",
-      "shared": 5
-    },
-    {
-      "a": "src/role_set/runner.py",
-      "b": "src/role_set/write.py",
-      "either": 9,
-      "partLabels": [
-        "src",
-        "src"
-      ],
-      "parts": [
-        "src",
-        "src"
-      ],
-      "relation": "inside",
-      "shared": 5
-    },
-    {
-      "a": "src/role_set/cli.py",
-      "b": "src/role_set/critic.py",
+      "a": "src/role_set/generate/build.py",
+      "b": "src/role_set/generate/recipes.py",
       "either": 11,
       "partLabels": [
         "src",
@@ -134,8 +91,38 @@
       "shared": 6
     },
     {
-      "a": "src/role_set/callcache.py",
-      "b": "tests/test_critic_eval.py",
+      "a": "src/role_set/mock.py",
+      "b": "tests/test_runner.py",
+      "either": 28,
+      "partLabels": [
+        "src",
+        "tests"
+      ],
+      "parts": [
+        "src",
+        "tests"
+      ],
+      "relation": "b-imports-a",
+      "shared": 14
+    },
+    {
+      "a": "src/role_set/readout.py",
+      "b": "tests/test_paid_run_data.py",
+      "either": 14,
+      "partLabels": [
+        "src",
+        "tests"
+      ],
+      "parts": [
+        "src",
+        "tests"
+      ],
+      "relation": "b-imports-a",
+      "shared": 7
+    },
+    {
+      "a": "src/role_set/generate/recipes.py",
+      "b": "tests/test_generate.py",
       "either": 12,
       "partLabels": [
         "src",
@@ -150,12 +137,12 @@
     }
   ],
   "changesTogetherNote": [
-    "2 files changed together with their own tests, as expected.",
+    "5 files changed together with their own tests, as expected.",
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 6 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since 23 source files reach 10 revisions and the floor had fallen; it rises back to 10 when 25 do."
   ],
-  "changesTogetherWithTests": 2,
-  "commit": "173f2c34f9b2a447ffd0621fbd01482242f0f2b6",
+  "changesTogetherWithTests": 5,
+  "commit": "7351feda94b95f8cf4d5364c5507d9ee33b1b4c5",
   "defaultBranch": "main",
   "derived": "9 parts, mostly Python (126 files), shell (9), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and PowerShell (1). Work enters through 4 doors; the busiest is CI, which reaches 3 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run role-set.",
   "doors": [
@@ -313,7 +300,7 @@
       "to": "src"
     }
   ],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generated": [
     {
       "fromRoot": true,
@@ -356,7 +343,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-05T18:38:55.738Z",
+  "generatedAt": "2026-12-05T19:36:12.894Z",
   "limits": [
     "8 imports could not be resolved: `scripts/batchdrift/replay.py` imports `pin_window`, which is no module on its import path and no declared dependency, twice; `scripts/colab/pin_window.py` imports `replay`, which is no module on its import path and no declared dependency; `tests/test_batchdrift.py` imports `build_requests60`, which is no module on its import path and no declared dependency; and 4 more.",
     "9 writes and 33 reads use paths built at run time and are not named here.",

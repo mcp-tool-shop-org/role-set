@@ -9,7 +9,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "56c91f712e2b84ddb9f860e7c0cc888cf819ed1c893baea4956667465fcace97",
+          "hash": "66f76b98e89013306d5aeb83f6e8837996d883eed14602e2c5cfe7dcdc1df32f",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -3745,6 +3745,58 @@
       "files": [
         {
           "hash": "60d96485607d3a8f78da34c4206d3c64d0119f463d0368602850a99c41e60336",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "defineConfig"
+                }
+              ],
+              "purl": "pkg:npm/astro",
+              "specifier": "astro/config",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40tailwindcss/vite",
+              "specifier": "@tailwindcss/vite",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40tailwindcss/vite"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/astro"
+            }
+          ],
           "path": "site/astro.config.mjs"
         },
         {
@@ -3766,6 +3818,38 @@
         {
           "constantOnly": true,
           "hash": "ee756dfba4122d2acc94a39b2555d9f200fff56a87a8c0b10f9cd01df26a8b62",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "docsLoader"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/loaders",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "docsSchema"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/schema",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
           "path": "site/src/content.config.ts"
         },
         {
@@ -3806,6 +3890,92 @@
         },
         {
           "hash": "4fb84a646c4d833c33f4058e1ed1775849e855c65e5adb7e45d2a633674bd603",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/BaseLayout.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Hero.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Section.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/FeatureGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 7,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/DataTable.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 8,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/CodeCardGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 9,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/ApiList.astro",
+              "typeOnly": false
+            }
+          ],
           "importOrder": [
             "site/src/styles/global.css",
             "site/src/site-config.ts"
@@ -3814,11 +3984,38 @@
             "site/src/site-config.ts",
             "site/src/styles/global.css"
           ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "site/src/pages/index.astro"
         },
         {
           "constantOnly": true,
           "hash": "9625dd9f115d9b2865db9d6f32375e8c733d616f3227bb6136f59bf97e9cc011",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "SiteConfig",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme",
+              "typeOnly": true
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "site/src/site-config.ts"
         },
         {
@@ -11198,6 +11395,7 @@
             "tests/test_write.py"
           ],
           "path": "tests/test_apply.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11239,6 +11437,7 @@
             "src/role_set/transport.py"
           ],
           "path": "tests/test_assemble.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11259,7 +11458,8 @@
             "src/role_set/autostart.py",
             "src/role_set/cli.py"
           ],
-          "path": "tests/test_autostart.py"
+          "path": "tests/test_autostart.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -11292,6 +11492,7 @@
             "tests/test_window_script.py"
           ],
           "path": "tests/test_batchdrift.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11340,6 +11541,7 @@
             "tests/test_waves.py"
           ],
           "path": "tests/test_callcache.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11362,6 +11564,7 @@
             "src/role_set/waves.py"
           ],
           "path": "tests/test_card_chain.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11379,6 +11582,7 @@
             "src/role_set/guards.py"
           ],
           "path": "tests/test_cards.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11432,6 +11636,7 @@
             "tests/test_proven.py"
           ],
           "path": "tests/test_cli.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11448,6 +11653,7 @@
             "tests/test_runner.py"
           ],
           "path": "tests/test_closed_form.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11461,6 +11667,7 @@
             "src/role_set/cost.py"
           ],
           "path": "tests/test_cost.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11476,7 +11683,8 @@
             "src/role_set/critic_control.py",
             "src/role_set/gates.py"
           ],
-          "path": "tests/test_critic_control.py"
+          "path": "tests/test_critic_control.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -11583,6 +11791,7 @@
             "tests/test_window_script.py"
           ],
           "path": "tests/test_critic_eval.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11622,7 +11831,8 @@
             "src/role_set/trait_steps.py",
             "tests/test_runner.py"
           ],
-          "path": "tests/test_critic_side.py"
+          "path": "tests/test_critic_side.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -11640,6 +11850,7 @@
             "tests/test_runner.py"
           ],
           "path": "tests/test_defects.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11689,6 +11900,7 @@
             "tests/conftest.py"
           ],
           "path": "tests/test_domains.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11729,6 +11941,7 @@
             "src/role_set/write.py"
           ],
           "path": "tests/test_exclusion.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11768,6 +11981,7 @@
             "src/role_set/write.py"
           ],
           "path": "tests/test_gates.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11815,6 +12029,7 @@
             "src/role_set/puzzle.py"
           ],
           "path": "tests/test_generate.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11850,6 +12065,7 @@
             "scripts/t11_catalogue.py"
           ],
           "path": "tests/test_generate_t11.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11895,6 +12111,7 @@
             "scripts/t12_catalogue.py"
           ],
           "path": "tests/test_generate_t12.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11913,6 +12130,7 @@
             "tests/test_runner.py"
           ],
           "path": "tests/test_glyphs_refusals.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11927,6 +12145,7 @@
             "src/role_set/guards.py"
           ],
           "path": "tests/test_guards.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -11954,6 +12173,7 @@
             "src/role_set/plan.py"
           ],
           "path": "tests/test_harvest_exemplars.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12000,6 +12220,7 @@
             "scripts/colab/pin_window.py"
           ],
           "path": "tests/test_hosted_gguf.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12020,6 +12241,7 @@
             "src/role_set/store.py"
           ],
           "path": "tests/test_ingest.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12035,6 +12257,7 @@
             "src/role_set/pack.py"
           ],
           "path": "tests/test_pack.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12078,6 +12301,7 @@
             "tests/test_runner.py"
           ],
           "path": "tests/test_paid_run_data.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12116,6 +12340,7 @@
             "src/role_set/waves.py"
           ],
           "path": "tests/test_perturb.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12157,6 +12382,7 @@
             "src/role_set/write.py"
           ],
           "path": "tests/test_pilot.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12190,6 +12416,7 @@
             "tests/test_runner.py"
           ],
           "path": "tests/test_pilot2_findings.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12225,6 +12452,7 @@
             "tests/test_runner.py"
           ],
           "path": "tests/test_pilot_findings.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12363,6 +12591,7 @@
             "tests/test_waves.py"
           ],
           "path": "tests/test_pin_window.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12410,6 +12639,7 @@
             "src/role_set/write.py"
           ],
           "path": "tests/test_plan.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12464,6 +12694,7 @@
             "src/role_set/write.py"
           ],
           "path": "tests/test_prompts_critic.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12493,6 +12724,7 @@
             "src/role_set/proven.py"
           ],
           "path": "tests/test_proven.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12558,6 +12790,7 @@
             "tests/test_runner.py"
           ],
           "path": "tests/test_puzzle.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12578,7 +12811,8 @@
             "src/role_set/cli.py",
             "src/role_set/puzzle_check.py"
           ],
-          "path": "tests/test_puzzle_check.py"
+          "path": "tests/test_puzzle_check.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -12606,6 +12840,7 @@
             "scripts/colab/preflight_window.py"
           ],
           "path": "tests/test_python_support.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12642,6 +12877,7 @@
             "tests/test_waves.py"
           ],
           "path": "tests/test_real_chain.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12691,6 +12927,7 @@
             "tests/test_waves.py"
           ],
           "path": "tests/test_rescore.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12711,6 +12948,7 @@
             "scripts/colab/pin_window.py"
           ],
           "path": "tests/test_rescore_window.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12767,6 +13005,7 @@
             "src/role_set/waves.py"
           ],
           "path": "tests/test_runner.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12793,6 +13032,7 @@
             "src/role_set/generate/select.py"
           ],
           "path": "tests/test_select.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12854,6 +13094,7 @@
             "src/role_set/write.py"
           ],
           "path": "tests/test_solvefirst.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12879,6 +13120,7 @@
             "src/role_set/puzzle_check.py"
           ],
           "path": "tests/test_span.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12919,6 +13161,7 @@
             "src/role_set/puzzle.py"
           ],
           "path": "tests/test_t10_variety.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12961,6 +13204,7 @@
             "scripts/toolcount/scorer.py"
           ],
           "path": "tests/test_toolcount.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -12978,6 +13222,7 @@
             "src/role_set/transport.py"
           ],
           "path": "tests/test_transport.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -13000,6 +13245,7 @@
             "scripts/colab/vm_gate.py"
           ],
           "path": "tests/test_vm_gate.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -13026,7 +13272,8 @@
             "src/role_set/runner.py",
             "tests/test_runner.py"
           ],
-          "path": "tests/test_warmup_and_critic_record.py"
+          "path": "tests/test_warmup_and_critic_record.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -13042,6 +13289,7 @@
             "src/role_set/waves.py"
           ],
           "path": "tests/test_wave_pins.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -13099,6 +13347,7 @@
             "tests/test_proven.py"
           ],
           "path": "tests/test_waves.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -13202,6 +13451,11 @@
             "scripts/colab/pin_window.py"
           ],
           "path": "tests/test_window_script.py",
+          "pytestStyle": true,
+          "selfRun": {
+            "in": "tests",
+            "run": "python test_window_script.py"
+          },
           "testFramework": "pytest"
         },
         {
@@ -13250,6 +13504,7 @@
             "tests/test_proven.py"
           ],
           "path": "tests/test_write.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         }
       ],
@@ -14040,9 +14295,9 @@
       "to": "src"
     }
   ],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "173f2c34f9b2a447ffd0621fbd01482242f0f2b6",
+    "commit": "7351feda94b95f8cf4d5364c5507d9ee33b1b4c5",
     "tracked": 228
   },
   "landings": [
@@ -15127,7 +15382,71 @@
       "writers": []
     }
   ],
+  "manifests": [
+    {
+      "name": "site",
+      "path": "site/package.json",
+      "private": true,
+      "role": "installed",
+      "roleFrom": "door CI, job test, step Audit the site's npm tree: npm ci in site",
+      "version": "0.0.1"
+    }
+  ],
   "overlaps": [],
+  "packageDependencies": [
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@astrojs/starlight",
+      "purl": "pkg:npm/%40astrojs/starlight",
+      "range": "^0.42.0",
+      "version": "0.42.6",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@mcptoolshop/site-theme",
+      "purl": "pkg:npm/%40mcptoolshop/site-theme",
+      "range": "^2.2.0",
+      "version": "2.2.0",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@tailwindcss/vite",
+      "purl": "pkg:npm/%40tailwindcss/vite",
+      "range": "^4.2.0",
+      "version": "4.3.3",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "astro",
+      "purl": "pkg:npm/astro",
+      "range": "^7.4.14",
+      "version": "7.4.14",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "tailwindcss",
+      "purl": "pkg:npm/tailwindcss",
+      "range": "^4.2.0",
+      "version": "4.3.3",
+      "versionFrom": "site/package-lock.json"
+    }
+  ],
+  "packageFacts": 1,
+  "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
   "testFiles": 76,
