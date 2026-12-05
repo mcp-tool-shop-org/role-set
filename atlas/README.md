@@ -1,6 +1,6 @@
 # role-set: how it works
 
-Mapped at 2026-11-11 from commit 15cb913 by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit 173f2c3 by Atlas 1.26.0.
 
 ## What this is
 
@@ -8,12 +8,9 @@ role-set plans every slot of a role-shaping batch, has a loopback model write on
 
 9 parts, mostly Python (126 files), shell (9), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and PowerShell (1). Work enters through 4 doors; the busiest is CI, which reaches 3 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run role-set.
 
-## What changed since 2026-11-08 (cfb6ce1)
+## What changed since 2026-11-11 (15cb913)
 
-- pyproject.toml is now also read by scripts/colab/lock_common.sh.
-- uv.lock is now also read by scripts/colab/lock_common.sh.
-- uv.lock.exclude-newer is now read by scripts/colab/lock_common.sh.
-- 5 files added and 2 changed content, across 4 parts.
+Nothing structural changed since 2026-11-11; 5 files changed content.
 
 ## What comes in
 
@@ -49,16 +46,17 @@ CI writes nothing this map can see.
 
 ## What tends to change together
 
-- **src/role_set/generate/build.py** and **src/role_set/generate/recipes.py** changed together in 6 of 11 commits, inside the src part.
-- **src/role_set/mock.py** and **tests/test_runner.py** changed together in 14 of 28 commits, and the tests part imports the src part.
-- **src/role_set/readout.py** and **tests/test_paid_run_data.py** changed together in 7 of 14 commits, and the tests part imports the src part.
-- **src/role_set/generate/recipes.py** and **tests/test_generate.py** changed together in 6 of 12 commits, and the tests part imports the src part.
+- **src/role_set/mock.py** and **src/role_set/runner.py** changed together in 5 of 8 commits, inside the src part.
+- **src/role_set/mock.py** and **src/role_set/write.py** changed together in 5 of 8 commits, inside the src part.
+- **src/role_set/runner.py** and **src/role_set/write.py** changed together in 5 of 9 commits, inside the src part.
+- **src/role_set/cli.py** and **src/role_set/critic.py** changed together in 6 of 11 commits, inside the src part.
+- **src/role_set/callcache.py** and **tests/test_critic_eval.py** changed together in 6 of 12 commits, and the tests part imports the src part.
 
-5 files changed together with their own tests, as expected.
+2 files changed together with their own tests, as expected.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
-Window: 180 days; a pair counts from 3 shared commits, since 23 source files reach 10 revisions and the floor had fallen; it rises back to 10 when 25 do.
+Window: 180 days; a pair counts from 3 shared commits, since 6 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
