@@ -2643,7 +2643,7 @@
           "path": "scripts/colab/relock.sh"
         },
         {
-          "hash": "9f759c647ecdc91d436c6bda1a64c85aca1cde094fdbab29a8c9fcf1b4daa66d",
+          "hash": "79b4cc99e177d63cf35e41fc49f8b6e33537f3ba8e19efea904c36b9c3af0716",
           "names": [
             "scripts/toolcount/__init__.py",
             "scripts/toolcount/compass_lists.py",
@@ -3748,11 +3748,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "db4520049c081c5cf93f3888faeb6f179e368c2e97c271972c0d3c61c600ce6c",
+          "hash": "84be0d7bafdb28aab09c8ad5e392e124d61cfdad793c690d4226b264af9b5062",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "3d6a0ba855f8b5fdd67cf410eca7311b73b2cc857a2758f8899d0b4c8e9528d9",
+          "hash": "0b160438385bead1ea3bcf51bd088c6fd3974229021a376667dab925ee301398",
           "path": "site/package.json"
         },
         {
@@ -11076,7 +11076,7 @@
           "testFramework": "pytest"
         },
         {
-          "hash": "dd5c900d9cf332b7c54873ed9826ea3337bcc3f94cb91923835fc26093fc4dfd",
+          "hash": "72a94c33776fe0393abdf6515867ca449222021cb3888add5d684b5b1cf57aab",
           "path": "tests/fake_colab/colab"
         },
         {
@@ -13138,12 +13138,19 @@
             "test_an_explicit_lower_margin_refuses_margin_too_small_before_any_vm",
             "test_an_under_read_rate_is_priced_at_the_max_rate_not_stretched",
             "test_an_unread_live_rate_refuses_rate_unread_after_its_polls_and_stops_the_session",
+            "test_cap_too_small_to_hold_stop_in_margin_refuses_before_colab_new",
             "test_card_rates_refusals_and_g4_margin_check",
             "test_copyback_synchronization_under_fast_writer_and_mid_call_watcher_interleaving",
             "test_each_role_sends_only_its_own_scoped_token_and_never_hf_token",
+            "test_every_trip_path_ends_in_a_bounded_stop_and_records_stop_path",
             "test_every_window_writes_an_outcome_draft_with_its_date_and_commit",
+            "test_existing_smoke_window_rehearsal_calls_colab_verbs_in_same_order",
             "test_gate_jsonl_records_vm_name_zone_and_pool_from_colab_sessions_for_every_try",
+            "test_gate_reject_stop_failure_keeps_session_open_so_trap_retries_stop",
             "test_gpu_window_requires_pin_high_mem_and_refuses_before_any_colab_call",
+            "test_hanging_colab_new_ignoring_sigterm_is_killed_within_limit_plus_grace",
+            "test_hanging_colab_stop_is_cut_at_its_bound_and_retried_once",
+            "test_held_open_lock_refuses_open_lock_timeout_before_colab_new",
             "test_hung_exec_after_pin_result_takes_exit_sequence_within_one_watch_interval_and_kills_exec",
             "test_journal_copyback_grows_lands_whole_scrubs_tokens_and_rejects_corrupt_or_truncated_pulls",
             "test_journal_copyback_survives_midrun_session_drop_and_resumes_byte_identically",
@@ -13153,8 +13160,10 @@
             "test_offrig_bench_stub_window_uploads_binary_and_gold_and_downloads_out_tar_and_ps",
             "test_open_lock_is_released_before_vm_gate_runs_and_preserves_neighbour_rate",
             "test_our_own_rate_rising_at_an_unchanged_count_trips_rate_above_max",
+            "test_pid_guard_rejects_zero_one_and_own_pgid_in_reap_and_end_window",
             "test_pin_gate_0_skips_the_gate",
             "test_pin_high_mem_asks_for_the_high_memory_shape_and_stays_off_the_vm",
+            "test_process_group_reap_kills_sigint_sigterm_ignoring_grandchild_across_paths",
             "test_rejected_gate_vms_are_counted_in_running_spend_and_deadline",
             "test_scrub_log_redacts_proxy_tokens_access_tokens_and_jwts_across_all_logs",
             "test_session_drop_after_new_journal_lines_runs_final_copyback_freezes_spend_and_closes_gone",
@@ -13172,9 +13181,10 @@
             "test_timed_out_or_nonzero_upload_and_new_fail_under_pipefail",
             "test_toolcount_role_uploads_toolcount_pkg_tar_and_forwards_its_sha256",
             "test_update_banner_is_silenced_and_stripped_so_idle_retry_fires",
+            "test_watcher_launcher_gone_skips_exec_reap_when_exec_already_finished",
             "test_watcher_orphan_reread_and_fetch_children_are_killed_by_pid_and_named_in_log"
           ],
-          "hash": "be8e51fa12482f393571b902389d9e51f6f5519e87732b696d5190dbda317285",
+          "hash": "a77705e00e5cea9087f6b4fd450d07bd42ce57151cf7a022d4ad5e99ed1767f2",
           "importOrder": [
             "tests/stub_llama.py",
             "scripts/toolcount/gen_registry.py",
@@ -14032,7 +14042,7 @@
   ],
   "engine": "1.26.0",
   "generatedFrom": {
-    "commit": "15cb913eec06d8907db7ede8db1c95e6118e0605",
+    "commit": "173f2c34f9b2a447ffd0621fbd01482242f0f2b6",
     "tracked": 228
   },
   "landings": [
