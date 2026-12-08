@@ -38,8 +38,6 @@ from track_a_slots import (  # noqa: E402
     DECIDED_VERDICTS,
     DEFAULT_DOMAINS,
     NON_T10_LESSONS,
-    PHASE4_CONTROLS,
-    PHASE4_F_ELIGIBLE,
     PILOT_USED_C_SLOTS,
     ROOT,
     USED_BEFORE_IDS,
@@ -522,7 +520,7 @@ def build_track_b_slots(
         selected_odd_sorted + selected_even_sorted,
         key=lambda x: _slot_order_key(x["id"]),
     )
-    lessons_used = [l for l in NON_T10_LESSONS if any(r["lesson"] == l for r in all_selected_sorted)]
+    lessons_used = [lesson for lesson in NON_T10_LESSONS if any(r["lesson"] == lesson for r in all_selected_sorted)]
     needs_novelty_check_count = sum(1 for r in all_selected_sorted if r["needs_novelty_check"])
 
     payload = {
@@ -543,7 +541,7 @@ def build_track_b_slots(
         "track_a_slots_sha256": ta_sha256,
         "pool_sha256": pool_sha256,
         "against_sha256": against_sha256,
-        "per_lesson_plan_sha256": {l: per_lesson_plan_sha256[l] for l in lessons_used},
+        "per_lesson_plan_sha256": {lesson: per_lesson_plan_sha256[lesson] for lesson in lessons_used},
         "exclusion_state_sha256": exclusion_sha256,
         "lessons": lessons_used,
         "excluded_lessons": ["T10"],

@@ -159,6 +159,17 @@ def load_manifest(pack_dir: Path) -> PackManifest:
         d = json.loads((pack_dir / "pack.json").read_text(encoding="utf-8"))
     except OSError as e:
         raise PackError(f"REFUSED: no pack.json in {pack_dir.name}; run pack sync first") from e
+    except (UnicodeDecodeError, ValueError) as e:
+        raise PackError(f"REFUSED: malformed pack.json in {pack_dir.name} ({type(e).__name__})") from e
+    if (
+        not isinstance(d, dict)
+        or not isinstance(d.get("role"), str)
+        or not isinstance(d.get("commit"), str)
+        or not isinstance(d.get("pack_sha256"), str)
+        or not isinstance(d.get("files"), dict)
+        or not all(isinstance(k, str) and isinstance(v, str) for k, v in d["files"].items())
+    ):
+        raise PackError(f"REFUSED: malformed pack.json fields in {pack_dir.name}")
     return PackManifest(role=d["role"], commit=d["commit"], files=d["files"], pack_sha256=d["pack_sha256"])
 
 
@@ -166,7 +177,19 @@ def verify(pack_dir: Path) -> PackManifest:
     """The files on disk must still hash to the manifest; a drifted pack is refused."""
 
     manifest = load_manifest(pack_dir)
-    files = {name: (pack_dir / name).read_text(encoding="utf-8") for name in manifest.files}
+    root = pack_dir.resolve()
+    files: dict[str, str] = {}
+    for name in manifest.files:
+        rel = Path(name)
+        if not name or rel.is_absolute() or ".." in rel.parts:
+            raise PackError(f"REFUSED: invalid pack file path {name!r}")
+        target = (pack_dir / rel).resolve()
+        if not target.is_relative_to(root):
+            raise PackError(f"REFUSED: pack file path escapes pack directory: {name!r}")
+        try:
+            files[name] = target.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as e:
+            raise PackError(f"REFUSED: cannot read pack file {name!r} ({type(e).__name__})") from e
     shas, whole = pack_hash(files)
     if whole != manifest.pack_sha256:
         changed = sorted(n for n in shas if shas[n] != manifest.files.get(n))

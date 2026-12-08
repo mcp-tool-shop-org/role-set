@@ -25,8 +25,8 @@ def _gates(mismatch=None, norm=True):
     if norm:
         m.norm = lambda x: " ".join(x.replace("**", "").replace("__", "").split())
     m.answer_format = types.SimpleNamespace(parse_answer=lambda reply: {
-        "verdict": next((l.split(":", 1)[1].strip() for l in reply.splitlines() if l.startswith("VERDICT:")), None),
-        "deciding": next((l.split(":", 1)[1].strip() for l in reply.splitlines() if l.startswith("DECIDING:")), None),
+        "verdict": next((ln.split(":", 1)[1].strip() for ln in reply.splitlines() if ln.startswith("VERDICT:")), None),
+        "deciding": next((ln.split(":", 1)[1].strip() for ln in reply.splitlines() if ln.startswith("DECIDING:")), None),
     })
     if mismatch is not None:
         m.critic_mismatch = mismatch
@@ -767,7 +767,6 @@ def test_runner_critic_pass_honours_verdict_prompt_and_refuses_malformed(tmp_pat
     from role_set.plan import Slot
     from role_set.prompts import load_pack
     from role_set.runner import Runner
-    from role_set.transport import Completion
     from role_set.write import trait_names_from_pack
 
     files = {

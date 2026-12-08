@@ -42,7 +42,7 @@ def test_mock_write_runs_a_whole_lesson_through_the_cli(pack_dir: Path, plan_fil
     rc = main(["write", "--plan", str(plan_file), "--pack", str(pack_dir), "--out", str(tmp_path / "o"), "--mock", "--concurrency", "2"])
     result = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
     assert rc == 0 and result["accepted"] == 40 and result["mock"] is True and result["out_dir"] == "mock"
-    rows = [json.loads(l) for l in (tmp_path / "o" / "mock" / "accepted.jsonl").read_text(encoding="utf-8").splitlines()]
+    rows = [json.loads(ln) for ln in (tmp_path / "o" / "mock" / "accepted.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(rows) == 40 and rows[0]["trait"] == "goes to the source"
     receipt = json.loads((tmp_path / "o" / "mock" / "receipts.jsonl").read_text(encoding="utf-8").splitlines()[0])
     assert receipt["mock"] is True and receipt["pack_commit"] == "abc1234" and receipt["plan_sha256"]
@@ -200,7 +200,7 @@ def test_mock_write_draws_from_a_pool_and_refuses_bad_exemplars(pack_dir: Path, 
     pool.write_text(json.dumps({"text": "## [1.0.0] - 2026-01-01\n- Added the thing.\n", "content_kind": "changelog",
                                 "source": {"repo": "x/y", "commit": "abc", "path": "CHANGELOG.md", "lines": "L1-L2", "licence": "MIT License"}}) + "\n", encoding="utf-8")
     result = run(WriteConfig(plan=plan_file, pack=pack_dir, out=tmp_path / "o", mock=True, pool=pool))
-    rows = [json.loads(l) for l in (tmp_path / "o" / "mock" / "accepted.jsonl").read_text(encoding="utf-8").splitlines()]
+    rows = [json.loads(ln) for ln in (tmp_path / "o" / "mock" / "accepted.jsonl").read_text(encoding="utf-8").splitlines()]
     assert result["accepted"] == 40 and any(r["key_basis"] == "source" for r in rows)
     with pytest.raises(WriteRefused, match="cannot read|held out"):
         run(WriteConfig(plan=plan_file, pack=pack_dir, out=tmp_path / "o2", mock=True, exemplar_repo=tmp_path, exemplar_commit="abc1234", exemplar_files=("nope.jsonl",)))

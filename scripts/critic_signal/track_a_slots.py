@@ -36,7 +36,7 @@ ALL_LESSONS: tuple[str, ...] = (
     "T15",
     "T18",
 )
-NON_T10_LESSONS: tuple[str, ...] = tuple(l for l in ALL_LESSONS if l != "T10")
+NON_T10_LESSONS: tuple[str, ...] = tuple(lesson for lesson in ALL_LESSONS if lesson != "T10")
 PHASE4_LESSONS: tuple[str, ...] = (
     "T02",
     "T03",
@@ -49,8 +49,8 @@ PHASE4_LESSONS: tuple[str, ...] = (
     "T15",
     "T18",
 )
-PHASE4_NON_T10_LESSONS: tuple[str, ...] = tuple(l for l in PHASE4_LESSONS if l != "T10")
-UNUSED_LESSONS: tuple[str, ...] = tuple(l for l in NON_T10_LESSONS if l not in PHASE4_NON_T10_LESSONS)
+PHASE4_NON_T10_LESSONS: tuple[str, ...] = tuple(lesson for lesson in PHASE4_LESSONS if lesson != "T10")
+UNUSED_LESSONS: tuple[str, ...] = tuple(lesson for lesson in NON_T10_LESSONS if lesson not in PHASE4_NON_T10_LESSONS)
 
 PILOT_USED_C_SLOTS: tuple[str, ...] = ("T02-C-01", "T02-C-08")
 PHASE4_F_ELIGIBLE: tuple[str, ...] = (
@@ -264,8 +264,8 @@ def census_for_seed(
 
     # Re-verify every selected slot directly against role-set's plan_batch and slot_flaw
     by_lesson_plan = {
-        l: {s.id: s for s in plan_batch({l: VERIFIER_SIDES[l]}, seed=plan_seed)}
-        for l in NON_T10_LESSONS
+        lesson: {s.id: s for s in plan_batch({lesson: VERIFIER_SIDES[lesson]}, seed=plan_seed)}
+        for lesson in NON_T10_LESSONS
     }
     for c in selected_odd:
         if c.lesson == "T10" or c.slot_id.startswith("T10-"):
@@ -294,7 +294,7 @@ def census_for_seed(
     selected_odd_sorted = sorted(selected_odd, key=lambda x: _slot_order_key(x.slot_id))
     selected_even_sorted = sorted(selected_even, key=lambda x: _slot_order_key(x.slot_id))
     all_selected_sorted = sorted(selected_odd_sorted + selected_even_sorted, key=lambda x: _slot_order_key(x.slot_id))
-    lessons_used = [l for l in NON_T10_LESSONS if any(c.lesson == l for c in all_selected_sorted)]
+    lessons_used = [lesson for lesson in NON_T10_LESSONS if any(c.lesson == lesson for c in all_selected_sorted)]
 
     return {
         "plan_seed": plan_seed,

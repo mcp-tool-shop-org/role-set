@@ -38,8 +38,8 @@ def _gates(refuse_ids=(), against=None, role_words=()):
     m.norm = lambda x: " ".join(x.replace("**", "").replace("__", "").split())
     m.critic_mismatch = lambda key, critic, material: not ({" ".join(x.split()) for x in key} & {" ".join(x.split()) for x in critic})
     m.answer_format = types.SimpleNamespace(parse_answer=lambda reply: {
-        "verdict": next((l.split(":", 1)[1].strip() for l in reply.splitlines() if l.startswith("VERDICT:")), None),
-        "deciding": next((l.split(":", 1)[1].strip() for l in reply.splitlines() if l.startswith("DECIDING:")), None),
+        "verdict": next((ln.split(":", 1)[1].strip() for ln in reply.splitlines() if ln.startswith("VERDICT:")), None),
+        "deciding": next((ln.split(":", 1)[1].strip() for ln in reply.splitlines() if ln.startswith("DECIDING:")), None),
     })
     return Gates(module=m, version="1.1.0", sha256="g" * 64)
 
@@ -67,9 +67,9 @@ def test_a_whole_lesson_runs_end_to_end_with_the_mock(tmp_path: Path):
     slots = plan_lesson("T02", SIDES, seed=0)
     outcomes = r.run(slots)
     assert all(o.accepted for o in outcomes), [(o.slot_id, o.refusals) for o in outcomes if not o.accepted]
-    rows = [json.loads(l) for l in (tmp_path / "out" / "accepted.jsonl").read_text(encoding="utf-8").splitlines()]
+    rows = [json.loads(ln) for ln in (tmp_path / "out" / "accepted.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(rows) == 40 and {x["kind"] for x in rows} == set("ABCDE")
-    receipts = [json.loads(l) for l in (tmp_path / "out" / "receipts.jsonl").read_text(encoding="utf-8").splitlines()]
+    receipts = [json.loads(ln) for ln in (tmp_path / "out" / "receipts.jsonl").read_text(encoding="utf-8").splitlines()]
     assert receipts[0]["gates"]["version"] == "1.1.0" and receipts[0]["writer_revision"] == "deadbeef"
     status = json.loads((tmp_path / "out" / "status.json").read_text(encoding="utf-8"))
     assert status["accepted"] == 40 and status["dropped"] == 0 and status["critic_agreement"] == 1.0
@@ -194,7 +194,7 @@ def test_interleave_reaches_every_lesson_and_kind_first_and_puts_b_last():
     t2, t3 = plan_lesson("T02", SIDES, seed=0), plan_lesson("T03", SIDES, seed=0)
     order = interleave(t2 + t3)
     first = [(s.lesson, s.kind) for s in order[:10]]
-    assert first == [(l, k) for k in "ACDEB" for l in ("T02", "T03")]
+    assert first == [(lesson, k) for k in "ACDEB" for lesson in ("T02", "T03")]
     assert sorted(s.id for s in order) == sorted(s.id for s in t2 + t3)
     assert [s.id for s in order if s.lesson == "T02" and s.kind == "A"] == [s.id for s in t2 if s.kind == "A"]
 
@@ -467,7 +467,7 @@ def test_r10_twin_verdict_check_and_void_retry_and_journal(tmp_path: Path):
             if len(verdict_asks) == 3:
                 # Retry of twin verdict returns matching verdict but a completely unrelated DECIDING line; twin check compares verdict only.
                 c = base_critic(messages, **kw)
-                verdict_line = next(l for l in c.text.splitlines() if l.startswith("VERDICT:"))
+                verdict_line = next(ln for ln in c.text.splitlines() if ln.startswith("VERDICT:"))
                 return types.SimpleNamespace(
                     text=f"{verdict_line}\nDECIDING: \"unrelated line not in material\"\nESCALATE: no",
                     prompt_tokens=1,
@@ -480,10 +480,10 @@ def test_r10_twin_verdict_check_and_void_retry_and_journal(tmp_path: Path):
     r.critic = journal.wrap("critic", void_then_different_deciding)
     out = r.run_slot(apply_slot)
     assert out.accepted and len(verdict_asks) == 3
-    drafts = [json.loads(l) for l in (tmp_path / "ok" / "out" / "drafts.jsonl").read_text(encoding="utf-8").splitlines()]
+    drafts = [json.loads(ln) for ln in (tmp_path / "ok" / "out" / "drafts.jsonl").read_text(encoding="utf-8").splitlines()]
     checks = [c["check"] for c in drafts[0]["critic"]]
     assert "twin_verdict" in checks
-    j_rows = [json.loads(l) for l in (tmp_path / "ok" / "calls-journal.jsonl").read_text(encoding="utf-8").splitlines()]
+    j_rows = [json.loads(ln) for ln in (tmp_path / "ok" / "calls-journal.jsonl").read_text(encoding="utf-8").splitlines()]
     assert any(j.get("check") == "twin_verdict" for j in j_rows)
 
     # A twin verdict mismatch refuses the draft with VERDICT_MISMATCH.

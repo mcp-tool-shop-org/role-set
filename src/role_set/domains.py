@@ -41,8 +41,14 @@ class DomainTable:
 
 
 def _entries(items, where: str, digits: int | None = None) -> tuple[dict, ...]:
+    if items is None:
+        return ()
+    if not isinstance(items, list):
+        raise DomainTableError(f"REFUSED: {where} must be a list")
     out = []
-    for e in items or []:
+    for e in items:
+        if not isinstance(e, dict):
+            raise DomainTableError(f"REFUSED: {where} entry must be a JSON object")
         code, title = str(e.get("code") or ""), str(e.get("title") or "").strip()
         if not CODE_RE.fullmatch(code) or (digits and len(code) != digits):
             raise DomainTableError(f"REFUSED: {where} has a bad NAICS code {code!r}")
@@ -55,9 +61,16 @@ def _entries(items, where: str, digits: int | None = None) -> tuple[dict, ...]:
 
 
 def load(path: Path) -> DomainTable:
-    raw = path.read_bytes()
-    data = json.loads(raw.decode("utf-8"))
-    src = data.get("source") or {}
+    try:
+        raw = path.read_bytes()
+        data = json.loads(raw.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as e:
+        raise DomainTableError(f"REFUSED: cannot read domain table ({type(e).__name__})") from e
+    if not isinstance(data, dict):
+        raise DomainTableError("REFUSED: the domain table must be a JSON object")
+    src = data.get("source")
+    if not isinstance(src, dict):
+        src = {}
     if src.get("registry_id") != REGISTRY_ID:
         raise DomainTableError(f"REFUSED: the domain table's source must carry registry_id {REGISTRY_ID}")
     if not str(src.get("url") or "").startswith(SOURCE_HOSTS):
@@ -67,7 +80,9 @@ def load(path: Path) -> DomainTable:
     subsectors = _entries(data.get("subsectors"), "subsectors", digits=3)
     if not subsectors:
         raise DomainTableError("REFUSED: the domain table has no subsectors")
-    esc = data.get("escalate") or {}
+    esc = data.get("escalate")
+    if not isinstance(esc, dict):
+        esc = {}
     if set(esc) != set(ESCALATE_DOMAINS):
         raise DomainTableError(f"REFUSED: the ESCALATE mapping must cover exactly {', '.join(ESCALATE_DOMAINS)}")
     escalate = {d: _entries(esc[d], f"escalate {d}") for d in ESCALATE_DOMAINS}

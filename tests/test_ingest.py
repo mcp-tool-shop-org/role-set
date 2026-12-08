@@ -58,13 +58,16 @@ def test_ingest_accepts_clean_rows_and_is_idempotent(receipts: Path, tmp_path: P
     again = ingest(receipts, db, questions=QUESTIONS)
     assert (again.accepted, again.duplicates) == (0, 3)
     conn = open_store(db)
-    assert counts(conn) == {"quiz_rows": 2, "diagnostics_rows": 1, "voided_rounds": [], "ingests": 2}
-    stored = conn.execute("SELECT trace_present, stuck, payload FROM receipts_quiz ORDER BY id").fetchall()
-    assert [row["trace_present"] for row in stored] == [1, 0] and stored[0]["stuck"] == 1
-    assert json.loads(stored[0]["payload"])["ledger_state"]["box"] == 1
-    void_round(conn, 2, "bad adapter")
-    assert voided_rounds(conn) == {2}
-    assert counts(conn)["quiz_rows"] == 0
+    try:
+        assert counts(conn) == {"quiz_rows": 2, "diagnostics_rows": 1, "voided_rounds": [], "ingests": 2}
+        stored = conn.execute("SELECT trace_present, stuck, payload FROM receipts_quiz ORDER BY id").fetchall()
+        assert [row["trace_present"] for row in stored] == [1, 0] and stored[0]["stuck"] == 1
+        assert json.loads(stored[0]["payload"])["ledger_state"]["box"] == 1
+        void_round(conn, 2, "bad adapter")
+        assert voided_rounds(conn) == {2}
+        assert counts(conn)["quiz_rows"] == 0
+    finally:
+        conn.close()
 
 
 def test_ingest_refuses_held_out_rows_with_reasons(receipts: Path, tmp_path: Path):
@@ -90,7 +93,10 @@ def test_ingest_refuses_held_out_rows_with_reasons(receipts: Path, tmp_path: Pat
     assert codes == ["SEALED", "DEV", "DEV", "INTERVIEW", "INTERVIEW", "ARM", "DEV", "PATH", "SCHEMA", "SHAPE", "SHAPE", "SHAPE", "INTERVIEW", "JSON"]
     assert r.accepted == 1
     conn = open_store(tmp_path / "role.db")
-    rec = conn.execute("SELECT accepted, refused, refusals FROM ingests").fetchone()
+    try:
+        rec = conn.execute("SELECT accepted, refused, refusals FROM ingests").fetchone()
+    finally:
+        conn.close()
     assert (rec["accepted"], rec["refused"]) == (1, 14) and json.loads(rec["refusals"])[0]["code"] == "SEALED"
 
 
@@ -101,7 +107,10 @@ def test_dev_between_stages_needs_the_flag_and_an_amendment(receipts: Path, tmp_
     r = ingest(receipts, tmp_path / "role.db", questions=QUESTIONS, allow_dev=True, amendment="2026-11-01-dev-steer")
     assert r.accepted == 1
     conn = open_store(tmp_path / "role.db")
-    assert conn.execute("SELECT amendment FROM ingests").fetchone()[0] == "2026-11-01-dev-steer"
+    try:
+        assert conn.execute("SELECT amendment FROM ingests").fetchone()[0] == "2026-11-01-dev-steer"
+    finally:
+        conn.close()
 
 
 def test_receipts_dir_shape_and_deny_list(tmp_path: Path):

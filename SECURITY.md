@@ -2,9 +2,10 @@
 
 ## Reporting
 
-Report a vulnerability privately through GitHub's security advisories on this
-repository, or by email to 64996768+mcp-tool-shop@users.noreply.github.com. Please do
-not open a public issue for it.
+Report a vulnerability privately through
+[GitHub Security Advisories](https://github.com/mcp-tool-shop-org/role-set/security/advisories/new)
+on this repository, or by email to `64996768+mcp-tool-shop@users.noreply.github.com`.
+Please do not open a public issue for it.
 
 We aim to acknowledge a report within 48 hours, judge its severity within 7 days,
 and ship a fix within 30 days.

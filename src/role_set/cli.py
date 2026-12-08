@@ -298,14 +298,20 @@ def _ingest(args: argparse.Namespace) -> int:
 
 def _store_status(args: argparse.Namespace) -> int:
     conn = open_store(Path(args.store))
-    print(json.dumps(counts(conn)))
+    try:
+        print(json.dumps(counts(conn)))
+    finally:
+        conn.close()
     return 0
 
 
 def _store_void(args: argparse.Namespace) -> int:
     conn = open_store(Path(args.store))
-    void_round(conn, args.round, args.reason)
-    print(json.dumps(counts(conn)))
+    try:
+        void_round(conn, args.round, args.reason)
+        print(json.dumps(counts(conn)))
+    finally:
+        conn.close()
     return 0
 
 
