@@ -164,7 +164,7 @@ def test_every_trait_with_sides_plans_on_its_own(tmp_path: Path):
 def test_plan_lesson_t10_buffers_writes_slots_and_sha256(tmp_path: Path, capsys):
     import hashlib
 
-    from role_set import domains, frames, solvefirst
+    from role_set import domains, frames
     from role_set.plan import Slot
 
     out = tmp_path / "t10-buffered.json"

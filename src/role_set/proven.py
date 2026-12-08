@@ -78,19 +78,39 @@ def require_terms(entry: dict, where: str) -> dict:
 def load(path: Path) -> ProvenList:
     """The list, with every entry's terms record checked. A duplicate name is refused."""
 
-    raw = path.read_bytes()
-    data = json.loads(raw.decode("utf-8"))
+    try:
+        raw = path.read_bytes()
+        data = json.loads(raw.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as e:
+        raise GuardError(f"REFUSED: cannot read proven model list ({type(e).__name__})") from e
+    if not isinstance(data, dict):
+        raise GuardError("REFUSED: proven model list must be a JSON object")
     out: dict[str, dict[str, dict]] = {"writers": {}, "critics": {}}
     for where in ("writers", "critics"):
-        for entry in data.get(where, []):
+        entries = data.get(where, [])
+        if not isinstance(entries, list):
+            raise GuardError(f"REFUSED: proven model list '{where}' must be a list")
+        for entry in entries:
+            if not isinstance(entry, dict):
+                raise GuardError(f"REFUSED: each {where[:-1]} entry must be a JSON object")
             require_terms(entry, where[:-1])
             name = entry["served_as"].strip()
             if name in out[where]:
                 raise GuardError(f"REFUSED: {name} is listed twice among the {where}")
             out[where][name] = entry
-    return ProvenList(writers=out["writers"], critics=out["critics"], server=data.get("llama_server") or {},
+    server = data.get("llama_server")
+    if server is None:
+        server = {}
+    elif not isinstance(server, dict):
+        raise GuardError("REFUSED: llama_server must be a JSON object")
+    builds = data.get("llama_server_builds")
+    if builds is None:
+        builds = []
+    elif not isinstance(builds, list) or not all(isinstance(b, dict) for b in builds):
+        raise GuardError("REFUSED: llama_server_builds must be a list of JSON objects")
+    return ProvenList(writers=out["writers"], critics=out["critics"], server=server,
                       sha256=hashlib.sha256(raw).hexdigest(),
-                      server_builds=tuple(data.get("llama_server_builds") or ()))
+                      server_builds=tuple(builds))
 
 
 def require_pinned(entry: dict, measured_sha256: str | None) -> dict:
@@ -153,7 +173,7 @@ def require_other_family(writer: dict, critic: dict) -> None:
 
 
 def require_partition(partition: str | None) -> str:
-    p = (partition or "").strip()
+    p = partition.strip() if isinstance(partition, str) else ""
     if not PARTITION_RE.fullmatch(p):
         raise GuardError(f"REFUSED: --partition must be production or trial:<name>, got {partition!r}")
     return p

@@ -378,8 +378,6 @@ def test_the_last_wave_holds_the_whole_batch_and_its_models(pack_dir: Path, plan
     """Argon §9.4 #8: after write -> critique (-> rewrite -> critique), the wave that leaves nothing pending holds every
     accepted row of the batch, its receipts and the B models sidecar, and reports the batch's counts."""
 
-    import role_set.write as w
-    from functools import partial
 
     from role_set.mock import MockCritic
 

@@ -90,7 +90,10 @@ def parse_questions(source: str, *, expected_sha_prefix: str | None = None) -> l
     m = re.search(r"^QUESTIONS\s*=\s*(\[.*?^\])", source, re.M | re.S)
     if not m:
         raise IngestError("REFUSED: no QUESTIONS list found in the interview file")
-    questions = ast.literal_eval(m.group(1))
+    try:
+        questions = ast.literal_eval(m.group(1))
+    except (SyntaxError, ValueError, TypeError) as e:
+        raise IngestError(f"REFUSED: QUESTIONS is not a valid literal list ({type(e).__name__})") from e
     if not isinstance(questions, list) or not all(isinstance(q, str) for q in questions) or len(questions) != 12:
         raise IngestError("REFUSED: QUESTIONS is not a list of twelve strings")
     sha = hashlib.sha256(json.dumps(questions).encode()).hexdigest()
@@ -137,12 +140,13 @@ def check_row(row: dict, *, path_round: int, path_arm: str, path_seed: int, ques
     if "q" in row or "sitting" in row:
         return ("INTERVIEW", "row carries the pre-interview's fields (q or sitting)")
     src = row.get("source")
-    if src not in SOURCES:
+    if not isinstance(src, str) or src not in SOURCES:
         return ("SOURCE", f"source {src!r} is outside the closed list")
     if src == "dev_between_stages" and not allow_dev:
         return ("DEV", "dev_between_stages rows need --dev-between-stages with a dated amendment")
-    if row.get("arm") not in ARMS:
-        return ("ARM", f"arm {row.get('arm')!r} is not ROLE or NO-ROLE")
+    arm = row.get("arm")
+    if not isinstance(arm, str) or arm not in ARMS:
+        return ("ARM", f"arm {arm!r} is not ROLE or NO-ROLE")
     for key in ("round", "seed"):
         if not isinstance(row.get(key), int) or isinstance(row.get(key), bool):
             return ("SHAPE", f"{key} must be an integer")
@@ -181,27 +185,29 @@ def ingest(receipts: Path, store_path: Path, *, questions: list[str], allow_dev:
     if not files:
         raise IngestError("REFUSED: no .jsonl receipts in the directory")
     conn = open_store(store_path)
-    ingest_id = begin_ingest(conn, receipts.name, amendment)
-    accepted = duplicates = 0
-    refusals: list[Refusal] = []
-    for f in files:
-        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-            if not line.strip():
-                continue
-            try:
-                row = json.loads(line)
-            except json.JSONDecodeError as e:
-                refusals.append(Refusal(f.name, n, "JSON", str(e)[:120]))
-                continue
-            bad = check_row(row, path_round=path_round, path_arm=path_arm, path_seed=path_seed, question_shingles=q_shingles, allow_dev=allow_dev)
-            if bad:
-                refusals.append(Refusal(f.name, n, bad[0], bad[1]))
-                continue
-            fresh = insert_diagnostics(conn, ingest_id, row) if row["source"] == "diagnostics" else insert_quiz(conn, ingest_id, row)
-            if fresh:
-                accepted += 1
-            else:
-                duplicates += 1
-    finish_ingest(conn, ingest_id, files=len(files), accepted=accepted, refused=len(refusals), refusals=[r.as_dict() for r in refusals])
-    conn.close()
+    try:
+        ingest_id = begin_ingest(conn, receipts.name, amendment)
+        accepted = duplicates = 0
+        refusals: list[Refusal] = []
+        for f in files:
+            for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except json.JSONDecodeError as e:
+                    refusals.append(Refusal(f.name, n, "JSON", str(e)[:120]))
+                    continue
+                bad = check_row(row, path_round=path_round, path_arm=path_arm, path_seed=path_seed, question_shingles=q_shingles, allow_dev=allow_dev)
+                if bad:
+                    refusals.append(Refusal(f.name, n, bad[0], bad[1]))
+                    continue
+                fresh = insert_diagnostics(conn, ingest_id, row) if row["source"] == "diagnostics" else insert_quiz(conn, ingest_id, row)
+                if fresh:
+                    accepted += 1
+                else:
+                    duplicates += 1
+        finish_ingest(conn, ingest_id, files=len(files), accepted=accepted, refused=len(refusals), refusals=[r.as_dict() for r in refusals])
+    finally:
+        conn.close()
     return IngestResult(ingest_id=ingest_id, files=len(files), accepted=accepted, duplicates=duplicates, refusals=refusals)

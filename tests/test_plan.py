@@ -4,9 +4,6 @@ from pathlib import Path
 import pytest
 
 from role_set.cli import VERIFIER_SIDES
-from role_set.write import trait_names_from_pack
-
-REPO_ROOT = Path(__file__).resolve().parents[1]
 from role_set.domains import assign as assign_domains, load as load_naics
 from role_set.gates import load_gates
 from role_set.mock import MockCritic, MockWriter, mock_excerpts
@@ -27,6 +24,9 @@ from role_set.plan import (
 )
 from role_set.runner import Runner
 from role_set.solvefirst import assign as assign_solvefirst, load_packs, lock_skeletons
+from role_set.write import trait_names_from_pack
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 SIDES = ("quotes the source", "stops at the source")
 

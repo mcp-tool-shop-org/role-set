@@ -43,19 +43,14 @@ from scripts.toolcount import (
     RND_PROXY_COMMIT,
     STUDY_ID,
     SYSTEM_PROMPT,
-    TOOL_COMPASS_COMMIT,
     TOOL_COUNTS,
 )
-from scripts.toolcount.compass_lists import build_compass_lists
 from scripts.toolcount.gen_registry import (
-    build_registry,
     order_tools_for_call,
-    select_target_tools_and_items,
-     sha256_bytes,
+    sha256_bytes,
     write_with_sha256,
 )
 from scripts.toolcount.scorer import (
-    evaluate_model_decisions,
     extract_tool_call_from_response,
     score_single_call,
 )

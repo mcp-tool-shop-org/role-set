@@ -27,15 +27,21 @@ class DefectError(ValueError):
 
 
 def load(path: Path) -> list[dict]:
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as e:
+        raise DefectError(f"cannot read defect catalog: {type(e).__name__}") from e
     rows, ids, names = [], set(), set()
-    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for n, line in enumerate(text.splitlines(), 1):
         if not line.strip():
             continue
         try:
             row = json.loads(line)
         except json.JSONDecodeError as e:
             raise DefectError(f"line {n} is not JSON: {e}") from None
-        missing = [f for f in FIELDS if not str(row.get(f) or "").strip()]
+        if not isinstance(row, dict):
+            raise DefectError(f"line {n}: row must be a JSON object")
+        missing = [f for f in FIELDS if not isinstance(row.get(f), str) or not row[f].strip()]
         if missing or set(row) - set(FIELDS):
             raise DefectError(f"line {n}: fields must be exactly {', '.join(FIELDS)}, all non-empty (missing {missing})")
         if row["handled"] not in HANDLED:

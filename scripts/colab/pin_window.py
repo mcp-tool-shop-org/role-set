@@ -409,7 +409,13 @@ class Tee:
 
     def flush(self) -> None:
         with self.lock:
-            self.file.flush()
+            if not self.file.closed:
+                self.file.flush()
+
+    def close(self) -> None:
+        with self.lock:
+            if not self.file.closed:
+                self.file.close()
 
     def __getattr__(self, name):
         return getattr(self.stream, name)
@@ -918,7 +924,9 @@ def smoke(built: dict, model: dict) -> dict:
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=5) as r:  # noqa: S310 - loopback
                     if r.status == 200:
                         break
-            except Exception:  # noqa: BLE001 - starting up
+            except Exception as e:  # noqa: BLE001 - starting up
+                if isinstance(e, urllib.error.HTTPError):
+                    e.close()
                 time.sleep(5)
         else:
             raise RuntimeError("llama-server never came up: " + server_log.read_text(encoding="utf-8", errors="replace")[-800:])
@@ -1251,7 +1259,9 @@ def start_server(
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=5) as r:  # noqa: S310 - loopback
                 if r.status == 200:
                     return proc, log_fh, server_log
-        except Exception:  # noqa: BLE001 - starting up
+        except Exception as e:  # noqa: BLE001 - starting up
+            if isinstance(e, urllib.error.HTTPError):
+                e.close()
             time.sleep(5)
     _signal_group(proc, 15)
     log_fh.close()
@@ -4272,7 +4282,9 @@ def install_ollama_manifest(manifest_path: Path, model: str, digest: str, result
                         )
                     os.replace(tmp_file, final_file)
             except urllib.error.HTTPError as e:
-                reason = f"REFUSED: ollama blob {blob_digest} HTTP {e.code} from {safe_url}"
+                code = e.code
+                e.close()
+                reason = f"REFUSED: ollama blob {blob_digest} HTTP {code} from {safe_url}"
                 manifest_rec["failed_blob"] = {
                     "digest": blob_digest,
                     "bytes_received": got_size,
@@ -4530,7 +4542,9 @@ class OllamaServed:
                     if r.status == 200:
                         ver_data = json.loads(r.read())
                         break
-            except (OSError, ValueError):
+            except (OSError, ValueError) as e:
+                if isinstance(e, urllib.error.HTTPError):
+                    e.close()
                 time.sleep(1)
         if ver_data is None:
             stop_server(self.proc, self.log_fh)
@@ -5594,12 +5608,16 @@ def main() -> int:
     if lock is None:
         return 0
     out, err = sys.stdout, sys.stderr
-    sys.stdout = Tee(out, JOB_LOG)
-    sys.stderr = Tee(err, JOB_LOG)
+    tee_out = Tee(out, JOB_LOG)
+    tee_err = Tee(err, JOB_LOG)
+    sys.stdout = tee_out
+    sys.stderr = tee_err
     try:
         return _main()
     finally:
         sys.stdout, sys.stderr = out, err
+        tee_out.close()
+        tee_err.close()
         lock.close()  # the job's own life: a later exec in this kernel waits on it, then reads this window's result
 
 

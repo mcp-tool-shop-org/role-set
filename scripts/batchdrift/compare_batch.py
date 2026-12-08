@@ -32,7 +32,7 @@ for _p in (
     if _p.exists() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from build_requests60 import canonical_payload_sha256, file_sha256  # noqa: E402
+from build_requests60 import canonical_payload_sha256  # noqa: E402
 from replay import (  # noqa: E402
     BATCHDRIFT_EXTRA_ARGS,
     DEFAULT_CRITIC,
@@ -44,7 +44,7 @@ from replay import (  # noqa: E402
     REQUIRED_ARMS,
     load_and_verify_requests60,
 )
-from role_set import assemble, callcache, critic, gates  # noqa: E402
+from role_set import assemble, critic, gates  # noqa: E402
 
 AUX_FIELD_NAMES: tuple[str, ...] = ("DECIDING", "ESCALATE", "CONTRASTED")
 ALL_LABELLED_LINE_NAMES: tuple[str, ...] = ("VERDICT", "DECIDING", "ESCALATE", "TRAIT", "CONTRASTED", "ANSWER")

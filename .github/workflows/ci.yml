@@ -27,6 +27,7 @@ on:
       - "uv.lock.exclude-newer"
       - "src/**"
       - "tests/**"
+      - "fuzz/**"
       - "roles/**"
       - "docs/**"
       - "atlas/**"
@@ -38,6 +39,9 @@ on:
   # 2026-10-17), and a required check runs on every PR (github-actions rule, amended 2026-09-30).
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -52,6 +56,15 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint (ruff)
+        uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
+        with:
+          version: "0.16.6"
+          args: "check"
+          src: "src tests scripts fuzz"
 
       - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:
@@ -66,7 +79,7 @@ jobs:
       # runner, t11 [confirm] alone under coverage took 372 s (131 s on the rig, 29 s without coverage) and passed. 900
       # still names a real hang well inside the job's 25 minutes.
       - name: Test
-        run: uv run pytest -m "not sweep" -n auto --cov-report=xml --durations=20 -o faulthandler_timeout=900
+        run: uv run pytest -W error -m "not sweep" -n auto --cov-report=xml --durations=20 -o faulthandler_timeout=900
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
@@ -99,6 +112,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:
@@ -110,7 +125,7 @@ jobs:
         run: uv sync --frozen
 
       - name: Test
-        run: uv run pytest -m "not sweep" -n auto --durations=20 -o faulthandler_timeout=900
+        run: uv run pytest -W error -m "not sweep" -n auto --durations=20 -o faulthandler_timeout=900
 
       - name: Plan without a model
         run: uv run role-set plan --lessons T02,T03 --seed 0 --out /tmp/plan.json
@@ -127,6 +142,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:
@@ -138,7 +155,7 @@ jobs:
         run: uv sync --frozen
 
       - name: Test
-        run: uv run pytest -m "not sweep" -n auto --durations=20 -o faulthandler_timeout=900
+        run: uv run pytest -W error -m "not sweep" -n auto --durations=20 -o faulthandler_timeout=900
 
       - name: Plan without a model
         run: uv run role-set plan --lessons T02,T03 --seed 0 --out /tmp/plan.json
@@ -155,6 +172,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:

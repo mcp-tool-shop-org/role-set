@@ -59,8 +59,10 @@ def post_with_retries(url: str, body: dict, *, timeout_s: float = DEFAULT_TIMEOU
         try:
             return post(url, body, timeout_s)
         except urllib.error.HTTPError as e:
-            if e.code < 500:
-                raise TransportError(f"endpoint refused the request: HTTP {e.code}") from e
+            code = e.code
+            e.close()
+            if code < 500:
+                raise TransportError(f"endpoint refused the request: HTTP {code}") from e
             last = e
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
             last = e

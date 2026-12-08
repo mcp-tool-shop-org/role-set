@@ -2541,14 +2541,14 @@ def test_track_a_rung0_slot_script_48_slots_24_even_24_odd_no_t10(tmp_path: Path
     naics = domains.load(tas.DEFAULT_DOMAINS)
     plans_s1_by_lesson = {}
     plans_s0_by_lesson = {}
-    for l in data["lessons"]:
-        s1_list = plan_batch({l: VERIFIER_SIDES[l]}, seed=1)
+    for lesson in data["lessons"]:
+        s1_list = plan_batch({lesson: VERIFIER_SIDES[lesson]}, seed=1)
         domains.assign(s1_list, naics, seed=1)
-        plans_s1_by_lesson[l] = {s.id: s for s in s1_list}
+        plans_s1_by_lesson[lesson] = {s.id: s for s in s1_list}
 
-        s0_list = plan_batch({l: VERIFIER_SIDES[l]}, seed=0)
+        s0_list = plan_batch({lesson: VERIFIER_SIDES[lesson]}, seed=0)
         domains.assign(s0_list, naics, seed=0)
-        plans_s0_by_lesson[l] = {s.id: s for s in s0_list}
+        plans_s0_by_lesson[lesson] = {s.id: s for s in s0_list}
 
     for sid in data["f_eligible"]:
         lesson, kind, num_s = sid.split("-")
@@ -3538,8 +3538,8 @@ def _write_frozen_track_a_fixture(path: Path, *, include_real_source: bool = Fal
     if include_real_source:
         s1_by_id = {
             s.id: s
-            for l in tas.NON_T10_LESSONS
-            for s in plan_batch({l: VERIFIER_SIDES[l]}, seed=1)
+            for lesson in tas.NON_T10_LESSONS
+            for s in plan_batch({lesson: VERIFIER_SIDES[lesson]}, seed=1)
             if s.kind == "C"
         }
         slots_list = [
@@ -4012,7 +4012,7 @@ def test_track_b_vslots_check_material_catches_shared_passes_distinct_and_refuse
 
 
 def test_verdict_prompt_old_byte_identical_and_defined_shares_writer_definitions() -> None:
-    from role_set import callcache, critic, plan, prompts
+    from role_set import callcache, critic, prompts
 
     mat = "Line 1: pump pressure is 40 psi.\nLine 2: valve B is closed."
     stmt = "Pump pressure exceeds 30 psi."
@@ -4219,7 +4219,7 @@ def test_call_journal_records_and_refuses_cross_setting_verdict_prompt_and_check
 def test_critic_eval_verdict_only_and_bench_jsonl_items(
     tmp_path: Path, eval_items_file: Path, pack_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from role_set import cli, critic
+    from role_set import cli
 
     # 1. Sealed wave items with checks="verdict" makes zero flaw calls on kind-C items
     out_verdict_only = tmp_path / "eval-verdict-only"

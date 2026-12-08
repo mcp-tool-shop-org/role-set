@@ -64,13 +64,26 @@ def load(path: Path | None) -> State:
         return State()
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as e:
+    except (OSError, UnicodeDecodeError, ValueError) as e:
         raise ExclusionError(f"REFUSED: cannot read the exclusion state ({type(e).__name__})") from e
+    if not isinstance(data, dict):
+        raise ExclusionError(f"REFUSED: {path.name} is not an exclusion state ({FORMAT})")
     body = {k: data.get(k) for k in ("format", "batches", "rows", "models", "skeletons", "domains", "frames", "packs")}
     if body["format"] != FORMAT:
         raise ExclusionError(f"REFUSED: {path.name} is not an exclusion state ({FORMAT})")
     if data.get("sha256") != _digest(body):
         raise ExclusionError(f"REFUSED: {path.name}'s sha256 doesn't match its contents; it was edited or damaged")
+    if (
+        not isinstance(body["batches"], list)
+        or not isinstance(body["rows"], list)
+        or not isinstance(body["models"], dict)
+        or not isinstance(body["skeletons"], dict)
+        or not all(isinstance(v, dict) for v in body["skeletons"].values())
+        or not isinstance(body["domains"], dict)
+        or not isinstance(body["frames"], dict)
+        or (body["packs"] is not None and not isinstance(body["packs"], dict))
+    ):
+        raise ExclusionError(f"REFUSED: {path.name} has malformed field types")
     return State(batches=list(body["batches"]), rows=list(body["rows"]), models=dict(body["models"]),
                  skeletons={k: dict(v) for k, v in body["skeletons"].items()}, domains=dict(body["domains"]),
                  frames=dict(body["frames"]), packs=dict(body["packs"] or {}))

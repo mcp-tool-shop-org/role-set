@@ -26,17 +26,35 @@ def load(path: Path) -> tuple[dict[str, dict], str]:
     """{candidate id: entry} and the file's sha256. An entry missing a sampling key, or naming an unknown transform,
     refuses the whole file."""
 
-    raw = path.read_bytes()
-    data = json.loads(raw.decode("utf-8"))
+    try:
+        raw = path.read_bytes()
+        data = json.loads(raw.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as e:
+        raise GuardError(f"REFUSED: cannot read card values ({type(e).__name__})") from e
+    if not isinstance(data, dict):
+        raise GuardError("REFUSED: card values file must be a JSON object")
+    candidates = data.get("candidates", [])
+    if not isinstance(candidates, list):
+        raise GuardError("REFUSED: card values 'candidates' must be a list")
     out: dict[str, dict] = {}
-    for entry in data.get("candidates", []):
+    for entry in candidates:
+        if not isinstance(entry, dict):
+            raise GuardError("REFUSED: each card values candidate entry must be a JSON object")
         cid = entry.get("candidate")
-        if not cid or cid in out:
+        if not isinstance(cid, str) or not cid or cid in out:
             raise GuardError(f"REFUSED: card values need one entry per candidate id ({cid!r})")
-        missing = [k for k in SAMPLING_KEYS if k not in (entry.get("sampling") or {})]
+        sampling = entry.get("sampling")
+        if not isinstance(sampling, dict):
+            sampling = {}
+        missing = [k for k in SAMPLING_KEYS if k not in sampling]
         if missing:
             raise GuardError(f"REFUSED: {cid}'s card values have no {', '.join(missing)}; every key is sent on every call")
-        unknown = [t for t in entry.get("transforms") or [] if t not in TRANSFORMS]
+        transforms = entry.get("transforms")
+        if transforms is None:
+            transforms = []
+        elif not isinstance(transforms, list) or not all(isinstance(t, str) for t in transforms):
+            raise GuardError(f"REFUSED: {cid}'s transforms must be a list of strings")
+        unknown = [t for t in transforms if t not in TRANSFORMS]
         if unknown:
             raise GuardError(f"REFUSED: {cid} names unknown transforms {unknown}")
         out[cid] = entry

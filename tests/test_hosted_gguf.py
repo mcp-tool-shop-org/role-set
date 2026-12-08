@@ -286,7 +286,6 @@ def _child_upload(vm, monkeypatch, tmp_path, spec=GRANITE, note=None, **cfg):
     child was started with)."""
 
     import hashlib
-    import subprocess
 
     hub = tmp_path / "standin"
     (hub / "huggingface_hub").mkdir(parents=True, exist_ok=True)

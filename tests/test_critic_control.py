@@ -13,8 +13,8 @@ def _gates():
     m.norm = lambda x: " ".join(x.replace("**", "").replace("__", "").split())
     m.critic_mismatch = lambda key, critic, material: not ({" ".join(x.split()) for x in key} & {" ".join(x.split()) for x in critic})
     m.answer_format = types.SimpleNamespace(parse_answer=lambda reply: {
-        "verdict": next((l.split(":", 1)[1].strip() for l in reply.splitlines() if l.startswith("VERDICT:")), None),
-        "deciding": next((l.split(":", 1)[1].strip() for l in reply.splitlines() if l.startswith("DECIDING:")), None),
+        "verdict": next((ln.split(":", 1)[1].strip() for ln in reply.splitlines() if ln.startswith("VERDICT:")), None),
+        "deciding": next((ln.split(":", 1)[1].strip() for ln in reply.splitlines() if ln.startswith("DECIDING:")), None),
     })
     return Gates(module=m, version="t", sha256="t")
 

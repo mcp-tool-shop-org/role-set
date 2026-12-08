@@ -19,8 +19,6 @@ from scripts.toolcount import (
     LLAMA_CPP_COMMIT,
     LLAMA_SERVER_SHA256,
     RND_PROXY_COMMIT,
-    STUDY_ID,
-    SYSTEM_PROMPT,
     TOOL_CATEGORY_CONSTANT,
     TOOL_COMPASS_COMMIT,
     TOOL_COUNTS,
@@ -36,28 +34,21 @@ from scripts.toolcount.compass_lists import (
     write_compass_artifacts,
 )
 from scripts.toolcount.gen_registry import (
-    DOMAINS,
-    build_audit_sample_40,
-    build_nested_list_for_anchor,
     build_registry,
-    classify_cross_domain_distractors,
     generate_all,
     main as gen_main,
     order_tools_for_call,
     position_to_bin,
-    select_target_tools_and_items,
     third_quotas,
 )
 from scripts.toolcount.oracle import (
     OracleVerificationError,
     main as oracle_main,
-    oracle_match_tools,
     verify_all_items,
     verify_domain_sibling_uniqueness,
     verify_no_tool_name_leak,
 )
 from scripts.toolcount.runner import (
-    PINNED_MODEL_SPECS,
     SmokeAssertError,
     StubToolCountServer,
     build_call_schedule,
@@ -67,18 +58,14 @@ from scripts.toolcount.runner import (
     calibrate_length_control_padding,
     compute_first_50_repricing,
     count_thinking_tokens,
-    format_openai_tool,
     load_resume_journal,
     main as runner_main,
     run_model_window,
     run_preloop_smoke_assert,
     run_r1_stub_verification,
-    write_study_config,
 )
 from scripts.toolcount.scorer import (
     check_arguments_grade,
-    compute_cluster_means,
-    estimate_intracluster_rho,
     evaluate_cross_model_decisions,
     evaluate_model_decisions,
     extract_tool_call_from_response,
@@ -86,9 +73,7 @@ from scripts.toolcount.scorer import (
     main as scorer_main,
     paired_cluster_bootstrap_ci,
     paired_sign_flip_test,
-    score_calls_file,
     score_single_call,
-    summarize_cell,
 )
 
 
@@ -790,8 +775,7 @@ def test_edge_cases_across_all_modules(tmp_path: Path, r0_bundle: dict[str, Any]
     bad_dom_reg = [dict(registry[0], domain="extra_domain")] + registry[1:]
     with pytest.raises(OracleVerificationError, match="Expected 20 domains"):
         verify_domain_sibling_uniqueness(bad_dom_reg)
-    skew_dom_reg = [dict(registry[0], domain=registry[5]["domain"])] + registry[1:5] + [dict(registry[5], domain=registry[0]["domain"])] + registry[6:]
-    # skew_dom_reg with 6 in one domain and 4 in another:
+    # skew_reg2 with 6 in one domain and 4 in another:
     skew_reg2 = [dict(registry[0], domain=registry[5]["domain"])] + registry[1:]
     with pytest.raises(OracleVerificationError, match="expected 5"):
         verify_domain_sibling_uniqueness(skew_reg2)

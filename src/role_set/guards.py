@@ -22,14 +22,19 @@ class GuardError(Exception):
 def require_local_endpoint(url: str) -> str:
     """Only http://127.0.0.1:<port>/... is accepted: a local llama-server, or one behind offrig's or Colab's tunnel."""
 
-    parsed = urlparse(url.strip() if isinstance(url, str) else "")
+    raw = url.strip() if isinstance(url, str) else ""
+    try:
+        parsed = urlparse(raw)
+        port = parsed.port
+    except ValueError as e:
+        raise GuardError(f"REFUSED: invalid endpoint URL {url!r}: {e}") from e
     if parsed.scheme != "http":
         raise GuardError(f"REFUSED: endpoint must be plain http on the loopback, got {url!r}")
     if parsed.hostname != LOOPBACK:
         raise GuardError(f"REFUSED: endpoint host must be {LOOPBACK}, got {parsed.hostname!r}")
-    if parsed.port is None:
+    if port is None:
         raise GuardError("REFUSED: endpoint needs an explicit port (the lane's tunnel port)")
-    return url.strip()
+    return raw
 
 
 def require_model_allowed(model: str, allowed: list[str]) -> str:
