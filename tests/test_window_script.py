@@ -2670,6 +2670,11 @@ def test_pid_guard_rejects_zero_one_and_own_pgid_in_reap_and_end_window():
                     os.killpg(proc.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
+                for stream in (proc.stdout, proc.stderr):
+                    if stream is not None and not stream.closed:
+                        stream.close()
+                if proc.poll() is None:
+                    proc.wait(timeout=5)
             recorded = tap_log.read_text(encoding="utf-8") if tap_log.is_file() else ""
             assert not recorded, f"{case} ({mode}) attempted dangerous kill:\n{recorded}"
 
@@ -2746,6 +2751,11 @@ def test_pid_guard_rejects_zero_one_and_own_pgid_in_reap_and_end_window():
             os.killpg(proc_s.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
+        for stream in (proc_s.stdout, proc_s.stderr):
+            if stream is not None and not stream.closed:
+                stream.close()
+        if proc_s.poll() is None:
+            proc_s.wait(timeout=5)
     assert proc_s.returncode == 0, (proc_s.returncode, out_txt, err_txt)
     d_s = json.loads((out_s / "outcome.draft.json").read_text(encoding="utf-8"))
     assert d_s["stop_path"] == "trap" and not (tmp_s / "st" / "open").exists(), d_s
@@ -2829,10 +2839,17 @@ def test_watcher_launcher_gone_skips_exec_reap_when_exec_already_finished():
                 os.killpg(dummy.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
+            if dummy.poll() is None:
+                dummy.wait(timeout=5)
         try:
             os.killpg(proc.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
+        for stream in (proc.stdout, proc.stderr):
+            if stream is not None and not stream.closed:
+                stream.close()
+        if proc.poll() is None:
+            proc.wait(timeout=5)
 
 
 if __name__ == "__main__":  # WSL on the rig: no pytest needed

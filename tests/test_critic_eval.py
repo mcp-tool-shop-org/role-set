@@ -1640,7 +1640,8 @@ def test_window_wiring_order_prefetch_serve_eval_per_seed_stop_and_token_clean(c
     assert pw._TOKEN is None
     assert result["critic_card"] == {"temperature": 0.6}
     assert [r["seed"] for r in result["critic_eval"]["runs"]] == [0, 1]
-    names = tarfile.open(ce_vm / "pin" / "critic-eval-out.tar").getnames()
+    with tarfile.open(ce_vm / "pin" / "critic-eval-out.tar") as tf:
+        names = tf.getnames()
     assert "critic-eval/s0/critic-eval.jsonl" in names
     assert "critic-eval/s1/critic-eval.jsonl" in names
 
@@ -1715,7 +1716,8 @@ def test_window_deadline_cuts_run_streams_journal_and_returns_tar(ce_vm: Path, m
         pw.critic_eval_window({}, {})
 
     assert pw.CUT_AT["wave"] == "critic-eval" and pw.CUT_AT["seed"] == 0
-    names = tarfile.open(ce_vm / "pin" / "critic-eval-out.tar").getnames()
+    with tarfile.open(ce_vm / "pin" / "critic-eval-out.tar") as tf:
+        names = tf.getnames()
     assert "critic-eval/s0/calls-journal.jsonl" in names
 
     # Verify CALL_CHECKPOINT was streamed and checkpoints.extract recovers the journal!

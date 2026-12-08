@@ -113,7 +113,8 @@ def test_the_critic_is_set_up_then_served_then_the_rescore_runs_on_the_checked_i
     assert all(result["token_clean"].values()), result["token_clean"]
     assert result["critic_card"] == {"temperature": 0.6} and set(result["rescore_inputs"]["files"]) == {
         "pilot-out-12f.tar", "w0/granite-4.2-30b.jsonl", "w1/granite-4.2-30b.jsonl"}
-    names = tarfile.open(vm / "pin" / "rescore-out.tar").getnames()
+    with tarfile.open(vm / "pin" / "rescore-out.tar") as tf:
+        names = tf.getnames()
     assert "rescore/sample-manifest.json" in names and "rescore/rescore-report.json" in names and "rescore/rescore.log" in names
 
 
@@ -168,7 +169,8 @@ def test_the_deadline_cuts_the_rescore_and_the_tar_still_returns(vm, monkeypatch
     with pytest.raises(pw.DeadlineReached, match="rescore was cut"):
         pw.rescore_window({}, {})
     assert pw.CUT_AT["wave"] == "rescore"
-    assert "rescore/sample-manifest.json" in tarfile.open(vm / "pin" / "rescore-out.tar").getnames()
+    with tarfile.open(vm / "pin" / "rescore-out.tar") as tf:
+        assert "rescore/sample-manifest.json" in tf.getnames()
 
 
 def test_a_real_report_without_critic_card_refuses_its_numbers(vm, monkeypatch):
