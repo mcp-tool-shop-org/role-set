@@ -13,6 +13,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
   <a href="https://mcp-tool-shop-org.github.io/role-set/"><img src="https://img.shields.io/badge/Landing_Page-live-blue" alt="Landing Page"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/role-set"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/role-set/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/17757"><img src="https://www.bestpractices.dev/projects/17757/badge" alt="OpenSSF Best Practices"></a>
 </p>
 
 **Prototype, developed in the open.** Advisory and experimental: interfaces and data shapes change without notice. Nothing role-set writes is training data until a person checks it. Every item goes through R&D's key-check and a second read before it nears a training set.
