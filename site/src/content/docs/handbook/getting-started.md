@@ -19,7 +19,7 @@ uv sync --frozen
 uv run role-set --version
 ```
 
-`0.3.0` is the prototype. It is still 0.x: interfaces and data shapes can change without notice.
+`0.3.1` is the prototype. It is still 0.x: interfaces and data shapes can change without notice.
 
 ## Plan
 
