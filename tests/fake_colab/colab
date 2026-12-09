@@ -292,7 +292,9 @@ case "$cmd" in
               exit 0
             fi
           fi
-          if [ -n "${FAKE_DROP_AFTER_COPYBACKS:-}" ] && [ "$cb_g_try" -ge "$FAKE_DROP_AFTER_COPYBACKS" ]; then
+          cb_c_done=$(cat "$ST/copyback-calls-tries" 2>/dev/null || echo 0)
+          cb_dest_calls="$(dirname "$2")/calls.jsonl"
+          if [ -n "${FAKE_DROP_AFTER_COPYBACKS:-}" ] && [ "$cb_g_try" -ge "$FAKE_DROP_AFTER_COPYBACKS" ] && [ "${cb_c_done:-0}" -ge "$FAKE_DROP_AFTER_COPYBACKS" ] && [ -s "$cb_dest_calls" ]; then
             cp "$VM$1" "$2"
             rm -f "$ST/open"; touch "$ST/unassigned"
             echo "[colab] Downloaded '$1' to '$2'${FAKE_COPYBACK_LEAK_URL:+ $FAKE_COPYBACK_LEAK_URL}"

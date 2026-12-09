@@ -1099,6 +1099,48 @@ def test_copyback_synchronization_under_fast_writer_and_mid_call_watcher_interle
     assert call_pulls[-1]["rc"] == 0 and call_pulls[-1]["lines"] == 7, call_pulls
     assert gen_pulls[-1]["rc"] == 0 and gen_pulls[-1]["lines"] == 7, gen_pulls
 
+    # 3. In tests/fake_colab/colab, FAKE_DROP_AFTER_COPYBACKS=1 must not drop the session when generations.jsonl
+    #    has already been flushed while calls.jsonl is still empty or not yet committed in <out>/copyback/<model>/.
+    with tempfile.TemporaryDirectory(prefix="cb-drop-sync-") as td_drop:
+        td_dp = Path(td_drop)
+        st_dir = td_dp / "st"
+        vm_model = st_dir / "vm" / "content" / "pin" / "toolcount" / "granite-4.2-8b"
+        cb_model = td_dp / "copyback" / "granite-4.2-8b"
+        st_dir.mkdir(parents=True)
+        vm_model.mkdir(parents=True)
+        cb_model.mkdir(parents=True)
+        (st_dir / "open").write_text("", encoding="utf-8")
+        (vm_model / "calls.jsonl").write_text("", encoding="utf-8")
+        (vm_model / "generations.jsonl").write_text('{"call_id": "c1"}\n', encoding="utf-8")
+
+        drop_env = {**os.environ, "FAKE_ST": str(st_dir), "FAKE_DROP_AFTER_COPYBACKS": "1"}
+        r_c1 = subprocess.run(
+            [str(FAKE / "colab"), "download", "-s", "fake", "/content/pin/toolcount/granite-4.2-8b/calls.jsonl", str(cb_model / "calls.jsonl.part.1")],
+            env=drop_env, capture_output=True, text=True, timeout=10,
+        )
+        assert r_c1.returncode == 1, r_c1.stdout + r_c1.stderr
+        r_g1 = subprocess.run(
+            [str(FAKE / "colab"), "download", "-s", "fake", "/content/pin/toolcount/granite-4.2-8b/generations.jsonl", str(cb_model / "generations.jsonl.part.1")],
+            env=drop_env, capture_output=True, text=True, timeout=10,
+        )
+        assert r_g1.returncode == 0, r_g1.stdout + r_g1.stderr
+        assert (st_dir / "open").is_file() and not (st_dir / "unassigned").exists()
+
+        # Once calls.jsonl is flushed, downloaded, and committed locally, the next generations.jsonl pull drops.
+        (vm_model / "calls.jsonl").write_text('{"call_id": "c1"}\n', encoding="utf-8")
+        r_c2 = subprocess.run(
+            [str(FAKE / "colab"), "download", "-s", "fake", "/content/pin/toolcount/granite-4.2-8b/calls.jsonl", str(cb_model / "calls.jsonl.part.2")],
+            env=drop_env, capture_output=True, text=True, timeout=10,
+        )
+        assert r_c2.returncode == 0, r_c2.stdout + r_c2.stderr
+        (cb_model / "calls.jsonl.part.2").replace(cb_model / "calls.jsonl")
+        r_g2 = subprocess.run(
+            [str(FAKE / "colab"), "download", "-s", "fake", "/content/pin/toolcount/granite-4.2-8b/generations.jsonl", str(cb_model / "generations.jsonl.part.2")],
+            env=drop_env, capture_output=True, text=True, timeout=10,
+        )
+        assert r_g2.returncode == 0, r_g2.stdout + r_g2.stderr
+        assert not (st_dir / "open").exists() and (st_dir / "unassigned").is_file()
+
 
 
 def test_journal_copyback_survives_midrun_session_drop_and_resumes_byte_identically():
@@ -1179,7 +1221,11 @@ def test_journal_copyback_survives_midrun_session_drop_and_resumes_byte_identica
     )
     assert "SESSION GONE" in rig_fakedrop, rig_fakedrop
     assert json.loads((out_fakedrop / "outcome.draft.json").read_text(encoding="utf-8"))["end"] == "gone"
-    assert (out_fakedrop / "copyback" / "granite-4.2-8b" / "calls.jsonl").is_file()
+    fakedrop_calls = out_fakedrop / "copyback" / "granite-4.2-8b" / "calls.jsonl"
+    fakedrop_gens = out_fakedrop / "copyback" / "granite-4.2-8b" / "generations.jsonl"
+    assert fakedrop_calls.is_file() and fakedrop_gens.is_file()
+    fakedrop_lines = fakedrop_calls.read_text(encoding="utf-8").splitlines()
+    assert len(fakedrop_lines) >= 1 and fakedrop_lines == ref_calls_lines[: len(fakedrop_lines)]
 
     # 3. Resume from PIN_RESUME_CALLS_DIR=<out_drop>/copyback
     rig_res, job_res, out_res = _window(
