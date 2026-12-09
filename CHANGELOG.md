@@ -6,6 +6,15 @@ All notable changes to role-set are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-08
+
+### Security & Hardening
+
+- **OpenSSF Scorecard & Best Practices hardening** (`.github/workflows/scorecard.yml`, `.github/dependabot.yml`, `CONTRIBUTING.md`, `SECURITY.md`, `README.md`): added weekly OpenSSF Scorecard analysis with SARIF upload, Dependabot configuration, SHA-pinned GitHub Actions across workflows, tightened workflow permissions, SLSA build provenance attestation and keyless Cosign `.sigstore.json` artifact signing in `release.yml`, and the OpenSSF Best Practices passing badge.
+- **Supply-chain & dependency fixes** (`site/package.json`, `site/package-lock.json`, `.github/workflows/ci.yml`): bumped `astro` (`^7.4.7` -> `^7.4.14`) to resolve GHSA-r3h5-4585-7x3w and GHSA-mh32-jxcr-mh9f; pinned Atlas `1.28.0` and updated `atlas/` map.
+- **Fuzzing & CI strictness** (`fuzz/fuzz_role_set.py`, `tests/test_fuzz_corpus.py`, `.github/workflows/ci.yml`): added Atheris fuzzer harness and deterministic fuzz corpus tests, enabled `ruff` lint checks, and enforced `pytest -W error` across Python 3.13, 3.14, and 3.15 (closing tarfile handles and subprocess pipes cleanly).
+- Everything below under the previous Unreleased heading (Colab window safety, time-bounded `uv.lock` locks, and live-rate cap guard) ships in this release.
+
 ### Fixed
 
 - **Colab window safety & time-bounded locks**:
