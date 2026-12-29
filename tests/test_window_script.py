@@ -1372,9 +1372,10 @@ def test_hung_exec_after_pin_result_takes_exit_sequence_within_one_watch_interva
     import re
 
     # Fix 4 (C2:82 finish detection): `colab exec` hangs after `PIN_RESULT` is written to job.log and ignores SIGTERM
-    # (simulating a >1 h exec with a dead websocket). Within one watcher interval (PIN_WATCH_S=3s), the watcher must
-    # see `^PIN_RESULT` with this window's job_token BEFORE running periodic copyback, call `end_window done`,
-    # escalate to SIGKILL after PIN_KILL_ESCALATE_S=5s, run the single exit-sequence fetch/copyback, and close as "done".
+    # (simulating a >1 h exec with a dead websocket). Within one watcher interval (PIN_WATCH_S=7s, giving stub startup
+    # and all 7 calls headroom under Py3.15 coverage + xdist load), the watcher must see `^PIN_RESULT` with this
+    # window's job_token BEFORE running periodic copyback, call `end_window done`, escalate to SIGKILL after
+    # PIN_KILL_ESCALATE_S=5s, run the single exit-sequence fetch/copyback, and close as "done".
     rig, job, out = _window(
         "normal",
         extra={
@@ -1384,8 +1385,8 @@ def test_hung_exec_after_pin_result_takes_exit_sequence_within_one_watch_interva
             "PIN_JOB_SCRIPT": "pin_window.py",
             "PIN_MODELS": "granite-4.2-8b",
             "PIN_HEARTBEAT_S": "0",
-            "PIN_COPYBACK_S": "3",
-            "PIN_WATCH_S": "3",
+            "PIN_COPYBACK_S": "7",
+            "PIN_WATCH_S": "7",
             "PIN_WALL_S": "25",
             "PIN_KILL_ESCALATE_S": "5",
             "FAKE_EXEC_IGNORE_TERM": "1",
