@@ -5,6 +5,7 @@ The window scripts build role-set's venv on the same current Python (the studio 
 
 from __future__ import annotations
 
+import re
 import tomllib
 from pathlib import Path
 
@@ -27,19 +28,63 @@ def test_requires_python_is_current_python_and_the_lock_and_dev_pin_agree():
     assert "zstandard==0.25.0" in pyproject["dependency-groups"]["dev"]
 
 
+def _job_block(workflow: str, name: str) -> str:
+    marker = NL + f"  {name}:" + NL
+    assert marker in workflow, f"missing job {name!r}"
+    rest = workflow.split(marker, 1)[1]
+    next_job = re.search(r"\n  [a-zA-Z0-9_-]+:\n", rest)
+    return rest[: next_job.start()] if next_job else rest
+
+
 def test_ci_runs_the_suite_on_3_15_with_the_required_check_name_kept_and_on_3_13_and_3_14():
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    assert NL + "  checks:" + NL in ci
     assert NL + "  test:" + NL in ci
+    assert NL + "  codecov:" + NL in ci
     assert NL + "  test-py313:" + NL in ci
     assert NL + "  test-py314:" + NL in ci
     assert 'python-version: "3.12"' not in ci
-    test_job = ci.split(NL + "  test:" + NL, 1)[1].split(NL + "  test-py313:", 1)[0]
+
+    checks_job = _job_block(ci, "checks")
+    assert "ruff-action@" in checks_job
+    assert "actions/setup-node@" in checks_job
+    assert "atlas" in checks_job
+    assert "npm ci" in checks_job
+    assert "npm audit --audit-level=high" in checks_job
+    assert "npm run build" in checks_job
+    assert "pip-audit" in checks_job
+    assert "role-set plan" in checks_job
+    assert "role-set puzzle-check" in checks_job
+    assert "id-token: write" not in checks_job
+
+    test_job = _job_block(ci, "test")
     assert 'python-version: "3.15"' in test_job
-    assert "atlas" in test_job
+    assert "id-token: write" not in test_job
+    assert "actions/upload-artifact@" in test_job
+
+    codecov_job = _job_block(ci, "codecov")
+    assert "needs: test" in codecov_job
+    assert "id-token: write" in codecov_job
+    assert "codecov/codecov-action@" in codecov_job
+
     for leg, version in (("test-py313", "3.13"), ("test-py314", "3.14")):
-        body = ci.split(NL + "  " + leg + ":" + NL, 1)[1].split(NL + "  test-py3", 1)[0]
+        body = _job_block(ci, leg)
         assert f'python-version: "{version}"' in body
+        assert "--no-cov" in body
+        assert "id-token: write" not in body
         assert "- name: Atlas check" not in body
+
+
+def test_pages_workflow_queues_deploys_with_timeouts_and_npm_audit():
+    pages = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+    assert "cancel-in-progress: false" in pages
+    build_job = _job_block(pages, "build")
+    deploy_job = _job_block(pages, "deploy")
+    assert "timeout-minutes: 10" in build_job
+    assert "npm ci" in build_job
+    assert "npm audit --audit-level=high" in build_job
+    assert "npm run build" in build_job
+    assert "timeout-minutes: 5" in deploy_job
 
 
 def test_the_window_scripts_build_role_set_on_current_python_not_3_12():
@@ -53,7 +98,6 @@ def test_the_window_scripts_build_role_set_on_current_python_not_3_12():
 # ---- the window's interpreter is an exact, released CPython, built by the pinned uv ------------------------------
 
 import importlib.util  # noqa: E402
-import re  # noqa: E402
 import sys  # noqa: E402
 
 import pytest  # noqa: E402

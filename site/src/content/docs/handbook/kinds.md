@@ -30,13 +30,14 @@ The flaw control on 2026-10-11 had 9 of 24. Until a later control passes, a flaw
 These figures are for the 2026-10-11 critic, `gemma4:31b`, which isn't on `writers.json`. The new critics, Muse-Glimmer and Nemotron 3.5 Lightning, get their own control before any of their checks gate.
 
 ```text
-uv run role-set critic-control --items reviewed.jsonl --critic-endpoint http://127.0.0.1:8081/v1 --critic-model muse-glimmer-30b \
+uv run role-set critic-control --items reviewed.jsonl --cards card-values.json \
+  --critic-endpoint http://127.0.0.1:8081/v1 --critic-model muse-glimmer-30b \
   --critic-gguf-sha256 <sha256> --llama-server-sha256 <sha256> --machine machine.json
-uv run role-set critic-control --trait-leg --pack roles/verifier --items reviewed.jsonl <the same critic flags>
-uv run role-set critic-control --answer-leg --items reviewed.jsonl <the same critic flags>
+uv run role-set critic-control --trait-leg --pack roles/verifier --items reviewed.jsonl --cards card-values.json <the same critic flags>
+uv run role-set critic-control --answer-leg --items reviewed.jsonl --cards card-values.json <the same critic flags>
 ```
 
-`--items` takes one or more reviewed data files. `--trait-leg` needs `--pack`, because the trait names come from the pack. The command returns 0 when every leg you ran passes its bar, and 2 otherwise. Both legs are still short of the bar. Running the command does not turn the gates on.
+`--items` takes one or more reviewed data files, and `--cards` is required so the critic runs at its card's sampling and chat-template settings. `--trait-leg` needs `--pack`, because the trait names come from the pack. Optional flags include `--planted` (default 20), `--seed`, `--critic-seed`, `--agreement-with`, `--writers`, `--out`, and `--concurrency`. The command returns 0 when every leg you ran passes its bar, and 2 otherwise. Both legs are still short of the bar. Running the command does not turn the gates on.
 
 On the 5090, add `--grant` and `--heartbeat`. `write` refuses a critic listed with `role: critic-comparison`. Such a critic runs in a control only.
 
@@ -74,4 +75,4 @@ An item whose structure is a verdict over free-text material is not run through 
 
 Pilot 2 is why the solver exists. Three of its five B puzzles had more than one solution, and each accepted trace had a wrong forcing step. The runner's accept count was not the result that mattered. The key-check was.
 
-It is also why the generator exists. For T10 and T12, code now builds the B puzzle, the solver proves it, and a named lazy reading must give a different answer before the puzzle is kept. That is on [The T10 generator](./generator/) page.
+It is also why the generator exists. For T10, T11, and T12, code now builds the B puzzle, the solver proves it, and a named lazy reading must give a different answer before the puzzle is kept. That is on [The T10 generator](./generator/) page.

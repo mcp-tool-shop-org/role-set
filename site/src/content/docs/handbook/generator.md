@@ -106,7 +106,7 @@ Rebuilding every puzzle is too slow for every push. So the measurement is commit
 
 A test holds that file list **closed under role-set's imports**: if a hashed module imports another role-set module, that module must be hashed too. A change anywhere that could move a build changes the hash.
 
-In the normal CI `test` job (`pytest -m "not sweep"`, 15-minute cap), `tests/test_t10_variety.py`:
+In the normal CI `test` job (`pytest -m "not sweep"`, 25-minute cap), `tests/test_t10_variety.py`:
 
 - recomputes the hash, and fails with the regenerate command on a mismatch;
 - asserts every entry built a proven puzzle;
@@ -117,7 +117,7 @@ That takes minutes.
 
 ## The dispatch sweep
 
-The `sweep` job in `.github/workflows/ci.yml` runs only on `workflow_dispatch`, with a 60-minute cap:
+The `sweep` job in `.github/workflows/ci.yml` runs on `workflow_dispatch` and on pushes to `main`, with a 60-minute cap:
 
 ```text
 uv run pytest -m sweep --no-cov -n auto -s
@@ -166,4 +166,4 @@ The same steps apply after any change to a hashed generator file. The `--check` 
 
 - It does not decide that a puzzle is training data. Generated items still go through R&D's key-check.
 - It does not paraphrase with a model yet. Template wording is the baseline.
-- T12 (which edition was in force on a date) has a recipe and a selector. T11 has none yet.
+- T11 (look for the falsifier before calling a claim supported, find and confirm sides via `scripts/t11_catalogue.py`) and T12 (which edition was in force on a date via `scripts/t12_catalogue.py`) both have recipes and committed catalogues alongside T10.

@@ -25,7 +25,7 @@ Every entry needs its proof, and the list is refused when it loads if any entry 
 
 | Writers | Critics |
 |---|---|
-| `nemotron-3-ultra-550b-a55b`, `deepseek-r1-0528`, `nemotron-3.5-super-vl-120b-a12b`, `nemotron-3.5-bolt-74b-a9b`, `muse-glimmer-30b`, `nemotron-3.5-lightning-30b-a3b` | `muse-glimmer-30b`, `nemotron-3.5-lightning-30b-a3b` |
+| `nemotron-3-ultra-550b-a55b`, `deepseek-r1-0528`, `nemotron-3.5-super-vl-120b-a12b`, `nemotron-3.5-bolt-74b-a9b`, `muse-glimmer-30b`, `nemotron-3.5-lightning-30b-a3b`, `qwen3.8-27b`, `granite-4.2-30b`, `qwen3.6-35b-a3b`, `deepseek-r1-distill-qwen-32b`, `gemma-4-31b-it` | `muse-glimmer-30b`, `nemotron-3.5-lightning-30b-a3b`, `nemotron-3.5-super-vl-120b-a12b` |
 
 A critic of the writer's own family is refused, so Muse-Glimmer reads the Nemotron and DeepSeek writers, and Lightning reads Muse-Glimmer.
 
