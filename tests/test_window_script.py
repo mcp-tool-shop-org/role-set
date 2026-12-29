@@ -1349,10 +1349,12 @@ def test_session_drop_after_new_journal_lines_runs_final_copyback_freezes_spend_
             "FAKE_EXEC_HANG_AFTER_DONE_S": "15",
             "FAKE_EXEC_IGNORE_TERM": "1",
             "PIN_KILL_ESCALATE_S": "2",
-            # At 5.30/hr with PIN_GATE_SETTLE_S=0, 0.008 units trips CAP CEILING at ~5.4 s (after 4 stub calls and before the 15 s hang).
-            "PIN_CAP_UNITS": "0.008",
-            "PIN_CAP_MARGIN": "0.0005",
-            "PIN_DEADLINE_GRACE_S": "10",
+            # At 5.30/hr with PIN_GATE_SETTLE_S=0: PIN_DEADLINE = int(T_OPEN + (0.012 - 0.0002)/5.30*3600) = T_OPEN + 8s,
+            # and spent at t=8s rounds to 0.012 >= 0.012 so CAP CEILING fires at t=8s (checked before job_done_in_log)
+            # after all 4 stub calls finish (~2-3.5s) and before PIN_RESULT can ever win `.end`.
+            "PIN_CAP_UNITS": "0.012",
+            "PIN_CAP_MARGIN": "0.0002",
+            "PIN_DEADLINE_GRACE_S": "2",
             "PIN_FETCH_ALLOW_S": "1",
             "PIN_GATE": "0",
         },
