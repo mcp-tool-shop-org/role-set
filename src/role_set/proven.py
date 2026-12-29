@@ -123,7 +123,7 @@ def require_pinned(entry: dict, measured_sha256: str | None) -> dict:
     pinned = _text(entry, "gguf_sha256").lower()
     if not SHA256_RE.fullmatch(pinned):
         raise GuardError(f"REFUSED: {name}'s gguf_sha256 is not a sha256")
-    got = (measured_sha256 or "").strip().lower()
+    got = measured_sha256.strip().lower() if isinstance(measured_sha256, str) else ""
     if not got:
         raise GuardError(f"REFUSED: {name} needs the GGUF's measured sha256 from the wave script")
     if got != pinned:
@@ -146,14 +146,20 @@ def require_server(server: dict | ProvenList, measured_sha256: str | None,
     missing = [f for f in SERVER_FIELDS if not _text(default_server, f)]
     if missing:
         raise GuardError(f"REFUSED: llama_server is not pinned yet (no {', '.join(missing)})")
+    pinned = _text(default_server, "sha256").lower()
+    if not SHA256_RE.fullmatch(pinned):
+        raise GuardError("REFUSED: llama_server's sha256 is not a sha256")
     for idx, entry in enumerate(builds):
         b_missing = [f for f in SERVER_FIELDS if not _text(entry, f)]
         if b_missing:
             raise GuardError(f"REFUSED: llama_server_builds[{idx}] is not pinned yet (no {', '.join(b_missing)})")
-    pinned = _text(default_server, "sha256").lower()
-    got = (measured_sha256 or "").strip().lower()
+        if not SHA256_RE.fullmatch(_text(entry, "sha256").lower()):
+            raise GuardError(f"REFUSED: llama_server_builds[{idx}]'s sha256 is not a sha256")
+    got = measured_sha256.strip().lower() if isinstance(measured_sha256, str) else ""
     if not got:
         raise GuardError("REFUSED: the llama-server binary's measured sha256 is required from the wave script")
+    if not SHA256_RE.fullmatch(got):
+        raise GuardError("REFUSED: llama-server's measured sha256 is not a sha256")
     candidates = [default_server, *builds]
     matched = next((entry for entry in candidates if _text(entry, "sha256").lower() == got), None)
     if matched is None:

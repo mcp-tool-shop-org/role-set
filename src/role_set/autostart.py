@@ -19,9 +19,11 @@ import json
 import shutil
 import subprocess
 import time
-import urllib.request
+import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
+
+from role_set.guards import loopback_open
 
 POLL_S = 10.0
 SHUTDOWN_MARGIN_MIN = 8  # pilot-write.sh's budget is the minutes to the deadline minus 8
@@ -44,8 +46,12 @@ def writing_minutes_left(deadline: float, now: float) -> float:
 
 
 def _open(url: str, timeout: float) -> int:
-    with urllib.request.urlopen(url, timeout=timeout) as resp:  # noqa: S310 - loopback only (the lane's tunnel)
-        return resp.status
+    try:
+        with loopback_open(url, timeout=timeout) as resp:
+            return resp.status
+    except urllib.error.HTTPError as e:
+        e.close()
+        raise
 
 
 def lane_serves(port: int, *, opener=_open) -> bool:

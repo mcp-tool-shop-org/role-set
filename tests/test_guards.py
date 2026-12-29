@@ -27,6 +27,29 @@ def test_only_loopback_http_with_a_port_is_accepted():
         require_local_endpoint(None)  # type: ignore[arg-type]
 
 
+def test_loopback_endpoint_rejects_userinfo_port0_query_fragment_traversal_and_schemes():
+    for bad in (
+        "http://user@127.0.0.1:8080/v1",
+        "http://user:pass@127.0.0.1:8080/v1",
+        "http://127.0.0.1:0/v1",
+        "http://127.0.0.1:08080/v1",
+        "http://127.0.0.1:8080/v1?x=1",
+        "http://127.0.0.1:8080/v1#frag",
+        "http://127.0.0.1:8080/v1;param=1",
+        "http://127.0.0.1:8080/v1/../secret",
+        "http://127.0.0.1:8080/v1/%2e%2e/secret",
+        "http://127.0.0.1:8080/v1%0d%0aInjected:yes",
+        "http://127.0.0.1:8080/v1\\evil",
+        "http://127.0.0.1:8080/v1\r\n",
+        "http://127.0.0.1:8080/v1 bad",
+        "file:///etc/passwd",
+        "ftp://127.0.0.1:8080/v1",
+        "http://[::1]:8080/v1",
+    ):
+        with pytest.raises(GuardError):
+            require_local_endpoint(bad)
+
+
 def test_writer_must_be_allowed_and_never_cloud():
     allowed = ["Qwen/Qwen3-235B-A22B-Instruct-2507"]
     assert require_model_allowed(allowed[0], allowed) == allowed[0]

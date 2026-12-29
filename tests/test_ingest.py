@@ -153,3 +153,39 @@ def test_diagnostics_with_an_absolute_path_are_refused(receipts: Path, tmp_path:
     assert [x.code for x in r.refusals] == ["PATH", "PATH"]
     # A label or a relative destination enters, and a quiz trace may quote a path from its material.
     assert r.accepted == 2
+
+
+def test_ingest_firewall_blocks_nested_uppercase_short_and_split_evasion():
+    short_q = "a b c d e f g h"
+    assert len(short_q) < 40
+    q_shingles = Q_SHINGLES | shingles(short_q)
+
+    def check(row):
+        return check_row(row, path_round=2, path_arm="ROLE", path_seed=0, question_shingles=q_shingles, allow_dev=False)
+
+    # Uppercase, mixed-case, and whitespace-padded held-out IDs on *_id and plain id/ID keys.
+    assert check(quiz_row(question_id="  SX-0041 "))[0] == "SEALED"
+    assert check(quiz_row(base_item_id="Pl-07"))[0] == "DEV"
+    assert check(quiz_row(id="RV-03-v1"))[0] == "DEV"
+    assert check(quiz_row(ID="SX-9999"))[0] == "SEALED"
+    assert check(quiz_row(QUESTION_ID="PL-42"))[0] == "DEV"
+    assert check(quiz_row(related_ids=["ok-1", "SX-0002"]))[0] == "SEALED"
+
+    # Nested held-out IDs and pre-interview keys inside dicts and lists (case-insensitive).
+    assert check(quiz_row(meta={"inner": {"item_id": "SX-nested"}}))[0] == "SEALED"
+    assert check(quiz_row(items=[{"id": "PL-list-item"}]))[0] == "DEV"
+    assert check(quiz_row(meta={"Q": 3}))[0] == "INTERVIEW"
+    assert check(quiz_row(items=[{"Sitting": "baseline"}]))[0] == "INTERVIEW"
+
+    # Short (< 40 char) 8-word interview span is blocked (no length blind spot).
+    assert check(quiz_row(trace=short_q))[0] == "INTERVIEW"
+
+    # Split 8-word interview span across adjacent fields and list items is blocked.
+    q0_words = QUESTIONS[0].split()
+    part1 = " ".join(q0_words[:4])
+    part2 = " ".join(q0_words[4:8])
+    assert check(quiz_row(trace=part1, answer=part2))[0] == "INTERVIEW"
+    assert check(quiz_row(notes=[part1, part2]))[0] == "INTERVIEW"
+
+    # Clean row still passes.
+    assert check(quiz_row()) is None

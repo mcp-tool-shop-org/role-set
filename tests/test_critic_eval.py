@@ -5341,6 +5341,31 @@ def test_critic_eval_and_rescore_offline_forward_content_kind_for_code_dunders(
     assert off_rep["by_item"]["T02-C-12:a"]["P2"]["accepted"] is True
 
 
+def test_critic_eval_blind_critic_is_case_insensitive_and_dead_helper_removed():
+    import role_set.critic_eval as ce_mod
+
+    assert not hasattr(ce_mod, "_verdict_reply_from_eval")
+
+    called: list[int] = []
+
+    def stub_critic(msgs, **kw):
+        called.append(1)
+        return "ok"
+
+    stub_critic.takes_check = True
+    stub_critic.card = {"candidate": "stub"}
+
+    wrapped = ce_mod._blind_critic(stub_critic, {"qwen3.8-27b", "release-window13-tag"}, "T02-C-01:d")
+    assert wrapped.takes_check is True and wrapped.card == {"candidate": "stub"}
+    assert wrapped([{"role": "user", "content": "Neutral text."}]) == "ok"
+    assert called == [1]
+
+    for leaked in ("Source model: QWEN3.8-27B", "Tag: ReLeAsE-WiNdOw13-TaG"):
+        with pytest.raises(CriticEvalError, match="unblinded identifier.*item T02-C-01:d"):
+            wrapped([{"role": "user", "content": leaked}])
+    assert called == [1]
+
+
 
 
 

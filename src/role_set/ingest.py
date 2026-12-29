@@ -125,9 +125,56 @@ def _strings(obj) -> list[str]:
         return [obj]
     if isinstance(obj, dict):
         return [s for v in obj.values() for s in _strings(v)]
-    if isinstance(obj, list):
+    if isinstance(obj, (list, tuple)):
         return [s for v in obj for s in _strings(v)]
     return []
+
+
+def _has_pre_interview_key(obj) -> bool:
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if isinstance(k, str) and k.strip().lower() in ("q", "sitting"):
+                return True
+            if _has_pre_interview_key(v):
+                return True
+    elif isinstance(obj, (list, tuple)):
+        return any(_has_pre_interview_key(x) for x in obj)
+    return False
+
+
+def _match_held_out_prefix(key: str, val: str) -> tuple[str, str] | None:
+    norm = val.strip().lower()
+    for prefix, code in HELD_OUT_PREFIXES.items():
+        if norm.startswith(prefix):
+            return (code, f"{key} {val!r} is a held-out id")
+    return None
+
+
+def _find_held_out_id(obj) -> tuple[str, str] | None:
+    if isinstance(obj, dict):
+        for key, val in obj.items():
+            if isinstance(key, str):
+                k_low = key.strip().lower()
+                if k_low in ("id", "ids") or k_low.endswith(("_id", "_ids")):
+                    if isinstance(val, str):
+                        hit = _match_held_out_prefix(key, val)
+                        if hit is not None:
+                            return hit
+                    elif isinstance(val, (list, tuple)):
+                        for elem in val:
+                            if isinstance(elem, str):
+                                hit = _match_held_out_prefix(key, elem)
+                                if hit is not None:
+                                    return hit
+            hit = _find_held_out_id(val)
+            if hit is not None:
+                return hit
+    elif isinstance(obj, (list, tuple)):
+        for item in obj:
+            hit = _find_held_out_id(item)
+            if hit is not None:
+                return hit
+    return None
 
 
 def check_row(row: dict, *, path_round: int, path_arm: str, path_seed: int, question_shingles: set, allow_dev: bool) -> tuple[str, str] | None:
@@ -137,7 +184,7 @@ def check_row(row: dict, *, path_round: int, path_arm: str, path_seed: int, ques
         return ("SHAPE", "row is not an object")
     if row.get("schema") != SCHEMA:
         return ("SCHEMA", f"schema {row.get('schema')!r} is not {SCHEMA}")
-    if "q" in row or "sitting" in row:
+    if _has_pre_interview_key(row):
         return ("INTERVIEW", "row carries the pre-interview's fields (q or sitting)")
     src = row.get("source")
     if not isinstance(src, str) or src not in SOURCES:
@@ -154,11 +201,9 @@ def check_row(row: dict, *, path_round: int, path_arm: str, path_seed: int, ques
         return ("PATH", "the row's round, arm or seed don't match its directory")
     if not isinstance(row.get("run_id"), str) or not isinstance(row.get("written_at"), str):
         return ("SHAPE", "run_id and written_at are required strings")
-    for key, val in row.items():
-        if key.endswith("_id") and isinstance(val, str):
-            for prefix, code in HELD_OUT_PREFIXES.items():
-                if val.startswith(prefix):
-                    return (code, f"{key} {val!r} is a held-out id")
+    held_out = _find_held_out_id(row)
+    if held_out is not None:
+        return held_out
     if src == "diagnostics":
         for text in _strings(row):
             if ABS_PATH.search(text):
@@ -168,9 +213,12 @@ def check_row(row: dict, *, path_round: int, path_arm: str, path_seed: int, ques
             if not isinstance(row.get(key), str) or not row[key]:
                 return ("SHAPE", f"{key} is required for {src} rows")
     if question_shingles:
-        for text in _strings(row):
-            if len(text) >= 40 and shingles(text) & question_shingles:
+        leaf_strings = _strings(row)
+        for text in leaf_strings:
+            if shingles(text) & question_shingles:
                 return ("INTERVIEW", "a text field shares an 8-word span with the interview questions")
+        if leaf_strings and shingles(" ".join(leaf_strings)) & question_shingles:
+            return ("INTERVIEW", "a text field shares an 8-word span with the interview questions")
     return None
 
 
