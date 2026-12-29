@@ -151,9 +151,11 @@ critic, and another local model or the pod fallback is chosen. One 5090 grant co
 
 **The grant pattern: one batch-window grant per batch,** issued by the Publisher after telling the maintainer
 what, how hard and how long. The window opens when the pod is ready and closes 30 minutes after `write` ends.
-The critic is held loaded (`keep_alive`) for the window and unloaded (`keep_alive: 0`) at its end; nothing else
-uses the card in the window, and no switchyard 5090 leg is booked over a pod session. `write` refuses to start
-without a `--grant` token and a fresh watchdog heartbeat, the same guard shape as switchyard's runner.
+For Ollama-served runs, the critic was held loaded (`keep_alive`) for the window and unloaded (`keep_alive: 0`) at its end;
+in the current `llama-server` runner (`src/role_set/write.py`), `llama-server` has no unload endpoint, so the launching
+wave script stops the server process when the wave ends. Nothing else uses the card in the window, and no switchyard
+5090 leg is booked over a pod session. `write` refuses to start without a `--grant` token and a fresh watchdog
+heartbeat on the rig, the same guard shape as switchyard's runner.
 
 **Andon per lesson and kind; the run stops only on a systemic signal.** Three dropped slots end that lesson's kind
 (its cell): the cell's remaining slots are skipped, and the lesson's other kinds and the other lessons go on. Each
@@ -525,21 +527,54 @@ sealed and interview aggregates as a separate section the generator never read.
 
 ## 10. CLI
 
-Built (`role-set --help`; each command prints a refusal and exits 2 when something it needs is missing):
+Built (`role-set --help`; global flags `--error-format {text,json}` and `--debug` apply to every command; refusals
+emit structured `code`, `message`, and `hint` payloads on stderr and exit 2 without raw tracebacks unless `--debug`
+is passed):
 
 ```
-role-set plan     --lessons T02 --seed 7 --out plan.json                     # no model
-role-set cost     --plan plan.json --profile two-card                        # no model
-role-set pack     sync --repo <aspire-si clone> --commit <sha> --out pack/   # git only; verify --pack pack/
-role-set harvest  --allow-list roles/verifier/sources.json --clones <dir> --out pool.jsonl  # git only
-role-set write    --plan plan.json --pack pack/ --out <dir> --endpoint http://127.0.0.1:<lane port>/v1                   --model <served name> --grant <id> --heartbeat <file> [--pool pool.jsonl] [--exemplar-*]  # the runner; paid
-role-set write    --plan plan.json --pack pack/ --out <dir> --mock           # no model; output is marked, never data
-role-set critic-control --items <reviewed items> --grant <id> --heartbeat <file> --out control.json  # 5090, local critic
-role-set ingest   --receipts outputs/stage1-train/<round>/<arm>/<seed>/receipts --store <db> --repo <aspire-si> --commit <sha>
-role-set store    status --store <db>  |  void --store <db> --round N --reason <text>
+role-set plan     --lessons T02 --seed 7 --domains roles/domains/naics-2022.json --out plan.json  # no model; also --buffers, --pilot, --pilot-twins, --apply, --exclusion-state, --side-pairing
+role-set cost     --plan plan.json --profile two-card [--attempts 1.5] [--critic-on-pod]          # no model
+role-set pack     sync --repo <aspire-si clone> --commit <sha> --role verifier --out roles/verifier
+role-set pack     verify --pack roles/verifier
+role-set harvest  --allow-list roles/verifier/sources.json --clones <dir> --out out/pool.jsonl    # git only
+role-set write    --plan plan.json --pack roles/verifier --out out \
+                  --endpoint http://127.0.0.1:8080/v1 --model <served writer> --writer-gguf-sha256 <sha256> \
+                  --critic-endpoint http://127.0.0.1:8081/v1 --critic-model <served critic> --critic-gguf-sha256 <sha256> \
+                  --llama-server-sha256 <sha256> --cards card-values.json --machine machine.json --partition trial:<name> \
+                  [--wave inline|write|critique|rewrite] [--drafts <file>] [--prior-drafts <file>] \
+                  [--exclusion-state <file>] [--grant <id> --heartbeat <file>] [--concurrency N] \
+                  [--pool pool.jsonl] [--training <file>...] [--exemplar-repo <dir> --exemplar-commit <sha> --exemplar-files <file>... --exemplar-exclude <file>] \
+                  [--stuck-repo <dir> --stuck-commit <sha>] [--call-journal <file>] [--reuse-calls <file>] \
+                  [--stop-after-minutes M] [--closed-form '{"carry": "either"}'] [--critique-scope all|verdict] \
+                  [--cannot-tell-construction default|coarse_vs_sharp] [--domain-scope default|framing_only] \
+                  [--side-pairing default|verdict_safe] [--post-refusal-span] [--verdict-prompt old|defined|exclusive]
+role-set write    --plan plan.json --pack roles/verifier --out out --mock                         # no model; marked, never data
+role-set readout  --run out/mock [--compare out/earlier ...] [--catalog roles/verifier/defects.jsonl] [--out <dir>]
+role-set critic-control --items <reviewed.jsonl...> --cards card-values.json \
+                  --critic-endpoint http://127.0.0.1:8081/v1 --critic-model <served critic> \
+                  --critic-gguf-sha256 <sha256> --llama-server-sha256 <sha256> --machine machine.json \
+                  [--grant <id> --heartbeat <file>] [--planted 20] [--seed 0] [--critic-seed 0] \
+                  [--agreement-with <earlier.json>] [--trait-leg --pack roles/verifier] [--answer-leg] [--concurrency N] --out critic-control.json
+role-set ingest   --receipts outputs/stage1-train/<round>/<arm>/<seed>/receipts --store <db> --repo <aspire-si> --commit <sha> [--questions-sha b59927e1] [--dev-between-stages --amendment <id>]
+role-set store    status --store <existing-db>  |  void --store <existing-db> --round N --reason <text>
+role-set pilot-auto <port> <grant> <HH:MM UTC> <work-dir> [--serve-by <HH:MM UTC>]
+role-set puzzle-check <data.jsonl...> [--json] [--stamp]
+role-set rescore  [--runs <pilot-out.tar>...] [--drafts <arm>=<w0>,<w1>...] --pack roles/verifier --writers writers.json \
+                  [--cards card-values.json --critic-endpoint http://127.0.0.1:8081/v1 --critic-model <critic> --critic-gguf-sha256 <sha256>] [--seed 0] [--out rescore] [--mock]
+role-set critic-eval --items <sealed.jsonl> [--pack roles/verifier] --writers writers.json \
+                  [--cards card-values.json --critic-endpoint http://127.0.0.1:8081/v1 --critic-model <critic> --critic-gguf-sha256 <sha256>] \
+                  [--critic-seed 0] [--call-journal <file>] [--reuse-calls <file>] [--flaw-prompt old|new|trackb] \
+                  [--verdict-prompt old|defined|exclusive] [--checks all|verdict] [--flaw-votes 1|3] [--verdict-from <file>] [--out critic-eval] [--mock]
+role-set critic-rescore-offline --eval <critic-eval.jsonl...> [--items <sealed.jsonl>] [--keys <key.jsonl>...] [--out critic-rescore-offline] [--mock]
 ```
 
-The gates are aspire-si-gates 1.1.0, a pinned dependency (`pyproject.toml`, at aspire-si's merge commit). `write`
+Environment variable defaults on `critic-eval`: when `--verdict-prompt` or `--checks` is omitted on the command line,
+`PIN_CRITIC_VERDICT_PROMPT` (fallback `'old'`) and `PIN_CRITIC_CHECKS` (fallback `'all'`) supply the defaults.
+
+`store status` and `store void` fail closed with `STORE_NOT_FOUND` (exit 2) when `--store` does not exist, without
+creating parent directories or an empty SQLite file.
+
+The gates are `aspire-si-gates` 1.7.6, a pinned PyPI dependency (`pyproject.toml`). `write`
 runs `check_item` and `check_against` per item and `check_batch` once on a finished, unhalted run; the batch
 report and the result carry `batch_check` ("clean" or the refusal). The mock run goes through the same real gates:
 its writer varies its wording per draft, so CI proves a whole mock lesson passes every gate.

@@ -11,6 +11,7 @@
 # `LOCK_TIMESTAMP_MISSING`, anything else wrong is `LOCK_TIMESTAMP_MALFORMED`. See docs/colab-locks.md.
 
 PINNED_UV_VERSION="0.13.5"
+PINNED_UV_WHEEL_SHA256="fa8d26e08e34c29c0c4e820cf3181757086d547240b4f4d31ff1d8bd810ca946"
 LOCK_REL="uv.lock"
 TS_REL="uv.lock.exclude-newer"
 PYPROJECT_REL="pyproject.toml"
@@ -65,6 +66,41 @@ lock_check_uv() {
   if [[ "${ver}" != "${PINNED_UV_VERSION}" ]]; then
     refuse UV_VERSION_MISMATCH "${uv_bin} reports '${ver_line}', role-set pins uv ${PINNED_UV_VERSION}; install uv ${PINNED_UV_VERSION} or point UV_BIN at it"
   fi
+}
+
+# lock_install_uv_verified [python_bin]: installs PINNED_UV_VERSION using pip --require-hashes
+# pinned to PINNED_UV_WHEEL_SHA256 and verifies the installed uv version.
+lock_install_uv_verified() {
+  local py_bin="${1:-python3}" req_file ver_line ver rc=0
+  req_file="$(mktemp)"
+  printf 'uv==%s --hash=sha256:%s\n' "${PINNED_UV_VERSION}" "${PINNED_UV_WHEEL_SHA256}" > "${req_file}"
+  "${py_bin}" -m pip install -q --require-hashes --only-binary=:all: --no-deps -r "${req_file}" || rc=$?
+  rm -f "${req_file}"
+  if [[ "${rc}" -ne 0 ]]; then
+    refuse UV_INSTALL_FAILED "hash-verified pip install of uv==${PINNED_UV_VERSION} failed (rc=${rc})"
+  fi
+  ver_line="$("${py_bin}" -m uv --version 2>&1 || true)"
+  ver="$(awk '{print $2}' <<<"${ver_line}")"
+  if [[ "${ver}" != "${PINNED_UV_VERSION}" ]]; then
+    refuse UV_VERSION_MISMATCH "${py_bin} -m uv reports '${ver_line}', role-set pins uv ${PINNED_UV_VERSION}"
+  fi
+}
+
+# colab_open_lock_acquire [lock_file] [timeout_s]: acquires the shared Colab open lock on fd 9
+# so concurrent windows serialize session creation/teardown and never straddle account rate reads.
+colab_open_lock_acquire() {
+  local lock_file="${1:-${PIN_OPEN_LOCK:-/tmp/colab-window-open.lock}}"
+  local timeout_s="${2:-${PIN_OPEN_LOCK_TIMEOUT_S:-180}}"
+  exec 9>"${lock_file}"
+  if ! flock -w "${timeout_s}" 9; then
+    exec 9>&-
+    refuse OPEN_LOCK_TIMEOUT "open lock ${lock_file} not free after ${timeout_s}s"
+  fi
+}
+
+colab_open_lock_release() {
+  flock -u 9 2>/dev/null || true
+  exec 9>&- 2>/dev/null || true
 }
 
 # lock_normalise <file>: strips CRs and strips uv's [options] / [options.exclude-newer-package]

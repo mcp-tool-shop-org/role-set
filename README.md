@@ -47,7 +47,7 @@ A role pack is the text people wrote for one role. role-set serves it in slices 
 
 ## The T10 generator
 
-Kind B puzzles used to be written freehand and then checked. Now code builds the puzzle and proves it, and a model only words it. The generator is the `role_set.generate` package. T10, the lesson on strict size words ("exactly", "at least", "at most"), is the part that changed in 0.2.0. A T12 recipe (which edition was in force on a date) is also built. T11 is not.
+Kind B puzzles used to be written freehand and then checked. Now code builds the puzzle and proves it, and a model only words it. The generator is the `role_set.generate` package. T10, the lesson on strict size words ("exactly", "at least", "at most"), is the part that changed in 0.2.0. T11 (falsifier first, claim-keyed, from its skeleton catalogue) and T12 (which edition was in force on a date) recipes are also built.
 
 **Proven by construction.** The builder samples a hidden solution, adds clues that are true in it until the answer is fixed, and deletes every clue the answer does not need. The solver checks the model. Then the builder runs R&D's four T10 readings: "exactly" read as "at least", "exactly" read as "at most", "at least" read as "exactly", and "at most" read as "exactly". A puzzle is kept only when one of those readings, applied to the trait clue alone, changes the answer. A puzzle that passes on some other count clue is the defect class `trait_not_tested`, and it is refused.
 
@@ -65,20 +65,23 @@ Kind B puzzles used to be written freehand and then checked. Now code builds the
 
 ## Commands
 
-`role-set --help` lists the commands. Each line below is a command that exists today. The flags are in each command's `--help`.
+`role-set --help` lists all 14 top-level commands (16 leaf commands). Global flags `--error-format {text,json}` and `--debug` apply to every command; refusals emit a structured `code`, `message`, and `hint` on stderr without raw Python tracebacks unless `--debug` is passed. The flags are in each command's `--help`.
 
 | Command | What it does |
 |---|---|
-| `plan` | Fixes every slot for a batch from a seed. No model call. The same seed writes the same plan. |
-| `cost` | Estimates pod hours and dollars for a plan before anything is launched (`two-card` or `frontier`). It is an estimate. |
+| `plan` | Fixes every slot for a batch from a seed (`--lessons`, `--buffers`, `--pilot`, `--pilot-twins`, `--apply`, `--domains`, `--exclusion-state`, `--side-pairing`). No model call. The same seed writes the same plan. |
+| `cost` | Estimates pod hours and dollars for a plan before anything is launched (`two-card` or `frontier`, `--attempts`, `--critic-on-pod`). It is an estimate. |
 | `pack sync` / `pack verify` | Copies the verifier pack from a local aspire-si clone at a commit, and checks the copy against its manifest. |
 | `harvest` | Copies licence-checked excerpts from pinned repos into a local pool. The clone directory is not recorded. |
-| `write` | The runner. `--mock` runs it with no model and no spend. A real run needs a loopback `--endpoint` and a `--model` from `writers.json`. `--wave write`, `critique` and `rewrite` split a batch so the writer and the critic run one at a time, on different hosts if need be, with `wave-drafts.jsonl` between them. |
-| `readout` | Reports one run per lesson and kind, passing or failing, from the directory that holds `batch-report.json`. |
-| `critic-control` | Measures a critic on reviewed items, on its llama-server. Needs the critic's GGUF and server hashes and the machine line, plus a grant and a heartbeat file off a rented host. `--trait-leg` and `--answer-leg` run those legs. |
-| `ingest` / `store` | Records receipts into the store, with the firewall at the door. `store status` reports counts. `store void` appends a void. |
-| `pilot-auto` | The 2026-10-11 pilots' paid launcher. Its script names the pilots' Qwen and Gemma pins, which aren't on `writers.json`, so `write` refuses it. |
-| `puzzle-check` | Runs the kind B solver over data files and their `.models.jsonl` sidecars, and refuses a repeated fact skeleton. |
+| `write` | The runner. `--mock` runs it with no model and no spend. A real run needs a loopback `--endpoint`, a `--model` from `writers.json`, `--cards`, GGUF/server hashes, `--machine`, and `--partition`. `--wave write`, `critique` and `rewrite` split a batch so the writer and the critic run one at a time, with `wave-drafts.jsonl` (`--drafts`, `--prior-drafts`) between them; supports `--call-journal`, `--reuse-calls`, `--exclusion-state`, `--closed-form`, `--critique-scope`, `--cannot-tell-construction`, `--domain-scope`, `--side-pairing`, `--post-refusal-span`, and `--verdict-prompt`. |
+| `readout` | Reports one run per lesson and kind, passing or failing, from the directory that holds `batch-report.json` (`--compare`, `--catalog`). |
+| `critic-control` | Measures a critic on reviewed items, on its llama-server. Needs `--cards`, the critic's GGUF and server hashes, and `--machine`, plus `--grant` and `--heartbeat` off a rented host. Supports `--critic-seed`, `--agreement-with`, `--trait-leg`, `--answer-leg`, and `--concurrency`. |
+| `ingest` / `store` | Records receipts into the store, with the firewall at the door (`--dev-between-stages`, `--amendment`). `store status` reports counts for an existing store without creating files. `store void` appends a void to an existing store. |
+| `pilot-auto` | The 2026-10-11 pilots' paid launcher (`--serve-by`). Its script names the pilots' Qwen and Gemma pins, which aren't on `writers.json`, so `write` refuses it. |
+| `puzzle-check` | Runs the kind B solver over data files and their `.models.jsonl` sidecars (`--json`, `--stamp`), and refuses a repeated fact skeleton. |
+| `rescore` | Runs a blind second-critic rescore of a sample of each writer arm's `w0` drafts (`--runs`, `--drafts`, `--cards`, `--critic-*`, `--seed`, `--mock`). |
+| `critic-eval` | Scores every item of a sealed set with the critic's verdict and flaw checks only (`--items`, `--cards`, `--critic-*`, `--critic-seed`, `--call-journal`, `--reuse-calls`, `--flaw-prompt`, `--verdict-prompt`, `--checks`, `--flaw-votes`, `--verdict-from`, `--mock`). When omitted, `--verdict-prompt` and `--checks` fall back to `PIN_CRITIC_VERDICT_PROMPT` and `PIN_CRITIC_CHECKS` before `'old'` and `'all'`. |
+| `critic-rescore-offline` | Re-scores recorded `critic-eval` replies against alternate keys under P0, Pc, P2 and P3 with no model calls (`--eval`, `--items`, `--keys`, `--out`, `--mock`). |
 
 ```text
 uv run role-set plan --lessons T02,T03 --seed 0 --out plan.json
@@ -146,7 +149,7 @@ uv sync --frozen
 uv run pytest -m "not sweep"
 ```
 
-Line coverage has a floor of 90, in `pyproject.toml` and `codecov.yml`, and the run fails under it. It measures about 97. The coverage badge above shows the current figure. CI also runs atlas check, `role-set plan` and `puzzle-check` on a fixture, with no model. `scripts/verify` runs the local checks in one command.
+Line coverage has a floor of 90, in `pyproject.toml` and `codecov.yml`, and the run fails under it. It measures about 97. The coverage badge above shows the current figure. CI also runs ruff lint, atlas check, site `npm audit --audit-level=high`, `role-set plan` and `puzzle-check` on a fixture, with no model. `scripts/verify.sh` (Linux/macOS/WSL) and `scripts/verify.ps1` (Windows) run the full local CI checks in one command.
 
 ## Contributors
 
