@@ -6,6 +6,14 @@ All notable changes to role-set are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
+### Security & Hardening
+
+- **Pack integrity, ingest firewall & loopback transport** (#148): hardened pack manifest SHA-256 verification and ingest firewall against uppercase/nested holdout IDs and line-wrap leakage, enforced proxy-free redirect-refusing loopback transport for local endpoints, tightened span checks, and hardened critic blinding.
+- **CLI contract & Colab runner safety** (#149): structured CLI error output with consistent exit codes, read-only store checks preventing unintended writes during inspection, Colab runner safety hardening, and docs/verify parity updates.
+- **CI, site & workflow hygiene** (#145, #147): cleared all `site/` npm advisories (`0 vulnerabilities`), split parallel fast checks (Ruff, Atlas `1.28.0`, `pip-audit`, fail-closed `site/` audit & build), isolated Codecov OIDC `id-token: write`, hardened `pages.yml`, and fixed Starlight theme tokens and decorative logo accessibility.
+
 ## [0.3.1] - 2026-12-08
 
 ### Security & Hardening

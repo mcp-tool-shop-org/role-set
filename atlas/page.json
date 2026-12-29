@@ -31,6 +31,14 @@
       "partLabel": "tests"
     },
     {
+      "doors": 2,
+      "importedBy": [],
+      "importedByTests": [],
+      "kind": "part",
+      "name": "site",
+      "partLabel": "site"
+    },
+    {
       "doors": 1,
       "importedBy": [],
       "importedByTests": [
@@ -64,81 +72,69 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 6,
+      "added": 0,
       "assigned": 0,
-      "changed": 36,
+      "changed": 60,
       "moved": 0,
-      "parts": 6,
+      "parts": 7,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "import-added",
-        "sentence": "fuzz now imports src.",
-        "subjects": [
-          "fuzz",
-          "src"
-        ]
-      },
-      {
-        "kind": "import-added",
-        "sentence": "tests now imports fuzz.",
-        "subjects": [
-          "tests",
-          "fuzz"
-        ]
-      },
-      {
         "kind": "door",
-        "sentence": "CI's push trigger now also names `fuzz/**`.",
+        "sentence": "CI's push trigger now also names `site/**` and no longer names `site/package*.json`.",
         "subjects": [
           ".github/workflows/ci.yml"
         ]
       },
       {
         "kind": "door",
-        "sentence": "Release now also starts when a tag matching `v*` is pushed.",
+        "sentence": "CI now also runs site/astro.config.mjs and site/src/.",
         "subjects": [
-          ".github/workflows/release.yml"
+          ".github/workflows/ci.yml",
+          "site/astro.config.mjs",
+          "site/src/"
         ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Release no longer starts when a release is published.",
-        "subjects": [
-          ".github/workflows/release.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "And 1 more change to a door.",
-        "subjects": []
       },
       {
         "kind": "landing",
-        "sentence": ".github/dependabot.yml is now read by tests/test_harvest_exemplars.py.",
+        "sentence": "roles/domains/naics-2022.json is now also read by docs/role-set-design.md.",
         "subjects": [
-          ".github/dependabot.yml",
-          "tests/test_harvest_exemplars.py"
+          "roles/domains/naics-2022.json",
+          "docs/role-set-design.md"
         ]
       },
       {
-        "kind": "part",
-        "sentence": "fuzz is a new part, drawn from `fuzz/**`.",
+        "kind": "landing",
+        "sentence": "roles/verifier/ is now also read by docs/role-set-design.md.",
         "subjects": [
-          "fuzz"
+          "roles/verifier/",
+          "docs/role-set-design.md"
         ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "scripts/colab/lock_common.sh is now read by tests/test_cli.py.",
+        "subjects": [
+          "scripts/colab/lock_common.sh",
+          "tests/test_cli.py"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "And 7 more new writers and readers of places.",
+        "subjects": []
       },
       {
         "kind": "counts",
-        "sentence": "6 files added and 36 changed content, across 6 parts.",
+        "sentence": "60 files changed content, across 7 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "7351feda94b95f8cf4d5364c5507d9ee33b1b4c5",
-      "generatedAt": "2026-12-05T19:36:12.894Z"
+      "commit": "df16def54b27c3b941dfa6758f6951a0e82031b8",
+      "generatedAt": "2026-12-08T11:37:50.513Z"
     },
     "unchanged": false
   },
@@ -161,7 +157,7 @@
     {
       "a": "src/role_set/mock.py",
       "b": "tests/test_runner.py",
-      "either": 28,
+      "either": 30,
       "partLabels": [
         "src",
         "tests"
@@ -171,7 +167,7 @@
         "tests"
       ],
       "relation": "b-imports-a",
-      "shared": 14
+      "shared": 15
     },
     {
       "a": "src/role_set/readout.py",
@@ -205,14 +201,14 @@
     }
   ],
   "changesTogetherNote": [
-    "5 files changed together with their own tests, as expected.",
+    "7 files changed together with their own tests, as expected.",
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 23 source files reach 10 revisions and the floor had fallen; it rises back to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since 24 source files reach 10 revisions and the floor had fallen; it rises back to 10 when 25 do."
   ],
-  "changesTogetherWithTests": 5,
-  "commit": "df16def54b27c3b941dfa6758f6951a0e82031b8",
+  "changesTogetherWithTests": 7,
+  "commit": "6f701f9f4b3b5ebe3e9c06576aa634cc653693e0",
   "defaultBranch": "main",
-  "derived": "10 parts, mostly Python (129 files), shell (9), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and PowerShell (1). Work enters through 5 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run role-set.",
+  "derived": "10 parts, mostly Python (129 files), shell (9), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and PowerShell (1). Work enters through 5 doors; the busiest is CI, which reaches 5 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run role-set.",
   "doors": [
     {
       "checks": [],
@@ -224,6 +220,11 @@
       "name": "CI",
       "pushes": false,
       "reach": [
+        {
+          "boundary": "site",
+          "depth": 0,
+          "files": 5
+        },
         {
           "boundary": "tests",
           "depth": 0,
@@ -246,9 +247,11 @@
         }
       ],
       "runs": [
+        "site/astro.config.mjs",
+        "site/src/",
         "tests/"
       ],
-      "runsCount": 1,
+      "runsCount": 3,
       "runsMore": 0,
       "sends": [
         "uploads coverage to Codecov"
@@ -359,7 +362,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 37
+          "files": 40
         }
       ],
       "runs": [
@@ -450,12 +453,12 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-08T11:37:50.513Z",
+  "generatedAt": "2026-12-29T13:38:03.562Z",
   "limits": [
     "8 imports could not be resolved: `scripts/batchdrift/replay.py` imports `pin_window`, which is no module on its import path and no declared dependency, twice; `scripts/colab/pin_window.py` imports `replay`, which is no module on its import path and no declared dependency; `tests/test_batchdrift.py` imports `build_requests60`, which is no module on its import path and no declared dependency; and 4 more.",
     "9 writes and 33 reads use paths built at run time and are not named here.",
     "73 writes and 162 reads go to a path their caller passes, not to this repository.",
-    "9 writes and 6 reads go to the directory the command is run in or a path their caller passes, not to this repository.",
+    "9 writes and 7 reads go to the directory the command is run in or a path their caller passes, not to this repository.",
     "15 reads go to the directory the command is run in, not to this repository.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
@@ -479,10 +482,10 @@
   "startDoor": "pyproject.toml#role-set",
   "startHere": [
     "src/role_set/cli.py",
-    "src/role_set/cards.py",
+    "src/role_set/autostart.py",
     "src/role_set/guards.py"
   ],
-  "startReason": "This path follows role-set (a command people run) from its entry, since CI runs only tests.",
+  "startReason": "This path follows role-set (a command people run) from its entry, since CI runs only tests and scripts that import no code here.",
   "summary": "role-set plans every slot of a role-shaping batch, has a loopback model write only the writer's parts, and passes each item through aspire-si's gates. It never rents a pod.",
   "summaryFrom": "person",
   "testFiles": 77,

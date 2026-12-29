@@ -13,11 +13,11 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "cf8e33720391168eec3781199bbf405945fb2b18f1f647461af1c3453bc0d857",
+          "hash": "cca734211c91484e41f49593c98514591141235e6bb1d372ae4aa59905d062b5",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "24fd9e3b6cc2d5909fe591d687ef39df9dafecdcbc46c500022064b9774a55fd",
+          "hash": "9ae59610565dc60fae26a06d26b2356b19818a17d7e5b34e6cca9bc3558be917",
           "path": ".github/workflows/pages.yml"
         },
         {
@@ -91,7 +91,7 @@
           "path": "docs/generator-design.md"
         },
         {
-          "hash": "9fa4cd7a1d105625a71c372e71923f22c1fbb93181ada212e6ed95043445d00e",
+          "hash": "8bcd0883fac113391dc1b7414ef6c1188d17d36b666315881af3ece7e8cd1ddd",
           "path": "docs/role-set-design.md"
         },
         {
@@ -380,7 +380,7 @@
           "path": ".gitattributes"
         },
         {
-          "hash": "1386d22d90cd548742e92f13cabb492858e19476b002b447c7dcffd971ea4a41",
+          "hash": "8e2922b3471925d272d35aab862939c3ac4d25ce3fb0704e388168d30d00370d",
           "path": ".gitignore"
         },
         {
@@ -388,11 +388,11 @@
           "path": ".python-version"
         },
         {
-          "hash": "c320c31197f00f934f859d6895ac42410d63f5eab1f129df7e75fde58dc5a27d",
+          "hash": "8728ddeb83c2d1fcd401195b75c41db9d6ac4231090ae8c288d311975463f59d",
           "path": "CHANGELOG.md"
         },
         {
-          "hash": "321a9bbfa4a24fcb50ca8fa33bdbf29e5c31e226f57723a5463e8c39c49511a8",
+          "hash": "16526ec84e5596e0a277e4a958612986fd14ab0cab9bf8c54683990056ad86b9",
           "path": "CONTRIBUTING.md"
         },
         {
@@ -424,7 +424,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "80f006228444d44c932ad1d3ca4387db10e7da70f3c5a0082fc5c1c95948f426",
+          "hash": "719a29982904f2b748e655b1854c31081558a076ddd8fda73cc487ebe8e36ec7",
           "path": "README.md"
         },
         {
@@ -436,15 +436,15 @@
           "path": "README.zh.md"
         },
         {
-          "hash": "706817496c9de5a353390a9341cb0d8950eec910423a6834e097d29b18ef8ae4",
+          "hash": "8a87c582dd1c386c1a2d39f2d79361863034eb342873c4333ac4bee7f2220678",
           "path": "SCORECARD.md"
         },
         {
-          "hash": "7731c52722c535a3bea5e431b3be1d91973d441813364f866f8da5e7c2295ceb",
+          "hash": "09b5c3947971b4db195bf094493df5227d70a6118f83d232596235f28fcb034a",
           "path": "SECURITY.md"
         },
         {
-          "hash": "af14ea5da9bcfc4746dff8da49f577bf5eb4c8f74ba7305385028a754341bd7d",
+          "hash": "fd80b97d8a40767559595c7c84effefa9d3eaeae97be5601efef5d1547b3fe8e",
           "path": "SHIP_GATE.md"
         },
         {
@@ -452,11 +452,11 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "47e6b8d53d4fbe404cae7094cc56d60f29922cc4ba526ad25afc77795a876c76",
+          "hash": "ee0244c221e4f96e30b554d52cbf09f0b5de934235c04280c99e7020e2c6ed50",
           "path": "pyproject.toml"
         },
         {
-          "hash": "2ab72ae0c1dff668cc798ab5b0a9426315e107efb0764f8e7ba6097dd6c52154",
+          "hash": "4ffbb8f5807c1eb2da2512cb188822afcb6ce1a73ad1b7acd059a017b3e57378",
           "path": "uv.lock"
         },
         {
@@ -1076,7 +1076,7 @@
           "path": "scripts/colab/licences/openmdw-1.1.txt"
         },
         {
-          "hash": "8ccc6ad1abe34fa1c098abfffd960711842bad2ff73c7117b918642ba6ce8f5d",
+          "hash": "45859462220eef0fa05e86e497cb7396e5a0c3dd0cd62655cde1c3426e79bd26",
           "path": "scripts/colab/lock_common.sh"
         },
         {
@@ -2764,11 +2764,11 @@
           "path": "scripts/colab/pin_window.py"
         },
         {
-          "hash": "446967d089e250de2e710ca9b87d940d193ed577b63f6a3d1d6834b8e8407749",
+          "hash": "313d64a7865426b3485fc6dea319690db32749eaa3059ee6dd92b6f096ac9a64",
           "path": "scripts/colab/pin_window.sh"
         },
         {
-          "hash": "7552d7665a7091473d9f9883396e9540530958334cf3e9d4635056e8fff682d0",
+          "hash": "2efa940d9c9a5190369b357bf518c17b5ebbcc74172d852ba81940a0764b0dec",
           "path": "scripts/colab/pin_window_split.sh"
         },
         {
@@ -2853,7 +2853,7 @@
           "path": "scripts/colab/relock.sh"
         },
         {
-          "hash": "79b4cc99e177d63cf35e41fc49f8b6e33537f3ba8e19efea904c36b9c3af0716",
+          "hash": "f629354c1ab057af4d957132ae6438358e446453fb7c0aaa78c7bdbdcf97ecb4",
           "names": [
             "scripts/toolcount/__init__.py",
             "scripts/toolcount/compass_lists.py",
@@ -3896,11 +3896,11 @@
           "path": "scripts/variety_sweep.py"
         },
         {
-          "hash": "c8ce139f99e2d5d5a068f80d1ffa999bb1e5e558030d73059992e2606fb3797e",
+          "hash": "2e13990aba1d93cb5254db79f7bf4d8b99febd46d682e274942965b2648e8d69",
           "path": "scripts/verify.ps1"
         },
         {
-          "hash": "dd7f4c339ffe5b3118795383a81cb5a286b9572e4713bd326b349a16fae554d4",
+          "hash": "4a672fc5f8a5f4e115d87406ce76ef6ede20b2074237f9bcbab4ee18a4cf5660",
           "path": "scripts/verify.sh"
         }
       ],
@@ -3954,7 +3954,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "60d96485607d3a8f78da34c4206d3c64d0119f463d0368602850a99c41e60336",
+          "hash": "ccd147734e20ac9dedce3d0565fc8c579c8db55105595650a0e54193b4b7cd6f",
           "importNames": [
             {
               "form": "import",
@@ -4010,11 +4010,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "84be0d7bafdb28aab09c8ad5e392e124d61cfdad793c690d4226b264af9b5062",
+          "hash": "f7069571956ebbb8871a6fd996ffd3c9f939d5356736403275cecbbb077c12dc",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "0b160438385bead1ea3bcf51bd088c6fd3974229021a376667dab925ee301398",
+          "hash": "6b6b23739e22054c30c9dfad75781b091f85d9396b87f42048800163c81ec41d",
           "path": "site/package.json"
         },
         {
@@ -4063,23 +4063,23 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "90de52e77509418bf9bc6469b3427800a8eba58c1e06c19dab792ad8e9b29254",
+          "hash": "03a40a110a86d41023a5a719b92d2c7caca04a0c385b1a923f4dbc822fd1ec91",
           "path": "site/src/content/docs/handbook/configuration.md"
         },
         {
-          "hash": "dba5d24db4caa0e4ad7982587623a096c140d7dd275352e6e3200a07b49ddab7",
+          "hash": "6c3bf63a0987d205c82fd8d01a46e0771b5a4a33e3beb11ae2a0ecde99b73509",
           "path": "site/src/content/docs/handbook/generator.md"
         },
         {
-          "hash": "48fdd7af49918db6ef8e75ac611f6efb8d8568e92a8c6311ccbeda249820b19d",
+          "hash": "063c9395ae6ef8b83f0ac7e97d420a9cee59946b64b3cd09994c0bd4c26208c7",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
-          "hash": "c58bd3d91b4e00bed432c78cfe70cbfbb1fb1e34b0d22e6e19c87dbbd9d3d690",
+          "hash": "254d4401a8c0de41610234612449cc36b9b9b9fa04bb75c60597869a66b1e63f",
           "path": "site/src/content/docs/handbook/index.md"
         },
         {
-          "hash": "a9d8a69011c90124c4eba2197001c99230d073d59c86518776c9bbec7a3773ce",
+          "hash": "7cdd2db9624884070bad5049f085e2f887ea6c51db1c00b5217e7c76838c00b6",
           "path": "site/src/content/docs/handbook/kinds.md"
         },
         {
@@ -4087,7 +4087,7 @@
           "path": "site/src/content/docs/handbook/roles.md"
         },
         {
-          "hash": "060df8d6a5c1d87df564852bb87ed233efcaeb94a701d229b77f4a81d496df9c",
+          "hash": "1cd997b5cb30fc3ecf5d78b876a2c49b857d1107e6823d23e7f0b6a5541ee0ee",
           "path": "site/src/content/docs/handbook/security.md"
         },
         {
@@ -4095,7 +4095,7 @@
           "path": "site/src/content/docs/handbook/store.md"
         },
         {
-          "hash": "19c11b811ed8d3da251b669f9eea3c22a1daf07ac0e3280e16370712993f7c43",
+          "hash": "77c58656a22991a00c93a6cb359a4eb7962b5ad66a943f2ae408abd285f70bc2",
           "path": "site/src/content/docs/handbook/usage.md"
         },
         {
@@ -4233,7 +4233,7 @@
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "b17173f07c0db8b532533b5de48035355a12d9582f0918d75b12214b07d53a17",
+          "hash": "07674a610f3cba661aff549829ce53513cf2dc24f37d573ba70387a3e24fdb09",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -4263,7 +4263,7 @@
       "files": [
         {
           "constantOnly": true,
-          "hash": "5739361e5d2204ee0e5af0c801a5ac8e20010c8990bf8619f2943324ee8de76e",
+          "hash": "5705a17372271414032efd2f85214344635c89b705e964aaf9427e88158ca791",
           "path": "src/role_set/__init__.py"
         },
         {
@@ -4518,12 +4518,25 @@
           ],
           "failurePaths": [
             {
+              "in": "_open",
+              "kind": "except",
+              "line": 52
+            },
+            {
+              "in": "_open",
+              "kind": "raise",
+              "line": 54
+            },
+            {
               "in": "lane_serves",
               "kind": "except",
-              "line": 54
+              "line": 60
             }
           ],
-          "hash": "e69da2b0ac3c02f7987d72d30d3c4c31b324a2a78049df01f4973e53be3eda6d",
+          "hash": "29bb3b3e4b63565039dafddde4eefa0cee26899f797140f4a9507246dc840184",
+          "importsFiles": [
+            "src/role_set/guards.py"
+          ],
           "path": "src/role_set/autostart.py"
         },
         {
@@ -4745,105 +4758,95 @@
             {
               "in": "_check_slot_list_fields",
               "kind": "raise",
-              "line": 83
+              "line": 198
             },
             {
               "in": "_check_slot_list_fields",
               "kind": "raise",
-              "line": 85
+              "line": 200
             },
             {
               "in": "_check_slot_list_fields",
               "kind": "raise",
-              "line": 88
+              "line": 203
             },
             {
               "in": "_check_slot_list_fields",
               "kind": "raise",
-              "line": 90
+              "line": 205
             },
             {
               "in": "_plan",
-              "kind": "except",
-              "line": 140
-            },
-            {
-              "in": "_pilot_figures",
-              "kind": "except",
-              "line": 175
-            },
-            {
-              "in": "_cost",
-              "kind": "except",
-              "line": 183
-            },
-            {
-              "in": "_closed_form_arg",
-              "kind": "except",
-              "line": 214
-            },
-            {
-              "in": "_closed_form_arg",
-              "kind": "raise",
-              "line": 215
-            },
-            {
-              "in": "_closed_form_arg",
               "kind": "raise",
               "line": 217
             },
             {
+              "in": "_plan",
+              "kind": "raise",
+              "line": 225
+            },
+            {
+              "in": "_plan",
+              "kind": "raise",
+              "line": 233
+            },
+            {
+              "in": "_pilot_figures",
+              "kind": "except",
+              "line": 294
+            },
+            {
+              "in": "_cost",
+              "kind": "raise",
+              "line": 301
+            },
+            {
+              "in": "_readout",
+              "kind": "raise",
+              "line": 314
+            },
+            {
+              "in": "_closed_form_arg",
+              "kind": "except",
+              "line": 338
+            },
+            {
+              "in": "_closed_form_arg",
+              "kind": "raise",
+              "line": 339
+            },
+            {
+              "in": "_closed_form_arg",
+              "kind": "raise",
+              "line": 341
+            },
+            {
               "in": "_bool_flag_arg",
               "kind": "raise",
-              "line": 229
-            },
-            {
-              "in": "_write",
-              "kind": "except",
-              "line": 261
-            },
-            {
-              "in": "_pack_sync",
-              "kind": "except",
-              "line": 271
-            },
-            {
-              "in": "_pack_verify",
-              "kind": "except",
-              "line": 281
-            },
-            {
-              "in": "_ingest",
-              "kind": "except",
-              "line": 292
+              "line": 353
             },
             {
               "in": "_critic_control",
               "kind": "raise",
-              "line": 329
+              "line": 436
             },
             {
               "in": "_critic_control",
-              "kind": "except",
-              "line": 335
+              "kind": "raise",
+              "line": 452
             },
             {
-              "in": "_critic_eval",
-              "kind": "except",
-              "line": 640
+              "in": "_harvest",
+              "kind": "raise",
+              "line": 493
             },
             {
-              "in": "_critic_rescore_offline",
+              "in": "main",
               "kind": "except",
-              "line": 657
-            },
-            {
-              "in": "_rescore",
-              "kind": "except",
-              "line": 680
+              "line": 844
             }
           ],
-          "hash": "5853d4568b68a6ff0a88a3c5c094c45bb5a43cc3fe1ef29cc06b40e7068c8bbe",
+          "hash": "25d1d62e9e2c67cd9ec2c9d23aa2a7c4497e28048c5dbeb07d2de808b1096614",
           "importOrder": [
             "src/role_set/__init__.py",
             "src/role_set/autostart.py",
@@ -4856,6 +4859,7 @@
             "src/role_set/solvefirst.py",
             "src/role_set/cost.py",
             "src/role_set/critic_control.py",
+            "src/role_set/critic_eval.py",
             "src/role_set/gates.py",
             "src/role_set/guards.py",
             "src/role_set/harvest.py",
@@ -4865,14 +4869,24 @@
             "src/role_set/prompts.py",
             "src/role_set/readout.py",
             "src/role_set/rescore.py",
-            "src/role_set/critic_eval.py",
             "src/role_set/store.py",
             "src/role_set/trait_steps.py",
             "src/role_set/write.py",
+            "src/role_set/assemble.py",
+            "src/role_set/exemplars.py",
+            "src/role_set/generate/build.py",
+            "src/role_set/generate/select.py",
+            "src/role_set/puzzle.py",
+            "src/role_set/runner.py",
+            "src/role_set/span.py",
+            "src/role_set/stuckrule.py",
+            "src/role_set/transport.py",
+            "src/role_set/waves.py",
             "src/role_set/frames.py"
           ],
           "importsFiles": [
             "src/role_set/__init__.py",
+            "src/role_set/assemble.py",
             "src/role_set/autostart.py",
             "src/role_set/cards.py",
             "src/role_set/cost.py",
@@ -4881,8 +4895,11 @@
             "src/role_set/defects.py",
             "src/role_set/domains.py",
             "src/role_set/exclusion.py",
+            "src/role_set/exemplars.py",
             "src/role_set/frames.py",
             "src/role_set/gates.py",
+            "src/role_set/generate/build.py",
+            "src/role_set/generate/select.py",
             "src/role_set/guards.py",
             "src/role_set/harvest.py",
             "src/role_set/ingest.py",
@@ -4890,12 +4907,18 @@
             "src/role_set/plan.py",
             "src/role_set/prompts.py",
             "src/role_set/proven.py",
+            "src/role_set/puzzle.py",
             "src/role_set/puzzle_check.py",
             "src/role_set/readout.py",
             "src/role_set/rescore.py",
+            "src/role_set/runner.py",
             "src/role_set/solvefirst.py",
+            "src/role_set/span.py",
             "src/role_set/store.py",
+            "src/role_set/stuckrule.py",
             "src/role_set/trait_steps.py",
+            "src/role_set/transport.py",
+            "src/role_set/waves.py",
             "src/role_set/write.py"
           ],
           "path": "src/role_set/cli.py",
@@ -4903,7 +4926,7 @@
             {
               "calls": [
                 {
-                  "line": 82,
+                  "line": 197,
                   "name": "bears_domain",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -4911,7 +4934,7 @@
                 },
                 {
                   "branch": "domains.bears_domain(s) and not s.domain",
-                  "line": 83,
+                  "line": 198,
                   "name": "PlanError",
                   "over": "slots",
                   "target": {
@@ -4919,7 +4942,7 @@
                   }
                 },
                 {
-                  "line": 84,
+                  "line": 199,
                   "name": "framed",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -4927,7 +4950,7 @@
                 },
                 {
                   "branch": "frames.framed(s.kind, s.e_type) and not s.frame",
-                  "line": 85,
+                  "line": 200,
                   "name": "PlanError",
                   "over": "slots",
                   "target": {
@@ -4936,7 +4959,7 @@
                 },
                 {
                   "branch": "not s.pack or s.b_seed is None or not s.b_path",
-                  "line": 88,
+                  "line": 203,
                   "name": "PlanError",
                   "over": "slots",
                   "target": {
@@ -4945,7 +4968,7 @@
                 },
                 {
                   "branch": "s.b_path == \"solve_first\" and not s.b_skeleton",
-                  "line": 90,
+                  "line": 205,
                   "name": "PlanError",
                   "over": "slots",
                   "target": {
@@ -4961,98 +4984,98 @@
             {
               "calls": [
                 {
-                  "line": 117,
+                  "line": 240,
                   "name": "plan_pilot",
                   "target": {
                     "file": "src/role_set/plan.py"
                   }
                 },
                 {
-                  "line": 119,
+                  "line": 242,
                   "name": "plan_pilot_twins",
                   "target": {
                     "file": "src/role_set/plan.py"
                   }
                 },
                 {
-                  "line": 122,
+                  "line": 245,
                   "name": "plan_apply_batch",
                   "target": {
                     "file": "src/role_set/plan.py"
                   }
                 },
                 {
-                  "line": 124,
+                  "line": 247,
                   "name": "plan_batch",
                   "target": {
                     "file": "src/role_set/plan.py"
                   }
                 },
                 {
-                  "line": 125,
+                  "line": 248,
                   "name": "plan_apply_batch",
                   "target": {
                     "file": "src/role_set/plan.py"
                   }
                 },
                 {
-                  "line": 127,
+                  "line": 250,
                   "name": "plan_batch",
                   "target": {
                     "file": "src/role_set/plan.py"
                   }
                 },
                 {
-                  "line": 131,
+                  "line": 254,
                   "name": "load",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 132,
+                  "line": 255,
                   "name": "assign",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 134,
+                  "line": 257,
                   "name": "load_packs",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 135,
+                  "line": 258,
                   "name": "load",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 136,
+                  "line": 259,
                   "name": "assign",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 137,
+                  "line": 260,
                   "name": "lock_skeletons",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 138,
+                  "line": 261,
                   "name": "check",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 82,
+                  "line": 197,
                   "name": "bears_domain",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -5061,7 +5084,7 @@
                 },
                 {
                   "branch": "domains.bears_domain(s) and not s.domain",
-                  "line": 83,
+                  "line": 198,
                   "name": "PlanError",
                   "over": "slots",
                   "target": {
@@ -5070,7 +5093,7 @@
                   "via": "_check_slot_list_fields"
                 },
                 {
-                  "line": 84,
+                  "line": 199,
                   "name": "framed",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -5079,7 +5102,7 @@
                 },
                 {
                   "branch": "frames.framed(s.kind, s.e_type) and not s.frame",
-                  "line": 85,
+                  "line": 200,
                   "name": "PlanError",
                   "over": "slots",
                   "target": {
@@ -5089,7 +5112,7 @@
                 },
                 {
                   "branch": "not s.pack or s.b_seed is None or not s.b_path",
-                  "line": 88,
+                  "line": 203,
                   "name": "PlanError",
                   "over": "slots",
                   "target": {
@@ -5099,7 +5122,7 @@
                 },
                 {
                   "branch": "s.b_path == \"solve_first\" and not s.b_skeleton",
-                  "line": 90,
+                  "line": 205,
                   "name": "PlanError",
                   "over": "slots",
                   "target": {
@@ -5108,7 +5131,7 @@
                   "via": "_check_slot_list_fields"
                 },
                 {
-                  "line": 174,
+                  "line": 293,
                   "name": "check_plan",
                   "target": {
                     "file": "src/role_set/plan.py"
@@ -5124,7 +5147,7 @@
             {
               "calls": [
                 {
-                  "line": 174,
+                  "line": 293,
                   "name": "check_plan",
                   "target": {
                     "file": "src/role_set/plan.py"
@@ -5139,7 +5162,7 @@
             {
               "calls": [
                 {
-                  "line": 182,
+                  "line": 306,
                   "name": "estimate",
                   "target": {
                     "file": "src/role_set/cost.py"
@@ -5154,21 +5177,21 @@
             {
               "calls": [
                 {
-                  "line": 195,
+                  "line": 319,
                   "name": "find",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 196,
+                  "line": 320,
                   "name": "load",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 197,
+                  "line": 321,
                   "name": "readout",
                   "target": {
                     "file": "src/role_set/readout.py"
@@ -5183,14 +5206,14 @@
             {
               "calls": [
                 {
-                  "line": 233,
+                  "line": 357,
                   "name": "WriteConfig",
                   "target": {
                     "file": "src/role_set/write.py"
                   }
                 },
                 {
-                  "line": 260,
+                  "line": 383,
                   "name": "run",
                   "target": {
                     "file": "src/role_set/write.py"
@@ -5205,7 +5228,7 @@
             {
               "calls": [
                 {
-                  "line": 270,
+                  "line": 389,
                   "name": "sync",
                   "target": {
                     "file": "src/role_set/pack.py"
@@ -5220,7 +5243,7 @@
             {
               "calls": [
                 {
-                  "line": 280,
+                  "line": 395,
                   "name": "verify",
                   "target": {
                     "file": "src/role_set/pack.py"
@@ -5235,14 +5258,14 @@
             {
               "calls": [
                 {
-                  "line": 290,
+                  "line": 401,
                   "name": "interview_questions",
                   "target": {
                     "file": "src/role_set/ingest.py"
                   }
                 },
                 {
-                  "line": 291,
+                  "line": 402,
                   "name": "ingest",
                   "target": {
                     "file": "src/role_set/ingest.py"
@@ -5257,14 +5280,14 @@
             {
               "calls": [
                 {
-                  "line": 300,
+                  "line": 408,
                   "name": "open_store",
                   "target": {
                     "file": "src/role_set/store.py"
                   }
                 },
                 {
-                  "line": 302,
+                  "line": 410,
                   "name": "counts",
                   "target": {
                     "file": "src/role_set/store.py"
@@ -5279,21 +5302,21 @@
             {
               "calls": [
                 {
-                  "line": 309,
+                  "line": 417,
                   "name": "open_store",
                   "target": {
                     "file": "src/role_set/store.py"
                   }
                 },
                 {
-                  "line": 311,
+                  "line": 419,
                   "name": "void_round",
                   "target": {
                     "file": "src/role_set/store.py"
                   }
                 },
                 {
-                  "line": 312,
+                  "line": 420,
                   "name": "counts",
                   "target": {
                     "file": "src/role_set/store.py"
@@ -5308,42 +5331,42 @@
             {
               "calls": [
                 {
-                  "line": 322,
+                  "line": 429,
                   "name": "load_gates",
                   "target": {
                     "file": "src/role_set/gates.py"
                   }
                 },
                 {
-                  "line": 323,
+                  "line": 430,
                   "name": "load",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 324,
+                  "line": 431,
                   "name": "load_machine",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 325,
+                  "line": 432,
                   "name": "require_server",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 326,
+                  "line": 433,
                   "name": "needs_grant",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 327,
+                  "line": 434,
                   "name": "require_grant",
                   "target": {
                     "file": "src/role_set/guards.py"
@@ -5351,56 +5374,56 @@
                 },
                 {
                   "branch": "not args.heartbeat",
-                  "line": 329,
+                  "line": 436,
                   "name": "GuardError",
                   "target": {
                     "file": "src/role_set/guards.py"
                   }
                 },
                 {
-                  "line": 330,
+                  "line": 437,
                   "name": "require_heartbeat",
                   "target": {
                     "file": "src/role_set/guards.py"
                   }
                 },
                 {
-                  "line": 331,
+                  "line": 438,
                   "name": "resolve_critic",
                   "target": {
                     "file": "src/role_set/write.py"
                   }
                 },
                 {
-                  "line": 333,
+                  "line": 440,
                   "name": "load",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 334,
+                  "line": 441,
                   "name": "select",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 338,
+                  "line": 442,
                   "name": "load_rows",
                   "target": {
                     "file": "src/role_set/critic_control.py"
                   }
                 },
                 {
-                  "line": 340,
+                  "line": 444,
                   "name": "critic_caller",
                   "target": {
                     "file": "src/role_set/write.py"
                   }
                 },
                 {
-                  "line": 341,
+                  "line": 445,
                   "name": "pins",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -5408,7 +5431,7 @@
                 },
                 {
                   "branch": "args.trait_leg or args.answer_leg",
-                  "line": 352,
+                  "line": 459,
                   "name": "load_pack",
                   "target": {
                     "file": "src/role_set/prompts.py"
@@ -5416,7 +5439,7 @@
                 },
                 {
                   "branch": "args.trait_leg or args.answer_leg",
-                  "line": 352,
+                  "line": 459,
                   "name": "trait_names_from_pack",
                   "target": {
                     "file": "src/role_set/write.py"
@@ -5424,7 +5447,7 @@
                 },
                 {
                   "branch": "args.trait_leg or args.answer_leg",
-                  "line": 353,
+                  "line": 460,
                   "name": "trait_leg",
                   "target": {
                     "file": "src/role_set/critic_control.py"
@@ -5432,7 +5455,7 @@
                 },
                 {
                   "branch": "args.trait_leg or args.answer_leg",
-                  "line": 353,
+                  "line": 460,
                   "name": "TRAIT_STEPS",
                   "passed": true,
                   "target": {
@@ -5441,35 +5464,35 @@
                 },
                 {
                   "branch": "args.trait_leg or args.answer_leg",
-                  "line": 356,
+                  "line": 463,
                   "name": "answer_leg",
                   "target": {
                     "file": "src/role_set/critic_control.py"
                   }
                 },
                 {
-                  "line": 369,
+                  "line": 476,
                   "name": "cases_from_rows",
                   "target": {
                     "file": "src/role_set/critic_control.py"
                   }
                 },
                 {
-                  "line": 370,
+                  "line": 477,
                   "name": "plant_errors",
                   "target": {
                     "file": "src/role_set/critic_control.py"
                   }
                 },
                 {
-                  "line": 372,
+                  "line": 479,
                   "name": "run_control",
                   "target": {
                     "file": "src/role_set/critic_control.py"
                   }
                 },
                 {
-                  "line": 377,
+                  "line": 484,
                   "name": "run_agreement",
                   "target": {
                     "file": "src/role_set/critic_control.py"
@@ -5484,7 +5507,7 @@
             {
               "calls": [
                 {
-                  "line": 385,
+                  "line": 498,
                   "name": "harvest",
                   "target": {
                     "file": "src/role_set/harvest.py"
@@ -5499,7 +5522,7 @@
             {
               "calls": [
                 {
-                  "line": 415,
+                  "line": 558,
                   "name": "PROFILES",
                   "passed": true,
                   "target": {
@@ -5515,14 +5538,14 @@
             {
               "calls": [
                 {
-                  "line": 620,
+                  "line": 765,
                   "name": "CriticEvalConfig",
                   "target": {
                     "file": "src/role_set/critic_eval.py"
                   }
                 },
                 {
-                  "line": 639,
+                  "line": 783,
                   "name": "run_critic_eval",
                   "target": {
                     "file": "src/role_set/critic_eval.py"
@@ -5537,14 +5560,14 @@
             {
               "calls": [
                 {
-                  "line": 648,
+                  "line": 789,
                   "name": "CriticRescoreOfflineConfig",
                   "target": {
                     "file": "src/role_set/critic_eval.py"
                   }
                 },
                 {
-                  "line": 656,
+                  "line": 796,
                   "name": "run_critic_rescore_offline",
                   "target": {
                     "file": "src/role_set/critic_eval.py"
@@ -5559,14 +5582,14 @@
             {
               "calls": [
                 {
-                  "line": 665,
+                  "line": 802,
                   "name": "RescoreConfig",
                   "target": {
                     "file": "src/role_set/rescore.py"
                   }
                 },
                 {
-                  "line": 679,
+                  "line": 815,
                   "name": "run_rescore",
                   "target": {
                     "file": "src/role_set/rescore.py"
@@ -5581,28 +5604,28 @@
             {
               "calls": [
                 {
-                  "line": 690,
+                  "line": 823,
                   "name": "stamp",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 691,
+                  "line": 824,
                   "name": "check_file",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 691,
+                  "line": 824,
                   "name": "refuse_repeats",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 695,
+                  "line": 828,
                   "name": "render",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -5617,7 +5640,7 @@
             {
               "calls": [
                 {
-                  "line": 700,
+                  "line": 833,
                   "name": "run",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -5632,7 +5655,7 @@
             {
               "calls": [
                 {
-                  "line": 415,
+                  "line": 558,
                   "name": "PROFILES",
                   "passed": true,
                   "target": {
@@ -5947,139 +5970,144 @@
               "line": 124
             },
             {
-              "in": "_writer_for_item",
-              "kind": "raise",
-              "line": 322
-            },
-            {
-              "in": "_writer_for_item",
-              "kind": "raise",
-              "line": 325
-            },
-            {
-              "in": "wrapped",
-              "kind": "raise",
-              "line": 375
-            },
-            {
               "in": "_load_eval_items",
               "kind": "raise",
-              "line": 390
+              "line": 363
             },
             {
               "in": "_load_eval_items",
               "kind": "except",
-              "line": 396
+              "line": 369
             },
             {
               "in": "_load_eval_items",
               "kind": "raise",
-              "line": 397
+              "line": 370
             },
             {
               "in": "_load_eval_items",
+              "kind": "raise",
+              "line": 373
+            },
+            {
+              "in": "_load_eval_items",
+              "kind": "except",
+              "line": 378
+            },
+            {
+              "in": "_load_eval_items",
+              "kind": "raise",
+              "line": 379
+            },
+            {
+              "in": "_load_eval_items",
+              "kind": "raise",
+              "line": 381
+            },
+            {
+              "in": "_load_eval_items",
+              "kind": "raise",
+              "line": 383
+            },
+            {
+              "in": "_load_eval_items",
+              "kind": "except",
+              "line": 387
+            },
+            {
+              "in": "_load_eval_items",
+              "kind": "raise",
+              "line": 388
+            },
+            {
+              "in": "run_critic_eval",
+              "kind": "raise",
+              "line": 396
+            },
+            {
+              "in": "run_critic_eval",
               "kind": "raise",
               "line": 400
             },
             {
-              "in": "_load_eval_items",
-              "kind": "except",
-              "line": 405
-            },
-            {
-              "in": "_load_eval_items",
+              "in": "run_critic_eval",
               "kind": "raise",
-              "line": 406
+              "line": 404
             },
             {
-              "in": "_load_eval_items",
+              "in": "run_critic_eval",
               "kind": "raise",
               "line": 408
             },
             {
-              "in": "_load_eval_items",
-              "kind": "raise",
-              "line": 410
-            },
-            {
-              "in": "_load_eval_items",
-              "kind": "except",
-              "line": 414
-            },
-            {
-              "in": "_load_eval_items",
-              "kind": "raise",
-              "line": 415
-            },
-            {
-              "in": "run_critic_eval",
-              "kind": "raise",
-              "line": 423
-            },
-            {
-              "in": "run_critic_eval",
-              "kind": "raise",
-              "line": 427
-            },
-            {
-              "in": "run_critic_eval",
-              "kind": "raise",
-              "line": 431
-            },
-            {
-              "in": "run_critic_eval",
-              "kind": "raise",
-              "line": 435
-            },
-            {
               "in": "run_critic_eval",
               "kind": "except",
-              "line": 443
+              "line": 416
             },
             {
               "in": "run_critic_eval",
               "kind": "raise",
-              "line": 444
+              "line": 417
             },
             {
               "in": "run_critic_eval",
               "kind": "raise",
-              "line": 460
+              "line": 433
             },
             {
               "in": "run_critic_eval",
               "kind": "raise",
-              "line": 467
+              "line": 440
             },
             {
               "in": "run_critic_eval",
               "kind": "raise",
-              "line": 473
+              "line": 446
             },
             {
               "in": "run_critic_eval",
               "kind": "raise",
-              "line": 479
+              "line": 452
             },
             {
               "in": "run_critic_eval",
               "kind": "raise",
-              "line": 486
+              "line": 459
             },
             {
               "in": "run_critic_eval",
               "kind": "raise",
+              "line": 466
+            },
+            {
+              "in": "run_critic_eval",
+              "kind": "raise",
+              "line": 472
+            },
+            {
+              "in": "run_critic_eval",
+              "kind": "raise",
+              "line": 478
+            },
+            {
+              "in": "run_critic_eval",
+              "kind": "raise",
+              "line": 483
+            },
+            {
+              "in": "run_critic_eval",
+              "kind": "except",
               "line": 493
             },
             {
               "in": "run_critic_eval",
               "kind": "raise",
-              "line": 499
+              "line": 494
             },
             {
               "in": "run_critic_eval",
               "kind": "raise",
-              "line": 505
+              "line": 496
             },
             {
               "in": "run_critic_eval",
@@ -6088,73 +6116,58 @@
             },
             {
               "in": "run_critic_eval",
+              "kind": "raise",
+              "line": 512
+            },
+            {
+              "in": "run_critic_eval",
               "kind": "except",
+              "line": 519
+            },
+            {
+              "in": "run_critic_eval",
+              "kind": "raise",
               "line": 520
             },
             {
               "in": "run_critic_eval",
-              "kind": "raise",
-              "line": 521
+              "kind": "except",
+              "line": 529
             },
             {
               "in": "run_critic_eval",
               "kind": "raise",
-              "line": 523
+              "line": 534
             },
             {
               "in": "run_critic_eval",
-              "kind": "raise",
-              "line": 537
-            },
-            {
-              "in": "run_critic_eval",
-              "kind": "raise",
+              "kind": "except",
               "line": 539
             },
             {
               "in": "run_critic_eval",
+              "kind": "raise",
+              "line": 541
+            },
+            {
+              "in": "run_critic_eval",
               "kind": "except",
-              "line": 546
+              "line": 604
             },
             {
               "in": "run_critic_eval",
               "kind": "raise",
-              "line": 547
+              "line": 607
             },
             {
               "in": "run_critic_eval",
               "kind": "except",
-              "line": 556
+              "line": 632
             },
             {
               "in": "run_critic_eval",
               "kind": "raise",
-              "line": 561
-            },
-            {
-              "in": "run_critic_eval",
-              "kind": "except",
-              "line": 566
-            },
-            {
-              "in": "run_critic_eval",
-              "kind": "raise",
-              "line": 568
-            },
-            {
-              "in": "run_critic_eval",
-              "kind": "except",
-              "line": 631
-            },
-            {
-              "in": "run_critic_eval",
-              "kind": "raise",
-              "line": 634
-            },
-            {
-              "in": "run_critic_eval",
-              "kind": "except",
-              "line": 659
+              "line": 633
             },
             {
               "in": "run_critic_eval",
@@ -6163,188 +6176,213 @@
             },
             {
               "in": "run_critic_eval",
-              "kind": "raise",
-              "line": 694
-            },
-            {
-              "in": "run_critic_eval",
               "kind": "except",
-              "line": 702
+              "line": 668
             },
             {
               "in": "run_critic_eval",
               "kind": "raise",
-              "line": 717
+              "line": 683
             },
             {
               "in": "run_critic_eval",
               "kind": "raise",
-              "line": 719
+              "line": 685
             },
             {
               "in": "run_critic_eval",
               "kind": "raise",
-              "line": 722
+              "line": 688
             },
             {
               "in": "run_critic_eval",
               "kind": "raise",
-              "line": 843
+              "line": 809
             },
             {
               "in": "_load_key_records",
               "kind": "raise",
-              "line": 1075
+              "line": 1041
             },
             {
               "in": "_load_key_records",
               "kind": "raise",
-              "line": 1082
+              "line": 1048
             },
             {
               "in": "_load_key_records",
               "kind": "except",
-              "line": 1085
+              "line": 1051
             },
             {
               "in": "_load_key_records",
               "kind": "raise",
-              "line": 1086
+              "line": 1052
             },
             {
               "in": "_load_key_records",
               "kind": "raise",
-              "line": 1088
+              "line": 1054
             },
             {
               "in": "_load_eval_records",
               "kind": "raise",
-              "line": 1097
+              "line": 1063
             },
             {
               "in": "_load_eval_records",
               "kind": "except",
-              "line": 1100
+              "line": 1066
             },
             {
               "in": "_load_eval_records",
               "kind": "raise",
-              "line": 1101
+              "line": 1067
             },
             {
               "in": "_load_eval_records",
               "kind": "raise",
-              "line": 1103
+              "line": 1069
             },
             {
               "in": "_load_eval_report",
               "kind": "raise",
-              "line": 1111
+              "line": 1077
             },
             {
               "in": "_load_eval_report",
               "kind": "except",
-              "line": 1114
+              "line": 1080
             },
             {
               "in": "_load_eval_report",
               "kind": "raise",
-              "line": 1115
+              "line": 1081
             },
             {
               "in": "_load_eval_report",
               "kind": "raise",
-              "line": 1117
+              "line": 1083
             },
             {
               "in": "_skipped_ids_from_report",
+              "kind": "raise",
+              "line": 1099
+            },
+            {
+              "in": "_skipped_ids_from_report",
+              "kind": "raise",
+              "line": 1107
+            },
+            {
+              "in": "_skipped_ids_from_report",
+              "kind": "raise",
+              "line": 1109
+            },
+            {
+              "in": "_verdict_replies_from_eval",
+              "kind": "raise",
+              "line": 1123
+            },
+            {
+              "in": "_verdict_replies_from_eval",
+              "kind": "raise",
+              "line": 1126
+            },
+            {
+              "in": "_verdict_replies_from_eval",
               "kind": "raise",
               "line": 1133
             },
             {
-              "in": "_skipped_ids_from_report",
-              "kind": "raise",
-              "line": 1141
-            },
-            {
-              "in": "_skipped_ids_from_report",
-              "kind": "raise",
-              "line": 1143
-            },
-            {
               "in": "_verdict_replies_from_eval",
               "kind": "raise",
-              "line": 1157
-            },
-            {
-              "in": "_verdict_replies_from_eval",
-              "kind": "raise",
-              "line": 1160
-            },
-            {
-              "in": "_verdict_replies_from_eval",
-              "kind": "raise",
-              "line": 1167
-            },
-            {
-              "in": "_verdict_replies_from_eval",
-              "kind": "raise",
-              "line": 1170
+              "line": 1136
             },
             {
               "in": "_flaw_reply_from_eval",
               "kind": "raise",
-              "line": 1188
+              "line": 1149
             },
             {
               "in": "_flaw_votes_from_eval",
               "kind": "raise",
-              "line": 1201
+              "line": 1162
             },
             {
               "in": "_flaw_votes_from_eval",
               "kind": "raise",
-              "line": 1207
+              "line": 1168
             },
             {
               "in": "_flaw_votes_from_eval",
               "kind": "raise",
-              "line": 1210
+              "line": 1171
             },
             {
               "in": "score_single_item",
               "kind": "raise",
-              "line": 1222
+              "line": 1183
             },
             {
               "in": "score_single_item",
               "kind": "raise",
-              "line": 1303
+              "line": 1264
             },
             {
               "in": "_match_eval_record",
               "kind": "raise",
-              "line": 1434
+              "line": 1395
             },
             {
               "in": "_match_eval_record",
               "kind": "raise",
-              "line": 1441
+              "line": 1402
             },
             {
               "in": "_match_eval_record",
               "kind": "raise",
-              "line": 1445
+              "line": 1406
             },
             {
               "in": "_match_eval_record",
               "kind": "raise",
-              "line": 1451
+              "line": 1412
             },
             {
               "in": "_match_eval_record",
               "kind": "raise",
-              "line": 1456
+              "line": 1417
+            },
+            {
+              "in": "run_critic_rescore_offline",
+              "kind": "raise",
+              "line": 1505
+            },
+            {
+              "in": "run_critic_rescore_offline",
+              "kind": "raise",
+              "line": 1507
+            },
+            {
+              "in": "run_critic_rescore_offline",
+              "kind": "raise",
+              "line": 1509
+            },
+            {
+              "in": "run_critic_rescore_offline",
+              "kind": "except",
+              "line": 1526
+            },
+            {
+              "in": "run_critic_rescore_offline",
+              "kind": "raise",
+              "line": 1528
+            },
+            {
+              "in": "run_critic_rescore_offline",
+              "kind": "raise",
+              "line": 1538
             },
             {
               "in": "run_critic_rescore_offline",
@@ -6354,17 +6392,17 @@
             {
               "in": "run_critic_rescore_offline",
               "kind": "raise",
-              "line": 1546
+              "line": 1554
             },
             {
               "in": "run_critic_rescore_offline",
               "kind": "raise",
-              "line": 1548
+              "line": 1559
             },
             {
               "in": "run_critic_rescore_offline",
-              "kind": "except",
-              "line": 1565
+              "kind": "raise",
+              "line": 1563
             },
             {
               "in": "run_critic_rescore_offline",
@@ -6374,17 +6412,17 @@
             {
               "in": "run_critic_rescore_offline",
               "kind": "raise",
-              "line": 1577
+              "line": 1573
             },
             {
               "in": "run_critic_rescore_offline",
               "kind": "raise",
-              "line": 1583
+              "line": 1579
             },
             {
               "in": "run_critic_rescore_offline",
               "kind": "raise",
-              "line": 1593
+              "line": 1585
             },
             {
               "in": "run_critic_rescore_offline",
@@ -6394,50 +6432,20 @@
             {
               "in": "run_critic_rescore_offline",
               "kind": "raise",
-              "line": 1602
+              "line": 1603
             },
             {
               "in": "run_critic_rescore_offline",
               "kind": "raise",
-              "line": 1606
+              "line": 1607
             },
             {
               "in": "run_critic_rescore_offline",
               "kind": "raise",
-              "line": 1612
-            },
-            {
-              "in": "run_critic_rescore_offline",
-              "kind": "raise",
-              "line": 1618
-            },
-            {
-              "in": "run_critic_rescore_offline",
-              "kind": "raise",
-              "line": 1624
-            },
-            {
-              "in": "run_critic_rescore_offline",
-              "kind": "raise",
-              "line": 1637
-            },
-            {
-              "in": "run_critic_rescore_offline",
-              "kind": "raise",
-              "line": 1642
-            },
-            {
-              "in": "run_critic_rescore_offline",
-              "kind": "raise",
-              "line": 1646
-            },
-            {
-              "in": "run_critic_rescore_offline",
-              "kind": "raise",
-              "line": 1702
+              "line": 1663
             }
           ],
-          "hash": "a90a1b90105b0ccb156a4e09b5ca69ec3605ea19cffd0a91b376e454593f029e",
+          "hash": "ce9d2eb189c66c505fe1df144e82cab55ae963b07c25e074e42f5e786c511ccc",
           "importsFiles": [
             "src/role_set/__init__.py",
             "src/role_set/assemble.py",
@@ -6480,6 +6488,13 @@
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
+                },
+                {
+                  "line": 314,
+                  "name": "_resolve_writer_entry",
+                  "target": {
+                    "file": "src/role_set/rescore.py"
+                  }
                 }
               ],
               "exported": false,
@@ -6490,8 +6505,8 @@
             {
               "calls": [
                 {
-                  "line": 361,
-                  "name": "findall",
+                  "line": 336,
+                  "name": "_collect_forbidden_tokens",
                   "target": {
                     "file": "src/role_set/rescore.py"
                   }
@@ -6505,24 +6520,39 @@
             {
               "calls": [
                 {
-                  "line": 389,
+                  "line": 349,
+                  "name": "_make_blind_critic",
+                  "target": {
+                    "file": "src/role_set/rescore.py"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "_blind_critic"
+            },
+            {
+              "calls": [
+                {
+                  "line": 362,
                   "name": "is_file",
                   "target": null
                 },
                 {
-                  "line": 391,
+                  "line": 364,
                   "name": "seal_path",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 392,
+                  "line": 365,
                   "name": "read_bytes",
                   "target": null
                 },
                 {
-                  "line": 413,
+                  "line": 386,
                   "name": "read",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -6537,27 +6567,27 @@
             {
               "calls": [
                 {
-                  "line": 441,
+                  "line": 414,
                   "name": "verify",
                   "target": {
                     "file": "src/role_set/pack.py"
                   }
                 },
                 {
-                  "line": 442,
+                  "line": 415,
                   "name": "load_pack",
                   "target": {
                     "file": "src/role_set/prompts.py"
                   }
                 },
                 {
-                  "line": 389,
+                  "line": 362,
                   "name": "is_file",
                   "target": null,
                   "via": "_load_eval_items"
                 },
                 {
-                  "line": 391,
+                  "line": 364,
                   "name": "seal_path",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -6565,13 +6595,13 @@
                   "via": "_load_eval_items"
                 },
                 {
-                  "line": 392,
+                  "line": 365,
                   "name": "read_bytes",
                   "target": null,
                   "via": "_load_eval_items"
                 },
                 {
-                  "line": 413,
+                  "line": 386,
                   "name": "read",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -6579,110 +6609,110 @@
                   "via": "_load_eval_items"
                 },
                 {
-                  "line": 447,
+                  "line": 420,
                   "name": "file_sha256",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 1096,
+                  "line": 1062,
                   "name": "is_file",
                   "target": null,
                   "via": "_load_eval_records"
                 },
                 {
-                  "line": 1099,
+                  "line": 1065,
                   "name": "read_text",
                   "target": null,
                   "via": "_load_eval_records"
                 },
                 {
-                  "line": 454,
+                  "line": 427,
                   "name": "file_sha256",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 519,
+                  "line": 492,
                   "name": "load",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 541,
+                  "line": 514,
                   "name": "resolve_critic",
                   "target": {
                     "file": "src/role_set/write.py"
                   }
                 },
                 {
-                  "line": 543,
+                  "line": 516,
                   "name": "load",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 544,
+                  "line": 517,
                   "name": "select",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 545,
+                  "line": 518,
                   "name": "pins",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 549,
+                  "line": 522,
                   "name": "critic_caller",
                   "target": {
                     "file": "src/role_set/write.py"
                   }
                 },
                 {
-                  "line": 552,
+                  "line": 525,
                   "name": "load",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 554,
+                  "line": 527,
                   "name": "select",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 555,
+                  "line": 528,
                   "name": "pins",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 565,
+                  "line": 538,
                   "name": "load_gates",
                   "target": {
                     "file": "src/role_set/gates.py"
                   }
                 },
                 {
-                  "line": 569,
+                  "line": 542,
                   "name": "mock_gates",
                   "target": {
                     "file": "src/role_set/mock.py"
                   }
                 },
                 {
-                  "line": 572,
+                  "line": 545,
                   "name": "load_answers",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -6697,7 +6727,7 @@
                   "via": "extract_item_parts"
                 },
                 {
-                  "line": 595,
+                  "line": 568,
                   "name": "MockCritic",
                   "target": {
                     "file": "src/role_set/mock.py"
@@ -6713,30 +6743,30 @@
             {
               "calls": [
                 {
-                  "line": 1074,
+                  "line": 1040,
                   "name": "is_file",
                   "target": null
                 },
                 {
-                  "line": 1076,
+                  "line": 1042,
                   "name": "seal_path",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 1078,
+                  "line": 1044,
                   "name": "read_bytes",
                   "target": null
                 },
                 {
-                  "line": 1084,
+                  "line": 1050,
                   "name": "read_text",
                   "target": null
                 },
                 {
                   "branch": "lines[0].get(\"type\") == \"header\" and lines[0].get(\"format\")…",
-                  "line": 1090,
+                  "line": 1056,
                   "name": "read",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -6760,12 +6790,12 @@
             {
               "calls": [
                 {
-                  "line": 1096,
+                  "line": 1062,
                   "name": "is_file",
                   "target": null
                 },
                 {
-                  "line": 1099,
+                  "line": 1065,
                   "name": "read_text",
                   "target": null
                 }
@@ -6778,29 +6808,36 @@
             {
               "calls": [
                 {
-                  "line": 1248,
+                  "line": 1209,
                   "name": "compare_verdict",
                   "target": {
                     "file": "src/role_set/critic.py"
                   }
                 },
                 {
-                  "line": 1258,
+                  "line": 1219,
                   "name": "parse_answer",
                   "target": null
                 },
                 {
-                  "line": 1258,
+                  "line": 1219,
                   "name": "_lines",
                   "target": {
                     "file": "src/role_set/critic.py"
                   }
                 },
                 {
-                  "line": 1309,
+                  "line": 1270,
                   "name": "compare_flaw",
                   "target": {
                     "file": "src/role_set/critic.py"
+                  }
+                },
+                {
+                  "line": 1282,
+                  "name": "_flaw_word",
+                  "target": {
+                    "file": "src/role_set/rescore.py"
                   }
                 }
               ],
@@ -6812,13 +6849,13 @@
             {
               "calls": [
                 {
-                  "line": 1074,
+                  "line": 1040,
                   "name": "is_file",
                   "target": null,
                   "via": "_load_key_records"
                 },
                 {
-                  "line": 1076,
+                  "line": 1042,
                   "name": "seal_path",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -6826,20 +6863,20 @@
                   "via": "_load_key_records"
                 },
                 {
-                  "line": 1078,
+                  "line": 1044,
                   "name": "read_bytes",
                   "target": null,
                   "via": "_load_key_records"
                 },
                 {
-                  "line": 1084,
+                  "line": 1050,
                   "name": "read_text",
                   "target": null,
                   "via": "_load_key_records"
                 },
                 {
                   "branch": "lines[0].get(\"type\") == \"header\" and lines[0].get(\"format\")…",
-                  "line": 1090,
+                  "line": 1056,
                   "name": "read",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -6856,40 +6893,40 @@
                   "via": "extract_item_parts"
                 },
                 {
-                  "line": 1552,
+                  "line": 1513,
                   "name": "file_sha256",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 1096,
+                  "line": 1062,
                   "name": "is_file",
                   "target": null,
                   "via": "_load_eval_records"
                 },
                 {
-                  "line": 1099,
+                  "line": 1065,
                   "name": "read_text",
                   "target": null,
                   "via": "_load_eval_records"
                 },
                 {
-                  "line": 1564,
+                  "line": 1525,
                   "name": "load_gates",
                   "target": {
                     "file": "src/role_set/gates.py"
                   }
                 },
                 {
-                  "line": 1568,
+                  "line": 1529,
                   "name": "mock_gates",
                   "target": {
                     "file": "src/role_set/mock.py"
                   }
                 },
                 {
-                  "line": 1248,
+                  "line": 1209,
                   "name": "compare_verdict",
                   "target": {
                     "file": "src/role_set/critic.py"
@@ -6897,13 +6934,13 @@
                   "via": "score_single_item"
                 },
                 {
-                  "line": 1258,
+                  "line": 1219,
                   "name": "parse_answer",
                   "target": null,
                   "via": "score_single_item"
                 },
                 {
-                  "line": 1258,
+                  "line": 1219,
                   "name": "_lines",
                   "target": {
                     "file": "src/role_set/critic.py"
@@ -6911,10 +6948,18 @@
                   "via": "score_single_item"
                 },
                 {
-                  "line": 1309,
+                  "line": 1270,
                   "name": "compare_flaw",
                   "target": {
                     "file": "src/role_set/critic.py"
+                  },
+                  "via": "score_single_item"
+                },
+                {
+                  "line": 1282,
+                  "name": "_flaw_word",
+                  "target": {
+                    "file": "src/role_set/rescore.py"
                   },
                   "via": "score_single_item"
                 }
@@ -7553,6 +7598,8 @@
           "entryRule": 4,
           "exports": [
             "heartbeat_age_s",
+            "loopback_open",
+            "loopback_opener",
             "require_grant",
             "require_heartbeat",
             "require_local_endpoint",
@@ -7560,68 +7607,108 @@
           ],
           "failurePaths": [
             {
+              "in": "http_error_302",
+              "kind": "raise",
+              "line": 38
+            },
+            {
+              "in": "require_local_endpoint",
+              "kind": "raise",
+              "line": 65
+            },
+            {
+              "in": "require_local_endpoint",
+              "kind": "raise",
+              "line": 68
+            },
+            {
               "in": "require_local_endpoint",
               "kind": "except",
-              "line": 29
+              "line": 72
             },
             {
               "in": "require_local_endpoint",
               "kind": "raise",
-              "line": 30
+              "line": 73
             },
             {
               "in": "require_local_endpoint",
               "kind": "raise",
-              "line": 32
+              "line": 75
             },
             {
               "in": "require_local_endpoint",
               "kind": "raise",
-              "line": 34
+              "line": 77
             },
             {
               "in": "require_local_endpoint",
               "kind": "raise",
-              "line": 36
+              "line": 79
+            },
+            {
+              "in": "require_local_endpoint",
+              "kind": "raise",
+              "line": 81
+            },
+            {
+              "in": "require_local_endpoint",
+              "kind": "raise",
+              "line": 83
+            },
+            {
+              "in": "require_local_endpoint",
+              "kind": "raise",
+              "line": 85
+            },
+            {
+              "in": "require_local_endpoint",
+              "kind": "raise",
+              "line": 88
+            },
+            {
+              "in": "require_local_endpoint",
+              "kind": "raise",
+              "line": 90
             },
             {
               "in": "require_model_allowed",
               "kind": "raise",
-              "line": 45
+              "line": 99
             },
             {
               "in": "require_model_allowed",
               "kind": "raise",
-              "line": 49
+              "line": 103
             },
             {
               "in": "require_model_allowed",
               "kind": "raise",
-              "line": 51
+              "line": 105
             },
             {
               "in": "require_grant",
               "kind": "raise",
-              "line": 61
+              "line": 115
             },
             {
               "in": "heartbeat_age_s",
               "kind": "except",
-              "line": 70
+              "line": 124
             },
             {
               "in": "require_heartbeat",
               "kind": "raise",
-              "line": 79
+              "line": 133
             }
           ],
-          "hash": "f212f5f318232d97788c21c6705ca774a1c5d41ec9e907ae742dd2542c59df44",
+          "hash": "f7426201021114a6a726693c1ef69511a3718b4e71b40463ed5c24fbcd0a0b6b",
           "path": "src/role_set/guards.py",
           "sequences": [
             {
               "calls": [
                 {
-                  "line": 69,
+                  "line": 123,
                   "name": "stat",
                   "target": null
                 }
@@ -7634,7 +7721,7 @@
             {
               "calls": [
                 {
-                  "line": 69,
+                  "line": 123,
                   "name": "stat",
                   "target": null,
                   "via": "heartbeat_age_s"
@@ -7885,20 +7972,20 @@
             {
               "in": "ingest",
               "kind": "raise",
-              "line": 180
+              "line": 228
             },
             {
               "in": "ingest",
               "kind": "raise",
-              "line": 186
+              "line": 234
             },
             {
               "in": "ingest",
               "kind": "except",
-              "line": 198
+              "line": 246
             }
           ],
-          "hash": "20792a9b1fe30ed8d3ac016ed6a4303348f099a3f9aa6f933407273297af84eb",
+          "hash": "a238e5db8f79b8d6c5df0cb84c93505bb7dccb7a7edd5227f2b3191ecb5e7588",
           "importsFiles": [
             "src/role_set/store.py"
           ],
@@ -7937,40 +8024,40 @@
                   "via": "check_receipts_dir"
                 },
                 {
-                  "line": 184,
+                  "line": 232,
                   "name": "glob",
                   "target": null
                 },
                 {
-                  "line": 187,
+                  "line": 235,
                   "name": "open_store",
                   "target": {
                     "file": "src/role_set/store.py"
                   }
                 },
                 {
-                  "line": 189,
+                  "line": 237,
                   "name": "begin_ingest",
                   "target": {
                     "file": "src/role_set/store.py"
                   }
                 },
                 {
-                  "line": 205,
+                  "line": 253,
                   "name": "insert_diagnostics",
                   "target": {
                     "file": "src/role_set/store.py"
                   }
                 },
                 {
-                  "line": 205,
+                  "line": 253,
                   "name": "insert_quiz",
                   "target": {
                     "file": "src/role_set/store.py"
                   }
                 },
                 {
-                  "line": 210,
+                  "line": 258,
                   "name": "finish_ingest",
                   "target": {
                     "file": "src/role_set/store.py"
@@ -8017,7 +8104,7 @@
           "path": "src/role_set/mock.py"
         },
         {
-          "entry": "sync",
+          "entry": "verify",
           "entryRule": 4,
           "exports": [
             "amendments",
@@ -8034,106 +8121,121 @@
             {
               "in": "git_show",
               "kind": "raise",
-              "line": 57
+              "line": 58
             },
             {
               "in": "git_show",
               "kind": "raise",
-              "line": 66
+              "line": 67
             },
             {
               "in": "section",
               "kind": "raise",
-              "line": 75
+              "line": 76
             },
             {
               "in": "split_traits",
               "kind": "raise",
-              "line": 91
+              "line": 92
             },
             {
               "in": "amendments",
               "kind": "raise",
-              "line": 98
+              "line": 99
             },
             {
               "in": "build_files",
               "kind": "raise",
-              "line": 123
+              "line": 124
             },
             {
               "in": "build_files",
               "kind": "raise",
-              "line": 125
+              "line": 126
             },
             {
               "in": "sync",
               "kind": "raise",
-              "line": 141
+              "line": 142
             },
             {
               "in": "sync",
               "kind": "raise",
-              "line": 143
+              "line": 144
             },
             {
               "in": "load_manifest",
               "kind": "except",
-              "line": 160
-            },
-            {
-              "in": "load_manifest",
-              "kind": "raise",
               "line": 161
             },
             {
               "in": "load_manifest",
-              "kind": "except",
+              "kind": "raise",
               "line": 162
             },
             {
               "in": "load_manifest",
-              "kind": "raise",
+              "kind": "except",
               "line": 163
             },
             {
               "in": "load_manifest",
               "kind": "raise",
-              "line": 172
+              "line": 164
+            },
+            {
+              "in": "load_manifest",
+              "kind": "raise",
+              "line": 173
+            },
+            {
+              "in": "load_manifest",
+              "kind": "raise",
+              "line": 175
             },
             {
               "in": "verify",
               "kind": "raise",
-              "line": 185
+              "line": 194
             },
             {
               "in": "verify",
               "kind": "raise",
-              "line": 188
+              "line": 199
+            },
+            {
+              "in": "verify",
+              "kind": "raise",
+              "line": 202
             },
             {
               "in": "verify",
               "kind": "except",
-              "line": 191
+              "line": 206
             },
             {
               "in": "verify",
               "kind": "raise",
-              "line": 192
+              "line": 207
             },
             {
               "in": "verify",
               "kind": "raise",
-              "line": 196
+              "line": 215
+            },
+            {
+              "in": "verify",
+              "kind": "raise",
+              "line": 217
             }
           ],
-          "hash": "33420cd56097ca69de0d2be50dd7a130cb8b4507788faf0cdb2e78a27c4f64b5",
+          "hash": "a21b88cd2993f5638b290d2e15a167858c870f9ab8459bcab7f38ba5e08595ff",
           "path": "src/role_set/pack.py",
           "sequences": [
             {
               "calls": [
                 {
-                  "line": 147,
+                  "line": 148,
                   "name": "mkdir",
                   "target": null
                 }
@@ -8146,8 +8248,13 @@
             {
               "calls": [
                 {
-                  "line": 180,
+                  "line": 183,
                   "name": "resolve",
+                  "target": null
+                },
+                {
+                  "line": 185,
+                  "name": "rglob",
                   "target": null
                 }
               ],
@@ -8714,12 +8821,17 @@
             {
               "in": "require_server",
               "kind": "raise",
-              "line": 152
+              "line": 151
             },
             {
               "in": "require_server",
               "kind": "raise",
-              "line": 156
+              "line": 155
+            },
+            {
+              "in": "require_server",
+              "kind": "raise",
+              "line": 157
             },
             {
               "in": "require_server",
@@ -8727,29 +8839,24 @@
               "line": 160
             },
             {
+              "in": "require_server",
+              "kind": "raise",
+              "line": 162
+            },
+            {
+              "in": "require_server",
+              "kind": "raise",
+              "line": 166
+            },
+            {
               "in": "require_other_family",
               "kind": "raise",
-              "line": 171
+              "line": 177
             },
             {
               "in": "require_partition",
               "kind": "raise",
-              "line": 178
-            },
-            {
-              "in": "load_machine",
-              "kind": "raise",
-              "line": 186
-            },
-            {
-              "in": "load_machine",
-              "kind": "except",
-              "line": 189
-            },
-            {
-              "in": "load_machine",
-              "kind": "raise",
-              "line": 190
+              "line": 184
             },
             {
               "in": "load_machine",
@@ -8758,21 +8865,36 @@
             },
             {
               "in": "load_machine",
-              "kind": "raise",
+              "kind": "except",
               "line": 195
             },
             {
               "in": "load_machine",
               "kind": "raise",
-              "line": 197
+              "line": 196
             },
             {
               "in": "load_machine",
               "kind": "raise",
-              "line": 199
+              "line": 198
+            },
+            {
+              "in": "load_machine",
+              "kind": "raise",
+              "line": 201
+            },
+            {
+              "in": "load_machine",
+              "kind": "raise",
+              "line": 203
+            },
+            {
+              "in": "load_machine",
+              "kind": "raise",
+              "line": 205
             }
           ],
-          "hash": "c45e3c19bd3ba6d99c575f6937d5efd5de57da505e18cb6bfcd70aed2f36d60e",
+          "hash": "36dc122b94ea6c99829c2505950854cbffb3e4543e4a2f971c9dd45b9e2e9734",
           "importsFiles": [
             "src/role_set/guards.py"
           ],
@@ -9332,172 +9454,172 @@
               "line": 109
             },
             {
-              "in": "_parse_drafts_spec",
+              "in": "_resolve_writer_entry",
               "kind": "raise",
-              "line": 150
-            },
-            {
-              "in": "_parse_drafts_spec",
-              "kind": "raise",
-              "line": 154
-            },
-            {
-              "in": "_load_one_arm",
-              "kind": "except",
-              "line": 162
-            },
-            {
-              "in": "_load_one_arm",
-              "kind": "raise",
-              "line": 163
-            },
-            {
-              "in": "_load_one_arm",
-              "kind": "raise",
-              "line": 167
-            },
-            {
-              "in": "_discover_tar_arms",
-              "kind": "raise",
-              "line": 193
-            },
-            {
-              "in": "_discover_tar_arms",
-              "kind": "except",
-              "line": 197
-            },
-            {
-              "in": "_discover_tar_arms",
-              "kind": "raise",
-              "line": 198
-            },
-            {
-              "in": "_discover_tar_arms",
-              "kind": "raise",
-              "line": 215
-            },
-            {
-              "in": "_discover_tar_arms",
-              "kind": "raise",
-              "line": 218
-            },
-            {
-              "in": "_muse_flaw_for_c",
-              "kind": "except",
-              "line": 240
-            },
-            {
-              "in": "_writer_entry_for",
-              "kind": "raise",
-              "line": 328
+              "line": 192
             },
             {
               "in": "wrapped",
               "kind": "raise",
-              "line": 399
+              "line": 250
+            },
+            {
+              "in": "_parse_drafts_spec",
+              "kind": "raise",
+              "line": 263
+            },
+            {
+              "in": "_parse_drafts_spec",
+              "kind": "raise",
+              "line": 267
+            },
+            {
+              "in": "_load_one_arm",
+              "kind": "except",
+              "line": 275
+            },
+            {
+              "in": "_load_one_arm",
+              "kind": "raise",
+              "line": 276
+            },
+            {
+              "in": "_load_one_arm",
+              "kind": "raise",
+              "line": 280
+            },
+            {
+              "in": "_discover_tar_arms",
+              "kind": "raise",
+              "line": 298
+            },
+            {
+              "in": "_discover_tar_arms",
+              "kind": "except",
+              "line": 302
+            },
+            {
+              "in": "_discover_tar_arms",
+              "kind": "raise",
+              "line": 303
+            },
+            {
+              "in": "_discover_tar_arms",
+              "kind": "raise",
+              "line": 320
+            },
+            {
+              "in": "_discover_tar_arms",
+              "kind": "raise",
+              "line": 323
+            },
+            {
+              "in": "_muse_flaw_for_c",
+              "kind": "except",
+              "line": 345
             },
             {
               "in": "run_rescore",
               "kind": "raise",
-              "line": 444
+              "line": 532
             },
             {
               "in": "run_rescore",
               "kind": "except",
-              "line": 447
+              "line": 535
             },
             {
               "in": "run_rescore",
               "kind": "raise",
-              "line": 448
+              "line": 536
             },
             {
               "in": "run_rescore",
               "kind": "except",
-              "line": 456
+              "line": 544
             },
             {
               "in": "run_rescore",
               "kind": "raise",
-              "line": 457
+              "line": 545
             },
             {
               "in": "run_rescore",
               "kind": "raise",
-              "line": 459
+              "line": 547
             },
             {
               "in": "run_rescore",
               "kind": "raise",
-              "line": 472
+              "line": 560
             },
             {
               "in": "run_rescore",
               "kind": "raise",
-              "line": 474
+              "line": 562
             },
             {
               "in": "run_rescore",
               "kind": "except",
-              "line": 481
+              "line": 569
             },
             {
               "in": "run_rescore",
               "kind": "raise",
-              "line": 482
-            },
-            {
-              "in": "run_rescore",
-              "kind": "raise",
-              "line": 488
-            },
-            {
-              "in": "run_rescore",
-              "kind": "raise",
-              "line": 497
-            },
-            {
-              "in": "run_rescore",
-              "kind": "raise",
-              "line": 503
-            },
-            {
-              "in": "run_rescore",
-              "kind": "except",
-              "line": 517
-            },
-            {
-              "in": "run_rescore",
-              "kind": "raise",
-              "line": 519
-            },
-            {
-              "in": "run_rescore",
-              "kind": "raise",
-              "line": 525
-            },
-            {
-              "in": "run_rescore",
-              "kind": "raise",
-              "line": 530
-            },
-            {
-              "in": "run_rescore",
-              "kind": "raise",
-              "line": 565
-            },
-            {
-              "in": "run_rescore",
-              "kind": "except",
               "line": 570
             },
             {
               "in": "run_rescore",
               "kind": "raise",
-              "line": 674
+              "line": 576
+            },
+            {
+              "in": "run_rescore",
+              "kind": "raise",
+              "line": 585
+            },
+            {
+              "in": "run_rescore",
+              "kind": "raise",
+              "line": 591
+            },
+            {
+              "in": "run_rescore",
+              "kind": "except",
+              "line": 605
+            },
+            {
+              "in": "run_rescore",
+              "kind": "raise",
+              "line": 607
+            },
+            {
+              "in": "run_rescore",
+              "kind": "raise",
+              "line": 613
+            },
+            {
+              "in": "run_rescore",
+              "kind": "raise",
+              "line": 618
+            },
+            {
+              "in": "run_rescore",
+              "kind": "raise",
+              "line": 653
+            },
+            {
+              "in": "run_rescore",
+              "kind": "except",
+              "line": 658
+            },
+            {
+              "in": "run_rescore",
+              "kind": "raise",
+              "line": 762
             }
           ],
-          "hash": "cac6e73e2e1ac4c8c5a3fd560e002b8ee31115425f4b7dd729d7a82f41221081",
+          "hash": "3ffa6cf7074a4333250d040097b07773745ef3b571c937e2f1e98aa5a10e2717",
           "importsFiles": [
             "src/role_set/__init__.py",
             "src/role_set/assemble.py",
@@ -9534,7 +9656,7 @@
             {
               "calls": [
                 {
-                  "line": 160,
+                  "line": 273,
                   "name": "read",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -9557,12 +9679,12 @@
             {
               "calls": [
                 {
-                  "line": 192,
+                  "line": 297,
                   "name": "is_file",
                   "target": null
                 },
                 {
-                  "line": 160,
+                  "line": 273,
                   "name": "read",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -9586,21 +9708,21 @@
             {
               "calls": [
                 {
-                  "line": 249,
+                  "line": 354,
                   "name": "flaw_messages",
                   "target": {
                     "file": "src/role_set/critic.py"
                   }
                 },
                 {
-                  "line": 252,
+                  "line": 357,
                   "name": "request_key",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 258,
+                  "line": 363,
                   "name": "load_answers",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -9615,7 +9737,7 @@
             {
               "calls": [
                 {
-                  "line": 316,
+                  "line": 421,
                   "name": "header_writer_pins",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -9630,76 +9752,76 @@
             {
               "calls": [
                 {
-                  "line": 446,
+                  "line": 534,
                   "name": "verify",
                   "target": {
                     "file": "src/role_set/pack.py"
                   }
                 },
                 {
-                  "line": 449,
+                  "line": 537,
                   "name": "load_pack",
                   "target": {
                     "file": "src/role_set/prompts.py"
                   }
                 },
                 {
-                  "line": 450,
+                  "line": 538,
                   "name": "trait_names_from_pack",
                   "target": {
                     "file": "src/role_set/write.py"
                   }
                 },
                 {
-                  "line": 455,
+                  "line": 543,
                   "name": "load",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 476,
+                  "line": 564,
                   "name": "resolve_critic",
                   "target": {
                     "file": "src/role_set/write.py"
                   }
                 },
                 {
-                  "line": 478,
+                  "line": 566,
                   "name": "load",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 479,
+                  "line": 567,
                   "name": "select",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 480,
+                  "line": 568,
                   "name": "pins",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 484,
+                  "line": 572,
                   "name": "critic_caller",
                   "target": {
                     "file": "src/role_set/write.py"
                   }
                 },
                 {
-                  "line": 192,
+                  "line": 297,
                   "name": "is_file",
                   "target": null,
                   "via": "_discover_tar_arms"
                 },
                 {
-                  "line": 160,
+                  "line": 273,
                   "name": "read",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -9715,35 +9837,35 @@
                   "via": "_read_w1_journal_flaws"
                 },
                 {
-                  "line": 516,
+                  "line": 604,
                   "name": "load_gates",
                   "target": {
                     "file": "src/role_set/gates.py"
                   }
                 },
                 {
-                  "line": 520,
+                  "line": 608,
                   "name": "mock_gates",
                   "target": {
                     "file": "src/role_set/mock.py"
                   }
                 },
                 {
-                  "line": 537,
+                  "line": 625,
                   "name": "load_answers",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 539,
+                  "line": 627,
                   "name": "MockCritic",
                   "target": {
                     "file": "src/role_set/mock.py"
                   }
                 },
                 {
-                  "line": 316,
+                  "line": 421,
                   "name": "header_writer_pins",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -9751,14 +9873,14 @@
                   "via": "_writer_entry_for"
                 },
                 {
-                  "line": 569,
+                  "line": 657,
                   "name": "require_other_family",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 249,
+                  "line": 354,
                   "name": "flaw_messages",
                   "target": {
                     "file": "src/role_set/critic.py"
@@ -9766,7 +9888,7 @@
                   "via": "_muse_flaw_for_c"
                 },
                 {
-                  "line": 252,
+                  "line": 357,
                   "name": "request_key",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -9774,7 +9896,7 @@
                   "via": "_muse_flaw_for_c"
                 },
                 {
-                  "line": 258,
+                  "line": 363,
                   "name": "load_answers",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -9782,21 +9904,21 @@
                   "via": "_muse_flaw_for_c"
                 },
                 {
-                  "line": 661,
+                  "line": 749,
                   "name": "Runner",
                   "target": {
                     "file": "src/role_set/runner.py"
                   }
                 },
                 {
-                  "line": 669,
+                  "line": 757,
                   "name": "state_of",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 670,
+                  "line": 758,
                   "name": "completion_of",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -9837,115 +9959,115 @@
             {
               "in": "__init__",
               "kind": "raise",
-              "line": 515
+              "line": 551
             },
             {
               "in": "__init__",
               "kind": "raise",
-              "line": 520
+              "line": 556
             },
             {
               "in": "__init__",
               "kind": "raise",
-              "line": 525
+              "line": 561
             },
             {
               "in": "_record_call",
               "kind": "except",
-              "line": 659
+              "line": 695
             },
             {
               "in": "_record_call",
               "kind": "raise",
-              "line": 670
+              "line": 706
             },
             {
               "in": "warmup",
               "kind": "except",
-              "line": 703
+              "line": 739
             },
             {
               "in": "_material_for",
               "kind": "raise",
-              "line": 733
+              "line": 769
             },
             {
               "in": "_material_for",
               "kind": "raise",
-              "line": 740
+              "line": 776
             },
             {
               "in": "_material_for",
               "kind": "raise",
-              "line": 749
+              "line": 785
             },
             {
               "in": "open_slot",
               "kind": "except",
-              "line": 954
+              "line": 990
             },
             {
               "in": "open_slot",
               "kind": "except",
-              "line": 961
+              "line": 997
             },
             {
               "in": "locked_for",
               "kind": "raise",
-              "line": 989
+              "line": 1025
             },
             {
               "in": "mechanical",
               "kind": "except",
-              "line": 1007
+              "line": 1043
             },
             {
               "in": "mechanical",
               "kind": "except",
-              "line": 1020
+              "line": 1056
             },
             {
               "in": "mechanical",
               "kind": "except",
-              "line": 1041
+              "line": 1077
             },
             {
               "in": "mechanical",
               "kind": "except",
-              "line": 1083
+              "line": 1119
             },
             {
               "in": "write_step",
               "kind": "except",
-              "line": 1101
+              "line": 1137
             },
             {
               "in": "critique_step",
               "kind": "except",
-              "line": 1133
+              "line": 1169
             },
             {
               "in": "_halt_cell",
               "kind": "raise",
-              "line": 1276
+              "line": 1312
             },
             {
               "in": "one",
               "kind": "except",
-              "line": 1319
+              "line": 1355
             },
             {
               "in": "one",
               "kind": "raise",
-              "line": 1327
+              "line": 1363
             },
             {
               "in": "_finish",
               "kind": "except",
-              "line": 1360
+              "line": 1396
             }
           ],
-          "hash": "8bd150a621bc2d7af1dabe06ee5d68daa0ccf8d67559ae03c60944611b1522a7",
+          "hash": "09aea030223cd7605aca003514b2e415c4b5aa2d138c8bca2fb07b6e0633f996",
           "importOrder": [
             "src/role_set/assemble.py",
             "src/role_set/callcache.py",
@@ -10157,7 +10279,7 @@
           "path": "src/role_set/span.py"
         },
         {
-          "entry": "finish_ingest",
+          "entry": "open_store",
           "entryRule": 4,
           "exports": [
             "begin_ingest",
@@ -10174,17 +10296,60 @@
           "failurePaths": [
             {
               "in": "open_store",
+              "kind": "raise",
+              "line": 69
+            },
+            {
+              "in": "open_store",
+              "kind": "raise",
+              "line": 71
+            },
+            {
+              "in": "open_store",
               "kind": "except",
-              "line": 68
+              "line": 84
+            },
+            {
+              "in": "open_store",
+              "kind": "raise",
+              "line": 87
+            },
+            {
+              "in": "open_store",
+              "kind": "except",
+              "line": 95
+            },
+            {
+              "in": "open_store",
+              "kind": "raise",
+              "line": 97
             }
           ],
-          "hash": "76b83b56f9e4d39a5a6ea9003e232f758460954345befe2cfb143c124cc54777",
+          "hash": "c61b9f1511c703e6871aa892478eee6616b3610280bdf259a9f8c22b9005a668",
           "path": "src/role_set/store.py",
           "sequences": [
             {
               "calls": [
                 {
-                  "line": 78,
+                  "line": 68,
+                  "name": "exists",
+                  "target": null
+                },
+                {
+                  "line": 70,
+                  "name": "is_dir",
+                  "target": null
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "open_store"
+            },
+            {
+              "calls": [
+                {
+                  "line": 102,
                   "name": "execute",
                   "target": null
                 }
@@ -10197,12 +10362,12 @@
             {
               "calls": [
                 {
-                  "line": 87,
+                  "line": 111,
                   "name": "execute",
                   "target": null
                 },
                 {
-                  "line": 91,
+                  "line": 115,
                   "name": "commit",
                   "target": null
                 }
@@ -10215,7 +10380,7 @@
             {
               "calls": [
                 {
-                  "line": 98,
+                  "line": 122,
                   "name": "execute",
                   "target": null
                 }
@@ -10228,7 +10393,7 @@
             {
               "calls": [
                 {
-                  "line": 119,
+                  "line": 143,
                   "name": "execute",
                   "target": null
                 }
@@ -10241,12 +10406,12 @@
             {
               "calls": [
                 {
-                  "line": 129,
+                  "line": 153,
                   "name": "execute",
                   "target": null
                 },
                 {
-                  "line": 130,
+                  "line": 154,
                   "name": "commit",
                   "target": null
                 }
@@ -10259,7 +10424,7 @@
             {
               "calls": [
                 {
-                  "line": 134,
+                  "line": 158,
                   "name": "execute",
                   "target": null
                 }
@@ -10272,7 +10437,7 @@
             {
               "calls": [
                 {
-                  "line": 134,
+                  "line": 158,
                   "name": "execute",
                   "target": null,
                   "via": "voided_rounds"
@@ -10345,26 +10510,31 @@
             },
             {
               "in": "post_with_retries",
-              "kind": "except",
+              "kind": "raise",
               "line": 67
             },
             {
               "in": "post_with_retries",
+              "kind": "except",
+              "line": 69
+            },
+            {
+              "in": "post_with_retries",
               "kind": "raise",
-              "line": 74
+              "line": 76
             },
             {
               "in": "chat",
               "kind": "except",
-              "line": 123
+              "line": 125
             },
             {
               "in": "chat",
               "kind": "raise",
-              "line": 124
+              "line": 126
             }
           ],
-          "hash": "fffed203fe8689f41b99d73a6d9bf6d7b1ce407c329eafcb4d59025694aa5105",
+          "hash": "11c95bc236df2c0424af472ac9f5438ffce563ba37ff71bbb7675fe5e7b84442",
           "importsFiles": [
             "src/role_set/guards.py"
           ],
@@ -10689,37 +10859,37 @@
             {
               "in": "build",
               "kind": "raise",
-              "line": 347
+              "line": 342
             },
             {
               "in": "build",
               "kind": "raise",
-              "line": 349
+              "line": 352
+            },
+            {
+              "in": "build",
+              "kind": "raise",
+              "line": 354
             },
             {
               "in": "build",
               "kind": "except",
-              "line": 361
+              "line": 366
             },
             {
               "in": "build",
               "kind": "except",
-              "line": 368
+              "line": 373
             },
             {
               "in": "build",
               "kind": "raise",
-              "line": 369
+              "line": 374
             },
             {
               "in": "build",
               "kind": "raise",
-              "line": 385
-            },
-            {
-              "in": "build",
-              "kind": "raise",
-              "line": 398
+              "line": 390
             },
             {
               "in": "build",
@@ -10729,85 +10899,90 @@
             {
               "in": "build",
               "kind": "raise",
-              "line": 409
-            },
-            {
-              "in": "build",
-              "kind": "except",
-              "line": 419
+              "line": 408
             },
             {
               "in": "build",
               "kind": "raise",
-              "line": 420
+              "line": 414
+            },
+            {
+              "in": "build",
+              "kind": "except",
+              "line": 424
+            },
+            {
+              "in": "build",
+              "kind": "raise",
+              "line": 425
             },
             {
               "in": "require_rehearsal_dir",
               "kind": "raise",
-              "line": 453
+              "line": 458
             },
             {
               "in": "run",
               "kind": "except",
-              "line": 483
+              "line": 488
             },
             {
               "in": "run",
               "kind": "raise",
-              "line": 484
+              "line": 489
             },
             {
               "in": "run",
               "kind": "except",
-              "line": 495
+              "line": 500
             },
             {
               "in": "run",
               "kind": "raise",
-              "line": 496
+              "line": 501
             },
             {
               "in": "run",
               "kind": "except",
-              "line": 503
+              "line": 508
             },
             {
               "in": "run",
               "kind": "raise",
-              "line": 504
+              "line": 509
             },
             {
               "in": "run",
               "kind": "except",
-              "line": 519
+              "line": 524
             },
             {
               "in": "_run_wave",
               "kind": "raise",
-              "line": 556
+              "line": 561
             },
             {
               "in": "_run_wave",
               "kind": "except",
-              "line": 563
+              "line": 568
             },
             {
               "in": "_run_wave",
               "kind": "raise",
-              "line": 564
+              "line": 569
             },
             {
               "in": "_run_wave",
               "kind": "except",
-              "line": 577
+              "line": 582
             },
             {
               "in": "_run_wave",
               "kind": "raise",
-              "line": 578
+              "line": 583
             }
           ],
-          "hash": "454fd3e70869de63b7dd35bea43940d2d389a00c0500f686272cd57d1406cb4b",
+          "hash": "f5b7555b1249a2908ce29edc428052c356374ba713f0f249593cd61e7bdfb8fb",
           "importsFiles": [
             "src/role_set/__init__.py",
             "src/role_set/assemble.py",
@@ -11094,7 +11269,7 @@
                 },
                 {
                   "branch": "cfg.mock",
-                  "line": 355,
+                  "line": 360,
                   "name": "interleave",
                   "target": {
                     "file": "src/role_set/runner.py"
@@ -11102,7 +11277,7 @@
                 },
                 {
                   "branch": "cfg.mock",
-                  "line": 356,
+                  "line": 361,
                   "name": "answers_from_drafts",
                   "target": {
                     "file": "src/role_set/mock.py"
@@ -11110,7 +11285,7 @@
                 },
                 {
                   "branch": "cfg.mock",
-                  "line": 356,
+                  "line": 361,
                   "name": "load_answers",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -11118,7 +11293,7 @@
                 },
                 {
                   "branch": "cfg.mock",
-                  "line": 357,
+                  "line": 362,
                   "name": "MockWriter",
                   "target": {
                     "file": "src/role_set/mock.py"
@@ -11126,7 +11301,7 @@
                 },
                 {
                   "branch": "cfg.mock",
-                  "line": 358,
+                  "line": 363,
                   "name": "MockCritic",
                   "target": {
                     "file": "src/role_set/mock.py"
@@ -11134,7 +11309,7 @@
                 },
                 {
                   "branch": "cfg.mock",
-                  "line": 360,
+                  "line": 365,
                   "name": "load_gates",
                   "target": {
                     "file": "src/role_set/gates.py"
@@ -11142,7 +11317,7 @@
                 },
                 {
                   "branch": "cfg.mock",
-                  "line": 362,
+                  "line": 367,
                   "name": "mock_gates",
                   "target": {
                     "file": "src/role_set/mock.py"
@@ -11150,7 +11325,7 @@
                 },
                 {
                   "branch": "cfg.mock",
-                  "line": 366,
+                  "line": 371,
                   "name": "load",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -11292,7 +11467,7 @@
                 },
                 {
                   "branch": "cfg.mock",
-                  "line": 355,
+                  "line": 360,
                   "name": "interleave",
                   "target": {
                     "file": "src/role_set/runner.py"
@@ -11301,7 +11476,7 @@
                 },
                 {
                   "branch": "cfg.mock",
-                  "line": 356,
+                  "line": 361,
                   "name": "answers_from_drafts",
                   "target": {
                     "file": "src/role_set/mock.py"
@@ -11310,7 +11485,7 @@
                 },
                 {
                   "branch": "cfg.mock",
-                  "line": 356,
+                  "line": 361,
                   "name": "load_answers",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -11319,7 +11494,7 @@
                 },
                 {
                   "branch": "cfg.mock",
-                  "line": 357,
+                  "line": 362,
                   "name": "MockWriter",
                   "target": {
                     "file": "src/role_set/mock.py"
@@ -11328,7 +11503,7 @@
                 },
                 {
                   "branch": "cfg.mock",
-                  "line": 358,
+                  "line": 363,
                   "name": "MockCritic",
                   "target": {
                     "file": "src/role_set/mock.py"
@@ -11337,7 +11512,7 @@
                 },
                 {
                   "branch": "cfg.mock",
-                  "line": 360,
+                  "line": 365,
                   "name": "load_gates",
                   "target": {
                     "file": "src/role_set/gates.py"
@@ -11346,7 +11521,7 @@
                 },
                 {
                   "branch": "cfg.mock",
-                  "line": 362,
+                  "line": 367,
                   "name": "mock_gates",
                   "target": {
                     "file": "src/role_set/mock.py"
@@ -11355,7 +11530,7 @@
                 },
                 {
                   "branch": "cfg.mock",
-                  "line": 366,
+                  "line": 371,
                   "name": "load",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -11372,7 +11547,7 @@
             {
               "calls": [
                 {
-                  "line": 553,
+                  "line": 558,
                   "name": "read",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -11380,105 +11555,105 @@
                 },
                 {
                   "branch": "cfg.wave != \"rewrite\"",
-                  "line": 556,
+                  "line": 561,
                   "name": "WaveError",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 557,
+                  "line": 562,
                   "name": "chain_card_pins",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 558,
+                  "line": 563,
                   "name": "header_writer_pins",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 562,
+                  "line": 567,
                   "name": "require_same_pins",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 568,
+                  "line": 573,
                   "name": "header_writer_pins",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 569,
+                  "line": 574,
                   "name": "load",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 570,
+                  "line": 575,
                   "name": "Runner",
                   "target": {
                     "file": "src/role_set/runner.py"
                   }
                 },
                 {
-                  "line": 576,
+                  "line": 581,
                   "name": "run_wave",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 579,
+                  "line": 584,
                   "name": "batch_pins",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 584,
+                  "line": 589,
                   "name": "writer_pins",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 593,
+                  "line": 598,
                   "name": "header_writer_pins",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 595,
+                  "line": 600,
                   "name": "dump_answers",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 600,
+                  "line": 605,
                   "name": "write",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 601,
+                  "line": 606,
                   "name": "finish",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 627,
+                  "line": 632,
                   "name": "with_batch",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -11486,7 +11661,7 @@
                   "via": "_leave_state"
                 },
                 {
-                  "line": 628,
+                  "line": 633,
                   "name": "save",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -11502,14 +11677,14 @@
             {
               "calls": [
                 {
-                  "line": 627,
+                  "line": 632,
                   "name": "with_batch",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 628,
+                  "line": 633,
                   "name": "save",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -11563,7 +11738,7 @@
           "writes": 5
         },
         {
-          "reads": 4,
+          "reads": 5,
           "where": [
             "caller",
             "cwd:roles/"
@@ -11634,7 +11809,7 @@
           "writes": 0
         }
       ],
-      "outsideReads": 74,
+      "outsideReads": 75,
       "outsideWrites": 19,
       "role": "code",
       "testRunners": [
@@ -11666,7 +11841,7 @@
           "testFramework": "pytest"
         },
         {
-          "hash": "72a94c33776fe0393abdf6515867ca449222021cb3888add5d684b5b1cf57aab",
+          "hash": "007513e6b848b56612145d05f063b835877e31aed8941b200571a30adb8c8fce",
           "path": "tests/fake_colab/colab"
         },
         {
@@ -11766,7 +11941,7 @@
             "test_the_cli_writes_an_apply_plan",
             "test_the_runner_checks_an_apply_item_against_the_whole_training_set"
           ],
-          "hash": "7c795fc349c4f461f7f4579978310d5c53b0a7a54133baea6fd4e5a1eb3938f1",
+          "hash": "2143375562f83fd26ba7556c9cc967de31d375ad82d3b112d5a55a8e07ac977c",
           "importOrder": [
             "src/role_set/assemble.py",
             "src/role_set/plan.py",
@@ -11839,20 +12014,23 @@
             "test_a_lane_that_never_serves_or_goes_away_ends_the_run",
             "test_a_refused_write_and_the_lane_probe",
             "test_attempts_are_capped_and_an_empty_remainder_ends_it",
+            "test_autostart_open_bypasses_proxies_refuses_redirects_and_rejects_non_loopback",
             "test_it_gives_up_at_serve_by_with_the_card_untouched",
             "test_it_waits_for_the_lane_then_relaunches_on_the_remaining_slots",
             "test_lesson_and_kind_halts_carry_over",
             "test_no_relaunch_with_ten_minutes_of_writing_or_less",
             "test_the_cli_runs_the_launcher"
           ],
-          "hash": "6f5e110d8d607829a19f3a13e48047f99dba96368b95a2a6a3065cb1cb8f8e53",
+          "hash": "749fbf778f4d7dbc10930bc82728e003bfb72f8fc9c4d5ca9f7513373ab42fa1",
           "importsFiles": [
             "src/role_set/__init__.py",
             "src/role_set/autostart.py",
-            "src/role_set/cli.py"
+            "src/role_set/cli.py",
+            "src/role_set/guards.py"
           ],
           "path": "tests/test_autostart.py",
-          "pytestStyle": true
+          "pytestStyle": true,
+          "testFramework": "pytest"
         },
         {
           "exports": [
@@ -11980,27 +12158,37 @@
         },
         {
           "exports": [
+            "test_all_16_leaf_commands_emit_structured_errors_without_tracebacks",
+            "test_all_domain_exceptions_map_to_distinct_codes_and_hints",
+            "test_cli_parser_help_completeness_env_vars_and_docs_parity",
+            "test_cli_subprocess_store_status_missing_path",
+            "test_colab_shell_scripts_safety_invariants_cross_platform",
             "test_cost_reads_a_plan",
             "test_critic_control_through_the_cli",
+            "test_critic_control_trait_leg_requires_pack_structured_error",
+            "test_error_format_json_and_debug_flag_behavior",
             "test_every_trait_with_sides_plans_on_its_own",
             "test_harvest_through_the_cli",
             "test_ingest_and_store_through_the_cli",
+            "test_open_store_create_false_refuses_missing_dir_empty_and_corrupt",
             "test_pack_sync_and_verify_through_the_cli",
             "test_plan_lesson_t10_buffers_writes_slots_and_sha256",
             "test_plan_refuses_an_unknown_lesson",
             "test_plan_refuses_when_the_menu_is_too_small",
             "test_plan_writes_lf_bytes_with_matching_sha256_and_no_cr",
             "test_plan_writes_slots_and_figures",
+            "test_store_status_and_void_fail_closed_without_creating_files",
             "test_the_pilot_trait_t18_plans",
             "test_version_flag",
             "test_write_refuses_without_what_it_needs"
           ],
-          "hash": "caa2b279d02989b0820a837cd0e2f9423b56826118b644bb2b80df20a3b54eee",
+          "hash": "cd40ac8ea281c2047d1f9e49aa5d57c011f4d63f63aa17821fc91fc3acfa6522",
           "importOrder": [
             "src/role_set/cli.py",
             "src/role_set/__init__.py",
             "src/role_set/pack.py",
             "src/role_set/ingest.py",
+            "src/role_set/store.py",
             "src/role_set/write.py",
             "src/role_set/critic_control.py",
             "tests/test_proven.py",
@@ -12009,25 +12197,63 @@
             "src/role_set/harvest.py",
             "src/role_set/domains.py",
             "src/role_set/frames.py",
-            "src/role_set/plan.py"
+            "src/role_set/plan.py",
+            "src/role_set/assemble.py",
+            "src/role_set/critic_eval.py",
+            "src/role_set/defects.py",
+            "src/role_set/exclusion.py",
+            "src/role_set/exemplars.py",
+            "src/role_set/gates.py",
+            "src/role_set/generate/build.py",
+            "src/role_set/generate/select.py",
+            "src/role_set/guards.py",
+            "src/role_set/puzzle.py",
+            "src/role_set/rescore.py",
+            "src/role_set/runner.py",
+            "src/role_set/solvefirst.py",
+            "src/role_set/span.py",
+            "src/role_set/stuckrule.py",
+            "src/role_set/transport.py",
+            "src/role_set/waves.py"
           ],
           "importsFiles": [
             "src/role_set/__init__.py",
+            "src/role_set/assemble.py",
             "src/role_set/cli.py",
             "src/role_set/critic_control.py",
+            "src/role_set/critic_eval.py",
+            "src/role_set/defects.py",
             "src/role_set/domains.py",
+            "src/role_set/exclusion.py",
+            "src/role_set/exemplars.py",
             "src/role_set/frames.py",
+            "src/role_set/gates.py",
+            "src/role_set/generate/build.py",
+            "src/role_set/generate/select.py",
+            "src/role_set/guards.py",
             "src/role_set/harvest.py",
             "src/role_set/ingest.py",
             "src/role_set/mock.py",
             "src/role_set/pack.py",
             "src/role_set/plan.py",
+            "src/role_set/puzzle.py",
+            "src/role_set/rescore.py",
+            "src/role_set/runner.py",
+            "src/role_set/solvefirst.py",
+            "src/role_set/span.py",
+            "src/role_set/store.py",
+            "src/role_set/stuckrule.py",
+            "src/role_set/transport.py",
+            "src/role_set/waves.py",
             "src/role_set/write.py",
             "tests/test_cards.py",
             "tests/test_proven.py"
           ],
           "path": "tests/test_cli.py",
           "pytestStyle": true,
+          "spawns": [
+            "src/role_set/cli.py"
+          ],
           "testFramework": "pytest"
         },
         {
@@ -12084,6 +12310,7 @@
             "test_call_journal_records_and_refuses_cross_setting_verdict_prompt_and_checks",
             "test_critic_eval_and_offline_error_cases_and_extract_item_parts",
             "test_critic_eval_and_rescore_offline_forward_content_kind_for_code_dunders",
+            "test_critic_eval_blind_critic_is_case_insensitive_and_dead_helper_removed",
             "test_critic_eval_end_to_end_mock_records_checks_and_makes_no_trait_calls",
             "test_critic_eval_journal_resume_replays_finished_calls_with_zero_model_calls",
             "test_critic_eval_real_endpoint_passes_card_and_seed_and_records_tokens",
@@ -12128,7 +12355,7 @@
             "test_window_resumes_from_pin_critic_eval_resume_tar",
             "test_window_wiring_order_prefetch_serve_eval_per_seed_stop_and_token_clean"
           ],
-          "hash": "bdfa112c9fba70d7899d105c0a78e43ccd8664432f9c3b6e60f62b50addf55ec",
+          "hash": "47538356ebbc0b6cbe89b839708849e5de887a6bdd9bbadb03b934d4eac85693",
           "importOrder": [
             "tests/stub_llama.py",
             "tests/test_waves.py",
@@ -12379,7 +12606,7 @@
             "test_trait_words_come_from_the_gates_constants",
             "test_verification_b_rows_without_models_pass_while_puzzles_require_models"
           ],
-          "hash": "e09a0e9ffafebd06d8c8154d04048700794e2983eae2dc1a8b36cb3b9687a1fb",
+          "hash": "ff14e6f8bd38545b6ba091bfdcd77aa60ce7175295cf93e20a6a2456c4246aaa",
           "importOrder": [
             "src/role_set/gates.py",
             "src/role_set/mock.py",
@@ -12559,10 +12786,11 @@
           "exports": [
             "test_grant_is_required_only_for_the_card",
             "test_heartbeat_uses_mtime_and_never_opens_the_file",
+            "test_loopback_endpoint_rejects_userinfo_port0_query_fragment_traversal_and_schemes",
             "test_only_loopback_http_with_a_port_is_accepted",
             "test_writer_must_be_allowed_and_never_cloud"
           ],
-          "hash": "9d109e9c895d98fd208bda598f09f64450280c4ba9f7af277b34e8061f9bf121",
+          "hash": "121c0408b62b2ba88e1ea97c6e8ce51c4f2c146a94202676a79bee7e5f007410",
           "importsFiles": [
             "src/role_set/guards.py"
           ],
@@ -12654,10 +12882,11 @@
             "test_dev_between_stages_needs_the_flag_and_an_amendment",
             "test_diagnostics_with_an_absolute_path_are_refused",
             "test_ingest_accepts_clean_rows_and_is_idempotent",
+            "test_ingest_firewall_blocks_nested_uppercase_short_and_split_evasion",
             "test_ingest_refuses_held_out_rows_with_reasons",
             "test_receipts_dir_shape_and_deny_list"
           ],
-          "hash": "4fcdefeed40ab87d8b8787568c53fb4f03f6fb2f39b1d7925a2f132004451ca5",
+          "hash": "820bb854e6b05e27c406cdf1410bb726da95fc9c2a53f79cfa4b4578909adf58",
           "importsFiles": [
             "src/role_set/ingest.py",
             "src/role_set/store.py"
@@ -12672,9 +12901,10 @@
             "test_split_and_build_refuse_malformed_sources",
             "test_sync_builds_the_pack_and_a_stable_hash",
             "test_sync_refuses_branches_roles_missing_files_and_held_out_paths",
-            "test_verify_refuses_a_drifted_pack"
+            "test_verify_refuses_a_drifted_pack",
+            "test_verify_refuses_untracked_files_forged_per_file_hashes_and_malformed_digests"
           ],
-          "hash": "d09f9fc4105c7b9ef66dbec5159c3c1ddad8cb481a9f22a43bb48445145a47ca",
+          "hash": "e63cc4da6a14083151940c273e34bfce82e576366649d133bad163a512cef729",
           "importsFiles": [
             "src/role_set/pack.py"
           ],
@@ -13080,7 +13310,7 @@
             "test_window_a_fixes_quotes_without_markdown_injections_and_flaw_definitions",
             "test_writer_messages_carry_the_pack_the_slot_and_the_fields"
           ],
-          "hash": "47bca4a5d0ace6e2d0c76148ed52299d09aed5f370cfb18705c95405d22eec9d",
+          "hash": "e5a5beec96ea7ba7820be50a9297f2caf5a5b0a2465e9a6d5621d6492f6f15b2",
           "importOrder": [
             "src/role_set/critic.py",
             "src/role_set/gates.py",
@@ -13096,7 +13326,8 @@
             "src/role_set/mock.py",
             "src/role_set/runner.py",
             "src/role_set/write.py",
-            "src/role_set/transport.py"
+            "src/role_set/transport.py",
+            "src/role_set/exclusion.py"
           ],
           "importsFiles": [
             "src/role_set/__init__.py",
@@ -13104,6 +13335,7 @@
             "src/role_set/callcache.py",
             "src/role_set/cli.py",
             "src/role_set/critic.py",
+            "src/role_set/exclusion.py",
             "src/role_set/gates.py",
             "src/role_set/guards.py",
             "src/role_set/mock.py",
@@ -13134,7 +13366,7 @@
             "test_the_llama_server_binary_is_pinned",
             "test_the_machine_line"
           ],
-          "hash": "9bd03fecc1c77cfc9ea2da6922388a6e8e6047050954255c38a6a03217cf1bbc",
+          "hash": "3ae56666819263f326b05e36aaf8bbd805d360138b153d6502f69edcb96b8b39",
           "importOrder": [
             "src/role_set/__init__.py",
             "src/role_set/proven.py",
@@ -13245,6 +13477,7 @@
             "test_ci_installs_exactly_the_pinned_uv_because_the_window_script_refuses_any_other",
             "test_ci_runs_the_suite_on_3_15_with_the_required_check_name_kept_and_on_3_13_and_3_14",
             "test_every_action_in_the_workflows_is_pinned_by_commit_sha_with_a_version_comment",
+            "test_pages_workflow_queues_deploys_with_timeouts_and_npm_audit",
             "test_preflight_refuses_an_older_role_set_commit_and_a_venv_on_the_wrong_python",
             "test_preflight_refuses_the_wrong_uv_even_when_the_venv_already_exists",
             "test_release_workflow_runs_only_on_version_tags_and_stages_draft_first",
@@ -13256,7 +13489,7 @@
             "test_the_window_scripts_build_role_set_on_current_python_not_3_12",
             "test_zstandard_in_stub_mode_on_a_host_without_a_pinned_wheel_uses_the_vm_tag"
           ],
-          "hash": "1d874bf044208b27c787b72a52e481c50a9473d54d5cd5d852cf74c01a3b593d",
+          "hash": "6768824de32c2487e43351393b4e8894f0471e63f8b8c273e0ffa31262600176",
           "importsFiles": [
             "scripts/colab/pin_window.py",
             "scripts/colab/preflight_window.py"
@@ -13307,6 +13540,7 @@
             "screen_plan",
             "test_a_group_short_of_two_is_drawn_as_it_stands_and_noted_in_the_manifest",
             "test_a_sample_that_would_fail_the_batch_mix_rule_still_rescores_to_the_end",
+            "test_blind_critic_refuses_mixed_case_identifiers",
             "test_blinding_refuses_when_forbidden_string_is_in_candidate_text",
             "test_blinding_strips_arm_writer_served_as_and_window_from_critic_messages",
             "test_end_to_end_rescore_on_mock_waves_for_two_arms",
@@ -13321,9 +13555,10 @@
             "test_rescore_input_validation_and_cli_refusals",
             "test_sample_manifest_is_independent_of_argument_order",
             "test_sealed_drafts_file_with_no_tar_is_rescored_and_bad_seal_is_refused",
-            "test_second_critic_equal_to_w1_critic_is_refused"
+            "test_second_critic_equal_to_w1_critic_is_refused",
+            "test_shared_writer_pin_resolution_and_header_tags"
           ],
-          "hash": "b095521ec0c795f19bcaea4fd5b9e35cb138f3042e980eb11de4c4bf50e9cb75",
+          "hash": "c2083c6759f59c0f9e2977bb48d0c83e088a7c6e94bb528f3300040c438b1031",
           "importOrder": [
             "tests/stub_llama.py",
             "tests/test_waves.py",
@@ -13334,13 +13569,15 @@
             "src/role_set/rescore.py",
             "src/role_set/write.py",
             "src/role_set/gates.py",
-            "src/role_set/runner.py"
+            "src/role_set/runner.py",
+            "src/role_set/proven.py"
           ],
           "importsFiles": [
             "src/role_set/__init__.py",
             "src/role_set/cli.py",
             "src/role_set/gates.py",
             "src/role_set/mock.py",
+            "src/role_set/proven.py",
             "src/role_set/rescore.py",
             "src/role_set/runner.py",
             "src/role_set/waves.py",
@@ -13365,7 +13602,7 @@
             "test_the_inputs_are_read_only_after_the_check",
             "vm"
           ],
-          "hash": "fe921459c28d8d162f7b47d41534452c06649e0cd9558e39f0c618e0dbbc7f12",
+          "hash": "57ffe84f337dbb5a13731ab930bdfd644a4b2dc9c5e12ad8e32ddbb74c6dd786",
           "importsFiles": [
             "scripts/colab/pin_window.py"
           ],
@@ -13386,6 +13623,7 @@
             "test_critique_scope_verdict_skips_a_b_and_written_e",
             "test_gate_refusals_critic_mismatch_and_role_words",
             "test_interleave_reaches_every_lesson_and_kind_first_and_puts_b_last",
+            "test_line_wrapped_text_cannot_bypass_lesson_copy_or_user_spans",
             "test_r10_twin_verdict_check_and_void_retry_and_journal",
             "test_real_source_without_excerpt_raises_assembly_error_and_indexes_deterministically",
             "test_refusal_becomes_a_suggestion_and_the_retry_is_accepted",
@@ -13403,7 +13641,7 @@
             "test_warmup_failures_in_every_lesson_never_stop_the_run_as_systemic",
             "test_write_time_trace_leak_gate_triggers_rewrite"
           ],
-          "hash": "87e03b5fec4b4ee3c2c2f6bfb7191acba1666cd6b7ee6cf61711366774e4f1a1",
+          "hash": "6e366cf48d1c8aadcd27088d253cbdac60a9d05f9999e8f4dd1548caf055a8e9",
           "importOrder": [
             "src/role_set/assemble.py",
             "src/role_set/gates.py",
@@ -13635,10 +13873,11 @@
             "test_a_card_is_sent_whole_and_replaces_the_temperature",
             "test_chat_builds_an_openai_request_and_reads_usage",
             "test_only_the_reply_content_is_read_never_the_reasoning",
+            "test_real_post_bypasses_env_proxies_and_refuses_redirects",
             "test_retries_5xx_and_resets_with_fixed_backoff_then_gives_up",
             "test_retry_succeeds_on_a_later_attempt"
           ],
-          "hash": "5e74be77e8010943edbb96d89274e84cba3ffcd6c58a0a5bade0a7bdcd2d6b4b",
+          "hash": "4fccf28361f75da80cebd141af477dad929ec2cdce1f2609f306c8887d594aab",
           "importsFiles": [
             "src/role_set/guards.py",
             "src/role_set/transport.py"
@@ -13811,6 +14050,7 @@
             "test_an_unread_live_rate_refuses_rate_unread_after_its_polls_and_stops_the_session",
             "test_cap_too_small_to_hold_stop_in_margin_refuses_before_colab_new",
             "test_card_rates_refusals_and_g4_margin_check",
+            "test_colab_shell_scripts_pass_bash_n_syntax_check",
             "test_copyback_synchronization_under_fast_writer_and_mid_call_watcher_interleaving",
             "test_each_role_sends_only_its_own_scoped_token_and_never_hf_token",
             "test_every_trip_path_ends_in_a_bounded_stop_and_records_stop_path",
@@ -13825,6 +14065,7 @@
             "test_hung_exec_after_pin_result_takes_exit_sequence_within_one_watch_interval_and_kills_exec",
             "test_journal_copyback_grows_lands_whole_scrubs_tokens_and_rejects_corrupt_or_truncated_pulls",
             "test_journal_copyback_survives_midrun_session_drop_and_resumes_byte_identically",
+            "test_lock_common_sh_uv_checksum_verification_and_open_lock",
             "test_mid_run_rising_rate_reprices_and_rebaseline_uses_highest_stable_rate_seen",
             "test_mid_run_sub_floor_or_zero_reading_is_rejected_and_cannot_hide_a_later_rise",
             "test_no_healthy_vm_in_three_tries_ends_the_window_before_any_upload_or_job",
@@ -13834,6 +14075,8 @@
             "test_pid_guard_rejects_zero_one_and_own_pgid_in_reap_and_end_window",
             "test_pin_gate_0_skips_the_gate",
             "test_pin_high_mem_asks_for_the_high_memory_shape_and_stays_off_the_vm",
+            "test_pin_window_sh_stops_only_own_session_leaves_neighbour_running_and_refuses_missing_guards",
+            "test_pin_window_split_sh_stops_only_own_sessions_leaves_neighbour_running",
             "test_process_group_reap_kills_sigint_sigterm_ignoring_grandchild_across_paths",
             "test_rejected_gate_vms_are_counted_in_running_spend_and_deadline",
             "test_scrub_log_redacts_proxy_tokens_access_tokens_and_jwts_across_all_logs",
@@ -13855,7 +14098,7 @@
             "test_watcher_launcher_gone_skips_exec_reap_when_exec_already_finished",
             "test_watcher_orphan_reread_and_fetch_children_are_killed_by_pid_and_named_in_log"
           ],
-          "hash": "a77705e00e5cea9087f6b4fd450d07bd42ce57151cf7a022d4ad5e99ed1767f2",
+          "hash": "58d1c6821564a2c1a3b40c2c8e991ebc54bc1b2b8763da40d6e8243cb3f1d4c6",
           "importOrder": [
             "tests/stub_llama.py",
             "scripts/toolcount/gen_registry.py",
@@ -13870,7 +14113,8 @@
           ],
           "names": [
             "scripts/colab/mock_job.py",
-            "scripts/colab/pin_window.py"
+            "scripts/colab/pin_window.py",
+            "scripts/colab/vm_gate.py"
           ],
           "path": "tests/test_window_script.py",
           "pytestStyle": true,
@@ -13886,6 +14130,7 @@
             "plan_file",
             "test_a_rehearsal_writer_writes_only_under_rehearsal",
             "test_a_step_on_the_5090_needs_the_grant_and_a_fresh_heartbeat",
+            "test_build_refuses_missing_empty_or_malformed_exclusion_state_sha256",
             "test_mock_write_draws_from_a_pool_and_refuses_bad_exemplars",
             "test_mock_write_runs_a_whole_lesson_through_the_cli",
             "test_mock_write_without_the_critic",
@@ -13896,7 +14141,7 @@
             "test_server_builds_pin_record_in_write_and_waves_for_default_and_g4",
             "test_write_halts_are_reported_and_cleanup_runs"
           ],
-          "hash": "bb6289f8f75cd48774c2f82effeabe102a6da2266be140da5c1a0b38612bac33",
+          "hash": "4a10e7b2559db7ea8075ba2f15f88ab93cbe8cc31a9df891da4bb233479d26cd",
           "importOrder": [
             "tests/test_cards.py",
             "src/role_set/cli.py",
@@ -13967,6 +14212,83 @@
       "commands": [
         {
           "dir": "",
+          "job": "checks",
+          "programs": [
+            "npx"
+          ],
+          "step": "Atlas check"
+        },
+        {
+          "dir": "site",
+          "job": "checks",
+          "programs": [
+            "npm"
+          ],
+          "step": "Install site dependencies"
+        },
+        {
+          "dir": "site",
+          "job": "checks",
+          "programs": [
+            "1",
+            "2",
+            "echo",
+            "grep",
+            "npm",
+            "printf",
+            "sleep"
+          ],
+          "step": "Audit the site's npm tree"
+        },
+        {
+          "dir": "site",
+          "job": "checks",
+          "programs": [
+            "npm"
+          ],
+          "step": "Build site"
+        },
+        {
+          "dir": "",
+          "job": "checks",
+          "programs": [
+            "uv"
+          ],
+          "step": "Install"
+        },
+        {
+          "dir": "",
+          "job": "checks",
+          "programs": [
+            "1",
+            "2",
+            "echo",
+            "grep",
+            "printf",
+            "sleep",
+            "uv",
+            "uvx"
+          ],
+          "step": "Audit Python dependencies (pip-audit)"
+        },
+        {
+          "dir": "",
+          "job": "checks",
+          "programs": [
+            "uv"
+          ],
+          "step": "Plan without a model"
+        },
+        {
+          "dir": "",
+          "job": "checks",
+          "programs": [
+            "uv"
+          ],
+          "step": "Puzzle check on a fixture"
+        },
+        {
+          "dir": "",
           "job": "test",
           "programs": [
             "uv"
@@ -13980,38 +14302,6 @@
             "uv"
           ],
           "step": "Test"
-        },
-        {
-          "dir": "",
-          "job": "test",
-          "programs": [
-            "npx"
-          ],
-          "step": "Atlas check"
-        },
-        {
-          "dir": "site",
-          "job": "test",
-          "programs": [
-            "npm"
-          ],
-          "step": "Audit the site's npm tree"
-        },
-        {
-          "dir": "",
-          "job": "test",
-          "programs": [
-            "uv"
-          ],
-          "step": "Plan without a model"
-        },
-        {
-          "dir": "",
-          "job": "test",
-          "programs": [
-            "uv"
-          ],
-          "step": "Puzzle check on a fixture"
         },
         {
           "dir": "",
@@ -14099,7 +14389,52 @@
       "jobs": [
         {
           "basis": "declared",
+          "name": "checks",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "22",
+                  "range": ">=22.0.0 <23.0.0-0"
+                }
+              ],
+              "step": "2",
+              "uses": "actions/setup-node",
+              "version": "22"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
           "name": "test",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "codecov",
           "runsOn": [
             {
               "labels": [
@@ -14163,7 +14498,12 @@
         }
       ],
       "landings": [],
-      "mentions": [],
+      "mentions": [
+        {
+          "job": "checks",
+          "path": "tests/fixtures/puzzle-check/sample.jsonl"
+        }
+      ],
       "name": "CI",
       "permissions": [
         "contents:read",
@@ -14171,6 +14511,11 @@
       ],
       "pushes": false,
       "reach": [
+        {
+          "boundary": "site",
+          "depth": 0,
+          "files": 5
+        },
         {
           "boundary": "tests",
           "depth": 0,
@@ -14206,6 +14551,21 @@
       ],
       "readers": [],
       "runs": [
+        {
+          "job": "checks",
+          "matched": true,
+          "path": "site/astro.config.mjs",
+          "runKind": "executes",
+          "via": "astro build"
+        },
+        {
+          "directory": true,
+          "job": "checks",
+          "matched": true,
+          "path": "site/src/",
+          "runKind": "executes",
+          "via": "astro build"
+        },
         {
           "directory": true,
           "job": "sweep",
@@ -14246,7 +14606,7 @@
           "via": "pytest pyproject.toml"
         }
       ],
-      "runsCount": 1,
+      "runsCount": 3,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -14311,7 +14671,7 @@
             "pyproject.toml",
             "roles/**",
             "scripts/**",
-            "site/package*.json",
+            "site/**",
             "src/**",
             "tests/**",
             "uv.lock",
@@ -14323,6 +14683,15 @@
         }
       ],
       "unresolvedChecks": [
+        {
+          "job": "checks",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.13",
+          "rule": "D1-python",
+          "step": "Install",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        },
         {
           "job": "sweep",
           "manifest": "pyproject.toml",
@@ -14362,6 +14731,9 @@
       ],
       "uses": [
         "actions/checkout",
+        "actions/download-artifact",
+        "actions/setup-node",
+        "actions/upload-artifact",
         "astral-sh/ruff-action",
         "astral-sh/setup-uv",
         "codecov/codecov-action"
@@ -14378,6 +14750,20 @@
             "npm"
           ],
           "step": "Install site dependencies"
+        },
+        {
+          "dir": "site",
+          "job": "build",
+          "programs": [
+            "1",
+            "2",
+            "echo",
+            "grep",
+            "npm",
+            "printf",
+            "sleep"
+          ],
+          "step": "Audit site dependencies"
         },
         {
           "dir": "site",
@@ -14793,7 +15179,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 37
+          "files": 40
         }
       ],
       "readers": [],
@@ -14858,7 +15244,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "df16def54b27c3b941dfa6758f6951a0e82031b8",
+    "commit": "6f701f9f4b3b5ebe3e9c06576aa634cc653693e0",
     "tracked": 234
   },
   "landings": [
@@ -14972,6 +15358,11 @@
     {
       "readers": [
         {
+          "by": "docs/role-set-design.md",
+          "call": "--domains",
+          "confidence": "text"
+        },
+        {
           "by": "scripts/colab/pin_window.py",
           "call": "literal",
           "confidence": "ast"
@@ -15048,6 +15439,16 @@
         },
         {
           "by": "README.zh.md",
+          "call": "--pack",
+          "confidence": "text"
+        },
+        {
+          "by": "docs/role-set-design.md",
+          "call": "--out",
+          "confidence": "text"
+        },
+        {
+          "by": "docs/role-set-design.md",
           "call": "--pack",
           "confidence": "text"
         },
@@ -15195,6 +15596,54 @@
     {
       "readers": [
         {
+          "by": "tests/test_cli.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "scripts/colab/lock_common.sh",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/test_cli.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "scripts/colab/pin_window.sh",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/test_cli.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "scripts/colab/pin_window_split.sh",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/test_cli.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "scripts/colab/smoke_window.sh",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "pyproject.toml",
           "call": "configuration",
           "confidence": "config"
@@ -15333,6 +15782,30 @@
         }
       ],
       "target": "scripts/toolcount/scorer.py",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/test_cli.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "scripts/verify.ps1",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/test_cli.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "scripts/verify.sh",
       "writers": []
     },
     {
@@ -15732,6 +16205,10 @@
     {
       "readers": [
         {
+          "by": ".github/workflows/ci.yml",
+          "confidence": "config"
+        },
+        {
           "by": "scripts/verify.sh",
           "call": "literal",
           "confidence": "text"
@@ -15921,6 +16398,11 @@
     {
       "readers": [
         {
+          "by": "docs/role-set-design.md",
+          "call": "--writers",
+          "confidence": "text"
+        },
+        {
           "by": "scripts/colab/check_drafts.py",
           "call": "literal",
           "confidence": "weak"
@@ -15966,7 +16448,7 @@
       "path": "site/package.json",
       "private": true,
       "role": "installed",
-      "roleFrom": "door CI, job test, step Audit the site's npm tree: npm ci in site",
+      "roleFrom": "door CI, job checks, step Install site dependencies: npm ci in site",
       "version": "0.0.1"
     }
   ],
