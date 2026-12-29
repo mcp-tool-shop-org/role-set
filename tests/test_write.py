@@ -510,3 +510,29 @@ def test_server_builds_pin_record_in_write_and_waves_for_default_and_g4(
     assert header_def["waves"][0]["pins"]["llama_server_sha256"] == DEFAULT_SERVER_SHA
     assert header_def["waves"][0]["pins"]["llama_server_archs"] == "80;90;100 (SASS only, no PTX)"
 
+
+def test_build_refuses_missing_empty_or_malformed_exclusion_state_sha256(pack_dir: Path, plan_file: Path, tmp_path: Path):
+    base_plan = json.loads(plan_file.read_text(encoding="utf-8"))
+
+    # Omitted key, empty string, None, non-string, and non-sha256 placeholder all fail closed.
+    for idx, mut in enumerate((
+        lambda d: d.pop("exclusion_state_sha256", None),
+        lambda d: d.__setitem__("exclusion_state_sha256", ""),
+        lambda d: d.__setitem__("exclusion_state_sha256", None),
+        lambda d: d.__setitem__("exclusion_state_sha256", 12345),
+        lambda d: d.__setitem__("exclusion_state_sha256", "placeholder-sha"),
+    )):
+        bad_data = json.loads(json.dumps(base_plan))
+        mut(bad_data)
+        bad_plan = tmp_path / f"bad-excl-{idx}.json"
+        bad_plan.write_text(json.dumps(bad_data), encoding="utf-8")
+        with pytest.raises(WriteRefused, match="missing a valid exclusion_state_sha256"):
+            build(WriteConfig(plan=bad_plan, pack=pack_dir, out=tmp_path / f"o-{idx}", mock=True))
+
+    # Tampered 64-hex digest still raises a mismatch refusal.
+    tampered_data = {**base_plan, "exclusion_state_sha256": "0" * 64}
+    tampered_plan = tmp_path / "tampered-excl.json"
+    tampered_plan.write_text(json.dumps(tampered_data), encoding="utf-8")
+    with pytest.raises(WriteRefused, match="plan was made against exclusion state"):
+        build(WriteConfig(plan=tampered_plan, pack=pack_dir, out=tmp_path / "o-tampered", mock=True))
+

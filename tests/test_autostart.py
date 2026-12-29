@@ -169,3 +169,65 @@ def test_it_gives_up_at_serve_by_with_the_card_untouched(tmp_path: Path):
     assert seen == [] and state["ended_by"] == "lane_never_served" and state["done"] and state["card_free"]
     assert T0 + 30 * 60 <= clock.t < T0 + 30 * 60 + autostart.POLL_S + 1
     assert not list(w.glob("attempt-*")) and json.loads((w / "launcher.json").read_text())["serve_by_utc"] == "09:30"
+
+
+def test_autostart_open_bypasses_proxies_refuses_redirects_and_rejects_non_loopback(monkeypatch):
+    import http.server
+    import threading
+
+    import pytest
+
+    from role_set.guards import GuardError
+
+    trap_hits: list[str] = []
+
+    class TrapHandler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            trap_hits.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    trap = http.server.ThreadingHTTPServer(("127.0.0.1", 0), TrapHandler)
+    trap_port = trap.server_address[1]
+    threading.Thread(target=trap.serve_forever, daemon=True).start()
+
+    mode = {"redirect": False}
+
+    class LaneHandler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            if mode["redirect"]:
+                self.send_response(302)
+                self.send_header("Location", f"http://127.0.0.1:{trap_port}/bounce")
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b'{"data":[]}')
+
+        def log_message(self, *args):
+            pass
+
+    lane = http.server.ThreadingHTTPServer(("127.0.0.1", 0), LaneHandler)
+    lane_port = lane.server_address[1]
+    threading.Thread(target=lane.serve_forever, daemon=True).start()
+
+    try:
+        for var in ("HTTP_PROXY", "http_proxy", "ALL_PROXY"):
+            monkeypatch.setenv(var, f"http://127.0.0.1:{trap_port}")
+        assert autostart.lane_serves(lane_port) is True
+        assert trap_hits == []
+
+        mode["redirect"] = True
+        assert autostart.lane_serves(lane_port) is False
+        assert trap_hits == []
+
+        with pytest.raises(GuardError):
+            autostart._open("http://example.com:8080/v1/models", 1.0)
+    finally:
+        lane.shutdown()
+        lane.server_close()
+        trap.shutdown()
+        trap.server_close()
