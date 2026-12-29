@@ -7,7 +7,7 @@ sidebar:
 
 role-set is a local generator for role-shaping items. It plans a batch, asks a model for the parts a writer should write, and records which gates each item passed. For kind B, it can also build the puzzle in code and prove it before a model words it.
 
-**Prototype, developed in the open.** Advisory and experimental: interfaces and data shapes change without notice. Version 0.2.0 adds the T10 generator's cell map, `if_shape` axis, allocator and record gate. Nothing role-set writes is training data until a person checks it. Every item goes through R&D's key-check and a second read before it nears a training set.
+**Prototype, developed in the open.** Advisory and experimental: interfaces and data shapes change without notice. Version 0.3.1 is the current prototype line (0.2.0 added the T10 generator's cell map, `if_shape` axis, allocator and record gate; 0.3.x added PyPI packaging, wave-split generation, T11/T12 generators, `rescore`, and `critic-eval` tooling). Nothing role-set writes is training data until a person checks it. Every item goes through R&D's key-check and a second read before it nears a training set.
 
 The program is not a judge. A role pack, which people write, says what a good role-holder is. role-set serves that pack in slices and runs structural checks. A refusal is a failed check, or a known-answer mismatch on verdict and evidence. The critic agreeing is not a pass.
 
