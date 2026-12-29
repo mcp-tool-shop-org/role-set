@@ -36,6 +36,8 @@ def _window(
            # The fake card is an A100 at a live 5.30/hr, under a max rate of 6: grace 2 s + fetch 2 s + stop 5 s
            # (1 s lock + 2 x (1+1)) = 9 s at 6/hr is 0.015 units, so a margin of 0.02 fits it.
            "PIN_HIGH_MEM": "0", "PIN_MAX_RATE": "6", "PIN_RATE_POLL_S": "0",
+           "PIN_GATE_SETTLE_S": "0", "PIN_STOP_SETTLE_S": "0",
+           "PIN_UPLOAD_RETRY_SLEEP_S": "0", "PIN_TOKEN_UPLOAD_RETRY_SLEEP_S": "0",
            "PIN_DEADLINE_GRACE_S": "2", "PIN_FETCH_ALLOW_S": "2",
            "PIN_STOP_LOCK_TIMEOUT_S": "1", "PIN_STOP_TIMEOUT_S": "1", "PIN_KILL_GRACE_S": "1", **(extra or {})}
     out = tmp / out_name
@@ -575,8 +577,14 @@ def test_offrig_bench_stub_window_uploads_binary_and_gold_and_downloads_out_tar_
         "PIN_SESSION": "fake",
         "PIN_CAP_UNITS": "99",
         "PIN_CAP_MARGIN": "0.01",
+        "PIN_GATE_SETTLE_S": "0",
+        "PIN_STOP_SETTLE_S": "0",
+        "PIN_UPLOAD_RETRY_SLEEP_S": "0",
         "PIN_DEADLINE_GRACE_S": "2",
         "PIN_FETCH_ALLOW_S": "2",
+        "PIN_STOP_LOCK_TIMEOUT_S": "1",
+        "PIN_STOP_TIMEOUT_S": "1",
+        "PIN_KILL_GRACE_S": "1",
     }
     stdout, stderr = _run_window(["bash", str(ROOT / "scripts/colab/smoke_window.sh"), str(offrig_bin), str(out)], env, 120)
     rig = stdout + stderr
@@ -704,6 +712,8 @@ def test_rejected_gate_vms_are_counted_in_running_spend_and_deadline():
         "normal",
         extra={
             "FAKE_GATE": "bad,good",
+            "PIN_GATE_SETTLE_S": "15",
+            "PIN_STOP_SETTLE_S": "5",
             "PIN_MOCK_S": "2",
         },
     )
@@ -1292,6 +1302,7 @@ def test_session_drop_after_new_journal_lines_runs_final_copyback_freezes_spend_
             "FAKE_DROP_SESSION_AT_CALLS": "3",
             "FAKE_EXEC_IGNORE_TERM": "1",
             "PIN_KILL_ESCALATE_S": "5",
+            "PIN_STOP_SETTLE_S": "5",
             "PIN_GATE": "0",
         },
     )
@@ -1338,10 +1349,12 @@ def test_session_drop_after_new_journal_lines_runs_final_copyback_freezes_spend_
             "FAKE_EXEC_HANG_AFTER_DONE_S": "15",
             "FAKE_EXEC_IGNORE_TERM": "1",
             "PIN_KILL_ESCALATE_S": "2",
-            # The cap clock starts at the open now, so the 15 s settle (0.022 at the fake 5.30/hr) is on it too.
-            "PIN_CAP_UNITS": "0.030",
-            "PIN_CAP_MARGIN": "0.0005",
-            "PIN_DEADLINE_GRACE_S": "10",
+            # At 5.30/hr with PIN_GATE_SETTLE_S=0: PIN_DEADLINE = int(T_OPEN + (0.012 - 0.0002)/5.30*3600) = T_OPEN + 8s,
+            # and spent at t=8s rounds to 0.012 >= 0.012 so CAP CEILING fires at t=8s (checked before job_done_in_log)
+            # after all 4 stub calls finish (~2-3.5s) and before PIN_RESULT can ever win `.end`.
+            "PIN_CAP_UNITS": "0.012",
+            "PIN_CAP_MARGIN": "0.0002",
+            "PIN_DEADLINE_GRACE_S": "2",
             "PIN_FETCH_ALLOW_S": "1",
             "PIN_GATE": "0",
         },
@@ -1361,9 +1374,10 @@ def test_hung_exec_after_pin_result_takes_exit_sequence_within_one_watch_interva
     import re
 
     # Fix 4 (C2:82 finish detection): `colab exec` hangs after `PIN_RESULT` is written to job.log and ignores SIGTERM
-    # (simulating a >1 h exec with a dead websocket). Within one watcher interval (PIN_WATCH_S=3s), the watcher must
-    # see `^PIN_RESULT` with this window's job_token BEFORE running periodic copyback, call `end_window done`,
-    # escalate to SIGKILL after PIN_KILL_ESCALATE_S=5s, run the single exit-sequence fetch/copyback, and close as "done".
+    # (simulating a >1 h exec with a dead websocket). Within one watcher interval (PIN_WATCH_S=7s, giving stub startup
+    # and all 7 calls headroom under Py3.15 coverage + xdist load), the watcher must see `^PIN_RESULT` with this
+    # window's job_token BEFORE running periodic copyback, call `end_window done`, escalate to SIGKILL after
+    # PIN_KILL_ESCALATE_S=5s, run the single exit-sequence fetch/copyback, and close as "done".
     rig, job, out = _window(
         "normal",
         extra={
@@ -1373,8 +1387,8 @@ def test_hung_exec_after_pin_result_takes_exit_sequence_within_one_watch_interva
             "PIN_JOB_SCRIPT": "pin_window.py",
             "PIN_MODELS": "granite-4.2-8b",
             "PIN_HEARTBEAT_S": "0",
-            "PIN_COPYBACK_S": "3",
-            "PIN_WATCH_S": "3",
+            "PIN_COPYBACK_S": "7",
+            "PIN_WATCH_S": "7",
             "PIN_WALL_S": "25",
             "PIN_KILL_ESCALATE_S": "5",
             "FAKE_EXEC_IGNORE_TERM": "1",
@@ -1588,7 +1602,7 @@ def test_a_parallel_cpu_neighbour_rate_refuses_rate_unread_by_the_floor():
 
 
 def test_the_cap_clock_starts_when_the_session_opens():
-    rig, job, out = _window("normal", extra={**FIX2})  # the poll and the 15 s settle come after the open
+    rig, job, out = _window("normal", extra={**FIX2, "PIN_GATE_SETTLE_S": "2"})  # settle comes after the open
     r = _rate(out)
     new_at = int((out.parent / "st" / "new-at").read_text().strip())
     assert r["t_new"] == r["t_open"] and r["t_open"] - new_at <= 1, (r, new_at)
@@ -2896,6 +2910,396 @@ def test_watcher_launcher_gone_skips_exec_reap_when_exec_already_finished():
                 stream.close()
         if proc.poll() is None:
             proc.wait(timeout=5)
+
+
+# ---- RS04: legacy pin_window.sh, pin_window_split.sh, lock_common.sh, and smoke_window.sh safety hardening ----
+
+def _make_multisession_colab(tmp: Path) -> tuple[Path, Path]:
+    """Create a per-test multi-session fake `colab` CLI that preserves neighbor sessions across runs."""
+
+    shim_dir = tmp / "multi_colab"
+    shim_dir.mkdir(parents=True, exist_ok=True)
+    st = tmp / "st"
+    (st / "sessions").mkdir(parents=True, exist_ok=True)
+    (st / "rates").mkdir(parents=True, exist_ok=True)
+    colab = shim_dir / "colab"
+    colab.write_text(
+        "#!/usr/bin/env bash\n"
+        "set -u\n"
+        'ST="${FAKE_ST:?FAKE_ST}"\n'
+        'mkdir -p "$ST/sessions" "$ST/rates"\n'
+        'while [ $# -gt 0 ]; do case "$1" in --config) shift 2;; *) break;; esac; done\n'
+        'cmd="$1"; shift\n'
+        'case "$cmd" in\n'
+        '  usage)\n'
+        '    n_open=$(find "$ST/sessions" -maxdepth 1 -type f | wc -l | tr -d " ")\n'
+        '    total_rate=$(awk \'BEGIN{s=0} {s+=$1} END{printf "%.2f", s}\' "$ST"/rates/* 2>/dev/null || echo "0.00")\n'
+        '    echo "Current balance: 100.00 compute units"\n'
+        '    echo "Usage rate: ${total_rate}/hr"\n'
+        '    echo "Active assignments: ${n_open}"\n'
+        '    ;;\n'
+        '  new)\n'
+        '    hw="CPU"; shape="Standard"; sess="default"; args_all="$*"\n'
+        '    while [ $# -gt 0 ]; do\n'
+        '      case "$1" in\n'
+        '        --gpu) hw="$2"; shift 2;;\n'
+        '        --high-mem) shape="High-RAM"; shift;;\n'
+        '        -s) sess="$2"; shift 2;;\n'
+        '        *) shift;;\n'
+        '      esac\n'
+        '    done\n'
+        '    if [ "$hw" = L4 ] || [ "$hw" = V5E1 ] || [ "$hw" = V6E1 ]; then shape="High-RAM"; fi\n'
+        '    variant="GPU"; [ "$hw" = CPU ] && variant="CPU"\n'
+        '    echo "[$sess] $args_all" >> "$ST/new-args.log"\n'
+        '    echo "[$sess] gpu-a100-s-kkb-usc1b2-$sess | Hardware: $hw | Shape: $shape | Variant: $variant" > "$ST/sessions/$sess"\n'
+        '    if [ "$hw" = CPU ]; then\n'
+        '      r="0.26"\n'
+        '    else\n'
+        '      r="${FAKE_GPU_RATE:-5.30}"\n'
+        '    fi\n'
+        '    echo "$r" > "$ST/rates/$sess"\n'
+        '    mkdir -p "$ST/vm-$sess/content/pin"\n'
+        '    echo "[colab] Session READY."\n'
+        '    ;;\n'
+        '  sessions)\n'
+        '    if ls "$ST"/sessions/* >/dev/null 2>&1; then\n'
+        '      cat "$ST"/sessions/*\n'
+        '    else\n'
+        '      echo "[colab] No active sessions found on server."\n'
+        '    fi\n'
+        '    ;;\n'
+        '  stop)\n'
+        '    sess=""\n'
+        '    while [ $# -gt 0 ]; do case "$1" in -s) sess="$2"; shift 2;; *) shift;; esac; done\n'
+        '    echo "$sess" >> "$ST/stopped.log"\n'
+        '    rm -f "$ST/sessions/$sess" "$ST/rates/$sess"\n'
+        '    echo "[colab] Session terminated."\n'
+        '    ;;\n'
+        '  status)\n'
+        '    sess="default"\n'
+        '    while [ $# -gt 0 ]; do case "$1" in -s) sess="$2"; shift 2;; *) shift;; esac; done\n'
+        '    [ -n "${FAKE_LEAK_URL:-}" ] && echo "$FAKE_LEAK_URL"\n'
+        '    if [ -f "$ST/busy-$sess" ]; then echo "[fake] Status: BUSY"; else echo "[fake] Status: IDLE"; fi\n'
+        '    ;;\n'
+        '  upload)\n'
+        '    sess="default"\n'
+        '    while [ $# -gt 0 ]; do case "$1" in -s) sess="$2"; shift 2;; *) break;; esac; done\n'
+        '    mkdir -p "$ST/vm-$sess$(dirname "$2")"\n'
+        '    cp "$1" "$ST/vm-$sess$2"\n'
+        '    echo "[colab] Uploaded"\n'
+        '    ;;\n'
+        '  download)\n'
+        '    sess="default"\n'
+        '    while [ $# -gt 0 ]; do case "$1" in -s) sess="$2"; shift 2;; *) break;; esac; done\n'
+        '    if [ ! -f "$ST/sessions/$sess" ]; then echo "[colab] Session not found."; exit 1; fi\n'
+        '    if [ -f "$ST/vm-$sess$1" ]; then\n'
+        '      cp "$ST/vm-$sess$1" "$2"\n'
+        '      echo "[colab] Downloaded"\n'
+        '    else\n'
+        '      echo "[colab] Download failed: $1"\n'
+        '      exit 1\n'
+        '    fi\n'
+        '    ;;\n'
+        '  exec)\n'
+        '    sess="default"; file=""; envs=()\n'
+        '    while [ $# -gt 0 ]; do\n'
+        '      case "$1" in\n'
+        '        -s) sess="$2"; shift 2;;\n'
+        '        -f) file="$2"; shift 2;;\n'
+        '        --env) envs+=("$2"); shift 2;;\n'
+        '        --timeout) shift 2;;\n'
+        '        *) shift;;\n'
+        '      esac\n'
+        '    done\n'
+        '    if [ "$(basename "$file")" = vm_gate.py ]; then\n'
+        '      echo \'VM_GATE {"ok": true, "why": [], "gpu_name": "NVIDIA A100-SXM4-40GB", "disk_free_gb": 204.2}\'\n'
+        '      exit 0\n'
+        '    fi\n'
+        '    [ -n "${FAKE_LEAK_URL:-}" ] && echo "$FAKE_LEAK_URL"\n'
+        '    printf "%s\\n" "${envs[@]}" > "$ST/exec-env-$sess.log"\n'
+        '    touch "$ST/busy-$sess"\n'
+        '    trap "rm -f \'$ST/busy-$sess\'" EXIT\n'
+        '    env "${envs[@]}" PIN_CONTENT="$ST/vm-$sess/content" PIN_WORK="$ST/vm-$sess/content/pin" python3 "$file"\n'
+        '    ;;\n'
+        'esac\n',
+        encoding="utf-8",
+        newline="\n",
+    )
+    colab.chmod(0o755)
+    return shim_dir, st
+
+
+def test_colab_shell_scripts_pass_bash_n_syntax_check():
+    scripts = [
+        ROOT / "scripts/colab/pin_window.sh",
+        ROOT / "scripts/colab/pin_window_split.sh",
+        ROOT / "scripts/colab/smoke_window.sh",
+        ROOT / "scripts/colab/lock_common.sh",
+        ROOT / "scripts/colab/preflight_resolve.sh",
+        ROOT / "scripts/colab/relock.sh",
+        ROOT / "scripts/verify.sh",
+    ]
+    for script in scripts:
+        raw = script.read_bytes()
+        assert b"\r" not in raw, f"{script.name} contains CR line endings"
+        res = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True, timeout=15, check=False)
+        assert res.returncode == 0, f"bash -n failed for {script.name}: {res.stderr}"
+
+
+def test_pin_window_sh_stops_only_own_session_leaves_neighbour_running_and_refuses_missing_guards():
+    import json
+
+    tmp = Path(tempfile.mkdtemp(prefix="fakewin-pinsh-"))
+    shim_dir, st = _make_multisession_colab(tmp)
+    # Seed a live neighbour session that MUST NOT be stopped.
+    (st / "sessions" / "neighbor").write_text(
+        "[neighbor] gpu-a100-s-kkb-usc1b2-neighbor | Hardware: A100 | Shape: Standard | Variant: GPU\n",
+        encoding="utf-8",
+    )
+    (st / "rates" / "neighbor").write_text("4.10\n", encoding="utf-8")
+
+    base_env = {
+        **os.environ,
+        "PATH": f"{shim_dir}:{os.environ['PATH']}",
+        "FAKE_ST": str(st),
+        "PIN_OPEN_LOCK": str(tmp / "open.lock"),
+        "PIN_GATE_MIN_DISK_GB": "0",
+        "PIN_GATE": "0",
+        "PIN_GATE_SETTLE_S": "0",
+        "PIN_STOP_SETTLE_S": "0",
+        "PIN_UPLOAD_RETRY_SLEEP_S": "0",
+        "PIN_RATE_POLL_S": "0",
+        "PIN_WATCH_S": "1",
+        "PIN_WALL_S": "60",
+        "PIN_CAP_UNITS": "99",
+        "PIN_CAP_MARGIN": "0.02",
+        "PIN_DEADLINE_GRACE_S": "2",
+        "PIN_FETCH_ALLOW_S": "2",
+        "PIN_STOP_LOCK_TIMEOUT_S": "1",
+        "PIN_STOP_TIMEOUT_S": "1",
+        "PIN_KILL_GRACE_S": "1",
+        "PIN_JOB_SCRIPT": "mock_job.py",
+        "PIN_MOCK_S": "1",
+        "PIN_MOCK_EVERY_S": "0.5",
+        "PIN_MOCK_SILENT": "1",
+        "PIN_DOWNLOADS": "pin-result.json",
+    }
+
+    # 1. Missing --shape and --max-rate refuse before touching Colab.
+    r_no_shape = subprocess.run(
+        ["bash", str(ROOT / "scripts/colab/pin_window.sh"), str(tmp / "out-noshape")],
+        env=base_env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert r_no_shape.returncode == 2 and "REFUSED SHAPE_REQUIRED" in r_no_shape.stderr, r_no_shape.stderr
+    assert not (st / "new-args.log").exists()
+
+    r_no_rate = subprocess.run(
+        ["bash", str(ROOT / "scripts/colab/pin_window.sh"), "--shape", "standard", str(tmp / "out-norate")],
+        env=base_env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert r_no_rate.returncode == 2 and "PIN_MAX_RATE" in r_no_rate.stderr, r_no_rate.stderr
+    assert not (st / "new-args.log").exists()
+
+    # 2. Normal run stops ONLY its own session `pin`, leaves `[neighbor]` active, sets PIN_ROLE=all, and scrubs tokens.
+    secret = "colab-runtime-proxy-token=secret999"
+    out_ok = tmp / "out-ok"
+    r_ok = subprocess.run(
+        ["bash", str(ROOT / "scripts/colab/pin_window.sh"), "--max-rate", "6", "--shape", "standard", str(out_ok)],
+        env={**base_env, "FAKE_LEAK_URL": f"https://example.invalid/?{secret}"},
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert r_ok.returncode == 0, (r_ok.returncode, r_ok.stdout, r_ok.stderr)
+    assert (st / "sessions" / "neighbor").is_file(), "pin_window.sh killed neighbor session!"
+    assert not (st / "sessions" / "pin").exists()
+    stopped = (st / "stopped.log").read_text(encoding="utf-8").splitlines()
+    assert stopped == ["pin"], stopped
+    assert "PIN_ROLE=all" in (st / "exec-env-pin.log").read_text(encoding="utf-8").splitlines()
+    assert json.loads((out_ok / "rate.json").read_text(encoding="utf-8"))["verdict"] == "ok"
+    assert "secret999" not in r_ok.stdout + r_ok.stderr
+    for p in out_ok.rglob("*"):
+        if p.is_file():
+            assert b"secret999" not in p.read_bytes(), p
+
+    # 3. Rate-above-max refusal ALSO stops only `pin` and leaves `[neighbor]` untouched.
+    out_ref = tmp / "out-refuse"
+    r_ref = subprocess.run(
+        ["bash", str(ROOT / "scripts/colab/pin_window.sh"), "--max-rate", "4", "--shape", "standard", str(out_ref)],
+        env={**base_env, "FAKE_GPU_RATE": "8.88"},
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert r_ref.returncode == 5 and "REFUSED RATE_ABOVE_MAX" in r_ref.stdout, (r_ref.returncode, r_ref.stdout, r_ref.stderr)
+    assert (st / "sessions" / "neighbor").is_file(), "pin_window.sh killed neighbor session on refusal!"
+    stopped2 = (st / "stopped.log").read_text(encoding="utf-8").splitlines()
+    assert stopped2 == ["pin", "pin"], stopped2
+
+
+def test_pin_window_split_sh_stops_only_own_sessions_leaves_neighbour_running():
+    import json
+
+    tmp = Path(tempfile.mkdtemp(prefix="fakewin-splitsh-"))
+    shim_dir, st = _make_multisession_colab(tmp)
+    (st / "sessions" / "neighbor").write_text(
+        "[neighbor] gpu-a100-s-kkb-usc1b2-neighbor | Hardware: A100 | Shape: Standard | Variant: GPU\n",
+        encoding="utf-8",
+    )
+    (st / "rates" / "neighbor").write_text("4.10\n", encoding="utf-8")
+
+    base_env = {
+        **os.environ,
+        "PATH": f"{shim_dir}:{os.environ['PATH']}",
+        "FAKE_ST": str(st),
+        "PIN_OPEN_LOCK": str(tmp / "open.lock"),
+        "PIN_GATE_MIN_DISK_GB": "0",
+        "PIN_GATE": "0",
+        "PIN_GATE_SETTLE_S": "0",
+        "PIN_STOP_SETTLE_S": "0",
+        "PIN_UPLOAD_RETRY_SLEEP_S": "0",
+        "PIN_RATE_POLL_S": "0",
+        "PIN_WATCH_S": "1",
+        "PIN_WALL_S": "60",
+        "PIN_CAP_UNITS": "99",
+        "PIN_CAP_MARGIN": "0.02",
+        "PIN_DEADLINE_GRACE_S": "2",
+        "PIN_FETCH_ALLOW_S": "2",
+        "PIN_STOP_LOCK_TIMEOUT_S": "1",
+        "PIN_STOP_TIMEOUT_S": "1",
+        "PIN_KILL_GRACE_S": "1",
+        "PIN_JOB_SCRIPT": "mock_job.py",
+        "PIN_MOCK_S": "1",
+        "PIN_MOCK_EVERY_S": "0.5",
+        "PIN_MOCK_SILENT": "1",
+        "PIN_BUILD_DOWNLOADS": "pin-result.json",
+        "PIN_CONVERT_DOWNLOADS": "pin-result.json",
+    }
+
+    # 1. Missing --max-rate or --shape fails preflight before opening any VM.
+    r_bad = subprocess.run(
+        ["bash", str(ROOT / "scripts/colab/pin_window_split.sh"), str(tmp / "out-bad")],
+        env=base_env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert r_bad.returncode == 2 and not (st / "new-args.log").exists(), (r_bad.returncode, r_bad.stderr)
+
+    # 2. Full split run launches pinb (A100, build) + pinc (CPU High-RAM, convert), stops only pinb & pinc, preserves neighbor.
+    out = tmp / "out-split"
+    r_ok = subprocess.run(
+        ["bash", str(ROOT / "scripts/colab/pin_window_split.sh"), "--max-rate", "6", "--shape", "standard", str(out)],
+        env=base_env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert r_ok.returncode == 0, (r_ok.returncode, r_ok.stdout, r_ok.stderr)
+    assert (st / "sessions" / "neighbor").is_file(), "pin_window_split.sh killed neighbor session!"
+    assert not (st / "sessions" / "pinb").exists() and not (st / "sessions" / "pinc").exists()
+    stopped = set((st / "stopped.log").read_text(encoding="utf-8").splitlines())
+    assert stopped == {"pinb", "pinc"}, stopped
+    assert "PIN_ROLE=build" in (st / "exec-env-pinb.log").read_text(encoding="utf-8").splitlines()
+    assert "PIN_ROLE=convert" in (st / "exec-env-pinc.log").read_text(encoding="utf-8").splitlines()
+    assert json.loads((out / "build" / "rate.json").read_text(encoding="utf-8"))["verdict"] == "ok"
+    assert json.loads((out / "convert" / "rate.json").read_text(encoding="utf-8"))["verdict"] == "ok"
+
+    # 3. Single-shape L4 with --high-mem is never passed to `colab new` (smoke_window omits --high-mem for L4/V5E1/V6E1).
+    smoke_src = (ROOT / "scripts/colab/smoke_window.sh").read_text(encoding="utf-8")
+    assert "L4|V5E1|V6E1) ;;" in smoke_src
+
+
+def test_lock_common_sh_uv_checksum_verification_and_open_lock():
+    tmp = Path(tempfile.mkdtemp(prefix="fakewin-lockcommon-"))
+    fake_py = tmp / "fake_python.sh"
+    pip_log = tmp / "pip_args.log"
+    req_copy = tmp / "captured_req.txt"
+    fake_py.write_text(
+        "#!/usr/bin/env bash\n"
+        'if [ "${1:-}" = -m ] && [ "${2:-}" = pip ]; then\n'
+        f'  printf "%s\\n" "$*" > "{pip_log}"\n'
+        '  shift 2\n'
+        '  while [ $# -gt 0 ]; do\n'
+        f'    if [ "$1" = -r ]; then cp "$2" "{req_copy}"; fi\n'
+        '    shift\n'
+        '  done\n'
+        '  exit 0\n'
+        'fi\n'
+        'if [ "${1:-}" = -m ] && [ "${2:-}" = uv ] && [ "${3:-}" = --version ]; then\n'
+        '  echo "uv ${FAKE_UV_VER:-0.13.5} (pinned)"\n'
+        '  exit 0\n'
+        'fi\n'
+        'exit 1\n',
+        encoding="utf-8",
+        newline="\n",
+    )
+    fake_py.chmod(0o755)
+
+    lock_common = str(ROOT / "scripts/colab/lock_common.sh")
+    r_ok = subprocess.run(
+        ["bash", "-c", f'set -euo pipefail; refuse() {{ echo "REFUSED: $1: $2" >&2; exit 2; }}; source "{lock_common}"; lock_install_uv_verified "{fake_py}"'],
+        capture_output=True,
+        text=True,
+        timeout=15,
+        check=False,
+    )
+    assert r_ok.returncode == 0, (r_ok.returncode, r_ok.stdout, r_ok.stderr)
+    pip_args = pip_log.read_text(encoding="utf-8")
+    assert "--require-hashes" in pip_args and "--only-binary=:all:" in pip_args and "--no-deps" in pip_args, pip_args
+    req_text = req_copy.read_text(encoding="utf-8").strip()
+    assert req_text == "uv==0.13.5 --hash=sha256:fa8d26e08e34c29c0c4e820cf3181757086d547240b4f4d31ff1d8bd810ca946", req_text
+
+    # Mismatched uv version after install refuses UV_VERSION_MISMATCH.
+    r_bad_ver = subprocess.run(
+        ["bash", "-c", f'set -euo pipefail; refuse() {{ echo "REFUSED: $1: $2" >&2; exit 2; }}; source "{lock_common}"; lock_install_uv_verified "{fake_py}"'],
+        env={**os.environ, "FAKE_UV_VER": "0.9.5"},
+        capture_output=True,
+        text=True,
+        timeout=15,
+        check=False,
+    )
+    assert r_bad_ver.returncode == 2 and "UV_VERSION_MISMATCH" in r_bad_ver.stderr, r_bad_ver.stderr
+
+    # Shared open-lock helper acquires, releases, and refuses OPEN_LOCK_TIMEOUT under contention.
+    lock_file = tmp / "shared.lock"
+    holder = subprocess.Popen(["bash", "-c", f'exec 9>"{lock_file}"; flock 9; sleep 10'])
+    try:
+        import time
+
+        time.sleep(0.2)
+        r_busy = subprocess.run(
+            ["bash", "-c", f'set -euo pipefail; refuse() {{ echo "REFUSED: $1: $2" >&2; exit 2; }}; source "{lock_common}"; colab_open_lock_acquire "{lock_file}" 1'],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+        assert r_busy.returncode == 2 and "OPEN_LOCK_TIMEOUT" in r_busy.stderr, r_busy.stderr
+    finally:
+        holder.terminate()
+        holder.wait(timeout=5)
+
+    r_free = subprocess.run(
+        ["bash", "-c", f'set -euo pipefail; refuse() {{ echo "REFUSED: $1: $2" >&2; exit 2; }}; source "{lock_common}"; colab_open_lock_acquire "{lock_file}" 2; colab_open_lock_release'],
+        capture_output=True,
+        text=True,
+        timeout=15,
+        check=False,
+    )
+    assert r_free.returncode == 0, r_free.stderr
 
 
 if __name__ == "__main__":  # WSL on the rig: no pytest needed

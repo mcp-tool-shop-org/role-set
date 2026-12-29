@@ -55,22 +55,46 @@ def row_sha(row: dict) -> str:
     return hashlib.sha256(json.dumps(row, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-def open_store(path: Path) -> sqlite3.Connection:
-    path.parent.mkdir(parents=True, exist_ok=True)
+class StoreError(RuntimeError):
+    """Raised when opening or querying the store fails a safety precondition."""
+
+
+class StoreNotFoundError(StoreError):
+    """Raised when an existing store is required but the path does not exist."""
+
+
+def open_store(path: Path, *, create: bool = True) -> sqlite3.Connection:
+    if not create:
+        if not path.exists():
+            raise StoreNotFoundError(f"REFUSED: store does not exist: {path}")
+        if path.is_dir():
+            raise StoreError(f"REFUSED: store path is a directory: {path}")
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(path))
-    conn.execute("PRAGMA journal_mode=WAL")
-    conn.execute("PRAGMA foreign_keys=ON")
-    conn.row_factory = sqlite3.Row
-    current = 0
     try:
-        got = conn.execute("SELECT MAX(version) FROM schema_version").fetchone()[0]
-        current = int(got or 0)
-    except sqlite3.OperationalError:
+        if create:
+            conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA foreign_keys=ON")
+        conn.row_factory = sqlite3.Row
         current = 0
-    for version in range(current + 1, SCHEMA_VERSION + 1):
-        conn.executescript(_MIGRATIONS[version])
-        conn.execute("INSERT INTO schema_version (version, applied_at) VALUES (?, ?)", (version, now_iso()))
-    conn.commit()
+        try:
+            got = conn.execute("SELECT MAX(version) FROM schema_version").fetchone()[0]
+            current = int(got or 0)
+        except sqlite3.OperationalError:
+            current = 0
+        if not create and current == 0:
+            raise StoreError(f"REFUSED: {path} is not an initialized role-set store")
+        migrated = False
+        for version in range(current + 1, SCHEMA_VERSION + 1):
+            conn.executescript(_MIGRATIONS[version])
+            conn.execute("INSERT INTO schema_version (version, applied_at) VALUES (?, ?)", (version, now_iso()))
+            migrated = True
+        if migrated:
+            conn.commit()
+    except Exception:
+        conn.close()
+        raise
     return conn
 
 

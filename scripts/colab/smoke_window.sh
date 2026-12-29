@@ -567,11 +567,17 @@ rate_refuse() {  # $1: RATE_UNREAD, RATE_ABOVE_MAX or SHAPE_MISMATCH, $2: why. T
   exit 5
 }
 START=$(bal)
-sha256sum "$BIN"
+if [ "${PIN_SKIP_BINARY:-0}" != 1 ]; then
+  sha256sum "$BIN"
+fi
 GPU_ARGS=(--gpu "${PIN_GPU:-A100}"); [ "${PIN_GPU:-A100}" = CPU ] && GPU_ARGS=()
 # PIN_HIGH_MEM=1 asks for the high-memory shape (a CPU conversion needs it: 8 cores and 52 GB against the default's 2 and
-# 12 GB, measured 2026-10-18).
-[ "${PIN_HIGH_MEM:-0}" = 1 ] && GPU_ARGS+=(--high-mem)
+# 12 GB, measured 2026-10-18). Single-shape cards (L4, V5E1, V6E1) ignore --high-mem in google-colab-cli 0.7.4; omit it
+# from GPU_ARGS while still checking Shape: High-RAM from `colab sessions`.
+case "${PIN_GPU:-A100}" in
+  L4|V5E1|V6E1) ;;
+  *) [ "${PIN_HIGH_MEM:-0}" = 1 ] && GPU_ARGS+=(--high-mem) ;;
+esac
 # The VM health gate (Mike and R&D, 2026-10-18): before anything is uploaded, vm_gate.py reads the card, disk, RAM and
 # the pipe to Hugging Face; a VM that fails, or whose first exec dies or times out (windows 11c and 12e lost 5.7 units
 # to first-exec deaths after the upload), is stopped and a fresh one asked for, up to PIN_GATE_TRIES. Each attempt is a
@@ -946,12 +952,13 @@ job_done_in_log() {
   fi
 }
 WATCH_S="${PIN_WATCH_S:-120}"
+WATCHER_POLL_STEP_S="${PIN_WATCHER_POLL_STEP_S:-1}"
 TICK_S="$WATCH_S"
-if [ "$COPYBACK_S" -gt 0 ] 2>/dev/null && [ "$COPYBACK_S" -lt "$TICK_S" ]; then
+if [ "$COPYBACK_S" -gt 0 ] 2>/dev/null && awk -v c="$COPYBACK_S" -v t="$TICK_S" 'BEGIN{exit !(c + 0 < t + 0)}'; then
   TICK_S="$COPYBACK_S"
 fi
 # A GPU window re-reads its rate every cap check, so the check runs at least once a minute.
-if [ "${PIN_GPU:-A100}" != CPU ] && [ "$TICK_S" -gt 60 ]; then TICK_S=60; fi
+if [ "${PIN_GPU:-A100}" != CPU ] && awk -v t="$TICK_S" 'BEGIN{exit !(t + 0 > 60)}'; then TICK_S=60; fi
 ( trap - EXIT TERM INT
   seen=0; size0=-1; grew=0; ended=""; noted=""; ceil_tripped=""; last_copyback=0; sess_fail=0; run_prev=""
   base="$RATE0"; last_assign="$ASSIGN0"; last_own="${RATE_LIVE:-}"; pend=""; pend_prev=""; pend_from=""; bad_n=0
@@ -998,7 +1005,18 @@ if [ "${PIN_GPU:-A100}" != CPU ] && [ "$TICK_S" -gt 60 ]; then TICK_S=60; fi
     return 0
   }
   watcher_sleep() {
-    local rem="$1"
+    local rem="$1" step="${WATCHER_POLL_STEP_S:-1}"
+    if [ "$step" != "1" ]; then
+      local elapsed=0 chunk
+      while awk -v e="$elapsed" -v r="$rem" 'BEGIN{exit !(e + 1e-9 < r)}'; do
+        launcher_alive || watcher_handle_launcher_gone
+        chunk=$(awk -v e="$elapsed" -v r="$rem" -v s="$step" 'BEGIN{d = r - e; print (d < s ? d : s)}')
+        sleep "$chunk" || return 1
+        elapsed=$(awk -v e="$elapsed" -v c="$chunk" 'BEGIN{print e + c}')
+      done
+      launcher_alive || watcher_handle_launcher_gone
+      return 0
+    fi
     case "$rem" in
       ''|*[!0-9]*)
         sleep "$rem" || return 1
@@ -1300,6 +1318,7 @@ done
 # rejected VM never receives it. If the job dies before reading it, the file stays at /dev/shm/hf.token on a VM that
 # this script is stopping anyway (the EXIT trap); nothing fetches it back. On the VM it goes to RAM-backed /dev/shm,
 # outside /content and every tar.
+TOKEN_UPLOAD_RETRY_SLEEP_S="${PIN_TOKEN_UPLOAD_RETRY_SLEEP_S:-5}"
 if [ -n "${PIN_HF_TOKEN_FROM:-}" ] && [ ! -f "$OUT/.end" ]; then
   tokvar=$PIN_HF_TOKEN_FROM
   TOKF=$(mktemp); chmod 600 "$TOKF"; printf '%s' "${!tokvar}" > "$TOKF"; tf=$TOKF
@@ -1308,7 +1327,7 @@ if [ -n "${PIN_HF_TOKEN_FROM:-}" ] && [ ! -f "$OUT/.end" ]; then
     [ -f "$OUT/.end" ] && break
     if run_upload "$UPLOAD_TOKEN_S" "$tf" /dev/shm/hf.token 1; then ok=1; break; fi
     [ -f "$OUT/.end" ] && break
-    interruptible_sleep 5
+    interruptible_sleep "$TOKEN_UPLOAD_RETRY_SLEEP_S"
   done
   rm -f "$tf"; TOKF=""
   if [ "$ok" != 1 ]; then
@@ -1323,7 +1342,7 @@ t0=$(date +%s)
 # Every PIN_* variable reaches the VM (window 10 failed when PIN_RND_COMMIT wasn't on a hand-kept list), except the
 # window script's own settings, which only matter here.
 ENV_ARGS=()
-for v in $(compgen -e | grep '^PIN_' | grep -v -E '^PIN_(CAP_UNITS|WALL_S|SESSION|GPU|UPLOADS|DOWNLOADS|WATCH_S|STALL_FIRST_S|STALL_S|CAP_MARGIN|DL_TIMEOUT|SKIP_BINARY|JOB_SCRIPT|OPEN_LOCK|HF_TOKEN_FROM|HIGH_MEM|DEADLINE_GRACE_S|FETCH_ALLOW_S|UPLOAD_RETRY_SLEEP_S|COPYBACK_S|COPYBACK_DL_S|COPYBACK_LOCK|COPYBACK_STATE|COLAB_CONFIG|MAX_RATE|RATE_POLLS|RATE_POLL_S|USAGE_TIMEOUT_S|STUB_COPYBACK_RESUME|KILL_ESCALATE_S|C2_WATCH_S|C2_KILL_GRACE_S|KILL_GRACE_S|OPEN_LOCK_TIMEOUT_S|STOP_LOCK_TIMEOUT_S|NEW_TIMEOUT_S|STOP_TIMEOUT_S|STOP_SETTLE_S|GATE_SETTLE_S|SESSIONS_TIMEOUT_S|STATUS_TIMEOUT_S|UPLOAD_TIMEOUT_S|TOKEN_UPLOAD_TIMEOUT_S)$' || true); do
+for v in $(compgen -e | grep '^PIN_' | grep -v -E '^PIN_(CAP_UNITS|WALL_S|SESSION|GPU|UPLOADS|DOWNLOADS|WATCH_S|WATCHER_POLL_STEP_S|STALL_FIRST_S|STALL_S|CAP_MARGIN|DL_TIMEOUT|SKIP_BINARY|JOB_SCRIPT|OPEN_LOCK|HF_TOKEN_FROM|HIGH_MEM|DEADLINE_GRACE_S|FETCH_ALLOW_S|UPLOAD_RETRY_SLEEP_S|TOKEN_UPLOAD_RETRY_SLEEP_S|COPYBACK_S|COPYBACK_DL_S|COPYBACK_LOCK|COPYBACK_STATE|COLAB_CONFIG|MAX_RATE|RATE_POLLS|RATE_POLL_S|USAGE_TIMEOUT_S|STUB_COPYBACK_RESUME|KILL_ESCALATE_S|C2_WATCH_S|C2_KILL_GRACE_S|KILL_GRACE_S|OPEN_LOCK_TIMEOUT_S|STOP_LOCK_TIMEOUT_S|NEW_TIMEOUT_S|STOP_TIMEOUT_S|STOP_SETTLE_S|GATE_SETTLE_S|SESSIONS_TIMEOUT_S|STATUS_TIMEOUT_S|UPLOAD_TIMEOUT_S|TOKEN_UPLOAD_TIMEOUT_S)$' || true); do
   ENV_ARGS+=(--env "$v=${!v}")
 done
 [ -n "${PIN_ROLE:-}" ] || ENV_ARGS+=(--env "PIN_ROLE=smoke")
