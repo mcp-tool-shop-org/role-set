@@ -145,6 +145,119 @@ def _window_tokens_from_paths(*paths: Path) -> set[str]:
     return tokens
 
 
+def _header_release_tags(*headers: dict) -> set[str]:
+    """Collect colab_release_tag strings from wave headers for blinding checks."""
+
+    tokens: set[str] = set()
+    for h in headers:
+        if not isinstance(h, dict):
+            continue
+        tag = ((h.get("writer_host") or {}).get("machine") or {}).get("colab_release_tag")
+        if isinstance(tag, str) and tag.strip():
+            tokens.add(tag.strip())
+        for w in h.get("waves") or []:
+            wtag = ((w.get("pins") or {}).get("machine") or {}).get("colab_release_tag")
+            if isinstance(wtag, str) and wtag.strip():
+                tokens.add(wtag.strip())
+    return tokens
+
+
+def _resolve_writer_entry(
+    w_pins: dict,
+    listed: proven.ProvenList | None,
+    *,
+    mock: bool,
+    default_served_as: str,
+    error_cls: type[Exception],
+    refusal_prefix: str,
+    arm_fallback: str | None = None,
+    allow_empty_model: bool = False,
+    empty_served_as: str | None = None,
+) -> dict:
+    """Resolve a writer's proven-list entry from pins, shared between rescore and critic_eval."""
+
+    model = (w_pins.get("writer_model") or "").strip()
+    writers = listed.writers if listed is not None else {}
+    if model in writers:
+        return dict(writers[model])
+    if w_pins.get("writer_family"):
+        return {"served_as": model or default_served_as, "family": w_pins["writer_family"], "card": w_pins.get("card_candidate")}
+    if arm_fallback is not None and arm_fallback in writers:
+        return dict(writers[arm_fallback])
+    if allow_empty_model:
+        if model in ("", "mock"):
+            return {"served_as": model or (empty_served_as if empty_served_as is not None else default_served_as), "family": ""}
+    elif mock or model == "mock":
+        return {"served_as": model or default_served_as, "family": ""}
+    raise error_cls(f"REFUSED: {refusal_prefix} {model!r}, which is not on the proven writer list")
+
+
+def _collect_forbidden_tokens(
+    w_pins: dict,
+    writer_entry: dict,
+    *,
+    base_tokens: set[str] | tuple[str, ...] = (),
+    extra_values: tuple = (),
+    listed: proven.ProvenList | None = None,
+    window_blobs: tuple = (),
+) -> set[str]:
+    """Collect writer/arm/window tokens that must never reach a blinded critic."""
+
+    out: set[str] = set(base_tokens)
+    for val in (
+        *extra_values,
+        w_pins.get("writer_model"),
+        w_pins.get("card_candidate"),
+        w_pins.get("writer_repo"),
+        w_pins.get("writer_gguf_file"),
+        writer_entry.get("served_as"),
+        writer_entry.get("card"),
+        writer_entry.get("repo"),
+        writer_entry.get("gguf_file"),
+    ):
+        if isinstance(val, str) and val.strip() and val.strip() != "mock":
+            out.add(val.strip())
+    if listed is not None:
+        for w in listed.writers.values():
+            for k in ("served_as", "card", "repo", "gguf_file"):
+                v = w.get(k)
+                if isinstance(v, str) and v.strip() and v.strip() != "mock":
+                    out.add(v.strip())
+    for blob in window_blobs:
+        for m in WINDOW_RE.findall(json.dumps(blob, ensure_ascii=False)):
+            if len(m) >= 7:
+                out.add(m)
+    return out
+
+
+def _make_blind_critic(
+    critic,
+    forbidden: set[str],
+    *,
+    error_cls: type[Exception],
+    location: str,
+    preserve_attrs: bool = False,
+):
+    """Wrap a critic so any forbidden identifier (case-insensitive) refuses the run."""
+
+    folded_tokens = tuple(tok.casefold() for tok in forbidden if tok)
+
+    def wrapped(messages: list[dict], **kwargs):
+        for m in messages:
+            folded_text = str(m.get("content") or "").casefold()
+            for tok in folded_tokens:
+                if tok in folded_text:
+                    raise error_cls(
+                        f"REFUSED: unblinded identifier in critic messages at {location}"
+                    )
+        return critic(messages, **kwargs)
+
+    if preserve_attrs:
+        wrapped.takes_check = getattr(critic, "takes_check", False)
+        wrapped.card = getattr(critic, "card", None)
+    return wrapped
+
+
 def _parse_drafts_spec(spec: str) -> tuple[str, Path, Path]:
     if "=" not in spec:
         raise RescoreError(f"REFUSED: --drafts must be <arm>=<w0 wave-drafts.jsonl>,<w1 wave-drafts.jsonl>, got {spec!r}")
@@ -165,15 +278,7 @@ def _load_one_arm(arm: str, w0_path: Path, w1_path: Path, extra_tokens: set[str]
     slots1 = [d.get("slot", {}).get("id") for d in drafts1]
     if slots0 != slots1:
         raise RescoreError(f"REFUSED: {arm}'s w0 and w1 slots do not match ({len(slots0)} vs {len(slots1)})")
-    tokens = set(extra_tokens) | _window_tokens_from_paths(w0_path, w1_path)
-    for h in (header0, header1):
-        tag = ((h.get("writer_host") or {}).get("machine") or {}).get("colab_release_tag")
-        if isinstance(tag, str) and tag.strip():
-            tokens.add(tag.strip())
-        for w in h.get("waves") or []:
-            wtag = ((w.get("pins") or {}).get("machine") or {}).get("colab_release_tag")
-            if isinstance(wtag, str) and wtag.strip():
-                tokens.add(wtag.strip())
+    tokens = set(extra_tokens) | _window_tokens_from_paths(w0_path, w1_path) | _header_release_tags(header0, header1)
     return _ArmInput(
         arm=arm,
         w0_path=w0_path,
@@ -314,46 +419,34 @@ def _writer_entry_for(arm_in: _ArmInput, listed: proven.ProvenList | None, *, mo
     """Read the arm's writer pins one way only (waves.header_writer_pins) and match writers.json."""
 
     w_pins = {**waves.header_writer_pins(arm_in.header1), **waves.header_writer_pins(arm_in.header0)}
-    model = (w_pins.get("writer_model") or "").strip()
-    writers = listed.writers if listed is not None else {}
-    if model in writers:
-        entry = dict(writers[model])
-    elif w_pins.get("writer_family"):
-        entry = {"served_as": model or arm_in.arm, "family": w_pins["writer_family"], "card": w_pins.get("card_candidate")}
-    elif arm_in.arm in writers:
-        entry = dict(writers[arm_in.arm])
-    elif mock or model == "mock":
-        entry = {"served_as": model or arm_in.arm, "family": ""}
-    else:
-        raise RescoreError(f"REFUSED: {arm_in.arm}'s drafts name writer {model!r}, which is not on the proven writer list")
+    entry = _resolve_writer_entry(
+        w_pins,
+        listed,
+        mock=mock,
+        default_served_as=arm_in.arm,
+        error_cls=RescoreError,
+        refusal_prefix=f"{arm_in.arm}'s drafts name writer",
+        arm_fallback=arm_in.arm,
+    )
     return w_pins, entry
 
 
 def _forbidden_strings_for(arm_in: _ArmInput, w_pins: dict, writer_entry: dict) -> set[str]:
     """Strings that must never reach the blinded item or the second critic's messages."""
 
-    out: set[str] = set(arm_in.window_tokens)
-    for val in (
-        arm_in.arm,
-        w_pins.get("writer_model"),
-        w_pins.get("card_candidate"),
-        w_pins.get("writer_repo"),
-        w_pins.get("writer_gguf_file"),
-        writer_entry.get("served_as"),
-        writer_entry.get("card"),
-        writer_entry.get("repo"),
-        writer_entry.get("gguf_file"),
-    ):
-        if isinstance(val, str) and val.strip() and val.strip() != "mock":
-            out.add(val.strip())
-    return out
+    return _collect_forbidden_tokens(
+        w_pins,
+        writer_entry,
+        base_tokens=arm_in.window_tokens,
+        extra_values=(arm_in.arm,),
+    )
 
 
 def _strip_tokens(text: str, tokens: set[str]) -> str:
     out = text
     for tok in sorted(tokens, key=len, reverse=True):
-        if tok and tok in out:
-            out = out.replace(tok, "")
+        if tok:
+            out = re.sub(re.escape(tok), "", out, flags=re.IGNORECASE)
     return out
 
 
@@ -391,17 +484,12 @@ def _blind_draft(d0: dict, tokens: set[str]) -> dict:
 def _blind_critic(critic, forbidden: set[str], queue_index: int):
     """Wrap the critic so any forbidden string in its messages refuses the run (naming the queue index, never the string)."""
 
-    def wrapped(messages: list[dict], **kwargs):
-        for m in messages:
-            text = str(m.get("content") or "")
-            for tok in forbidden:
-                if tok and tok in text:
-                    raise RescoreError(
-                        f"REFUSED: unblinded identifier in critic messages at queue index {queue_index}"
-                    )
-        return critic(messages, **kwargs)
-
-    return wrapped
+    return _make_blind_critic(
+        critic,
+        forbidden,
+        error_cls=RescoreError,
+        location=f"queue index {queue_index}",
+    )
 
 
 def _w1_critics(header1: dict) -> set[str]:

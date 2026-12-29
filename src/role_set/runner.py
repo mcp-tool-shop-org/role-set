@@ -328,16 +328,55 @@ def lesson_spans(lesson_text: str) -> set[str]:
     return {" ".join(w[i:i + LESSON_SPAN_WORDS]) for i in range(len(w) - LESSON_SPAN_WORDS + 1)}
 
 
+def _non_material_spans(text: str, content: set[str]) -> set[str]:
+    """Every 8-word span across line breaks inside contiguous runs of non-material lines.
+
+    Blank lines stay inside the current run so inserting empty lines cannot bypass detection,
+    while a material line flushes the run so words separated by excluded material never join.
+    """
+
+    out: set[str] = set()
+    run: list[str] = []
+
+    def _flush() -> None:
+        if not run:
+            return
+        w = _words(" ".join(run))
+        if len(w) >= LESSON_SPAN_WORDS:
+            out.update(" ".join(w[i:i + LESSON_SPAN_WORDS]) for i in range(len(w) - LESSON_SPAN_WORDS + 1))
+        run.clear()
+
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped and stripped in content:
+            _flush()
+            continue
+        if stripped:
+            run.append(" ".join(stripped.split()))
+    _flush()
+    return out
+
+
+def _user_break_lines(row: dict, content: set[str]) -> set[str]:
+    """Lines in a user turn that separate independent fields: excluded material lines plus assembly headers."""
+
+    breaks = set(content)
+    if content:
+        breaks.add("Material:")
+    cv = row.get("checker_verdict")
+    if isinstance(cv, str) and cv.strip():
+        breaks.add(f"Checker verdict: {cv.strip()}")
+    return breaks
+
+
 def _user_spans(row: dict) -> set[str]:
     """Every 8-word span of a row's user turns, outside its material lines."""
 
     content = {ln.strip() for ln in (row.get("material") or "").splitlines() if ln.strip()}
     out: set[str] = set()
     for t in row.get("turns") or []:
-        for line in t.get("user", "").splitlines():
-            if line.strip() and line.strip() not in content:
-                w = _words(line)
-                out |= {" ".join(w[i:i + LESSON_SPAN_WORDS]) for i in range(len(w) - LESSON_SPAN_WORDS + 1)}
+        content |= {x.strip() for x in t.get("new_material") or [] if isinstance(x, str) and x.strip()}
+        out |= _non_material_spans(t.get("user", ""), _user_break_lines(row, content))
     return out
 
 
@@ -366,12 +405,9 @@ def lesson_copy(row: dict, spans: set[str]) -> str | None:
     found: set[str] = set()
     for t in row["turns"]:
         content |= {x.strip() for x in t.get("new_material", []) if x.strip()}
-        for text in (t["user"], t["thinking"], t["reply"]):
-            for line in text.splitlines():
-                if line.strip() in content:
-                    continue
-                w = _words(line)
-                found |= {" ".join(w[i:i + LESSON_SPAN_WORDS]) for i in range(len(w) - LESSON_SPAN_WORDS + 1)} & spans
+        found |= _non_material_spans(t["user"], _user_break_lines(row, content)) & spans
+        for text in (t["thinking"], t["reply"]):
+            found |= _non_material_spans(text, content) & spans
     return sorted(found)[0] if found else None
 
 

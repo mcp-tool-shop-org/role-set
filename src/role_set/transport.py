@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 
-from role_set.guards import require_local_endpoint
+from role_set.guards import loopback_open, require_local_endpoint
 
 BACKOFF_S = (2.0, 8.0, 32.0)
 # A 16,384-token thinking reply at about 20-33 tokens a second takes up to about 820 s; the wait must outlast it, so a long
@@ -46,12 +46,12 @@ class Completion:
 def _post(url: str, body: dict, timeout_s: float) -> dict:
     data = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(req, timeout=timeout_s) as resp:  # noqa: S310 - loopback only, checked above
+    with loopback_open(req, timeout=timeout_s) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
 def post_with_retries(url: str, body: dict, *, timeout_s: float = DEFAULT_TIMEOUT_S, sleep=time.sleep, post=_post, log=None) -> dict:
-    """POST, retrying a 5xx, a reset or a timeout three times with fixed backoff. A 4xx is not retried."""
+    """POST, retrying a 5xx, a reset or a timeout three times with fixed backoff. A 3xx or 4xx is not retried."""
 
     require_local_endpoint(url)
     last: Exception | None = None
@@ -61,6 +61,8 @@ def post_with_retries(url: str, body: dict, *, timeout_s: float = DEFAULT_TIMEOU
         except urllib.error.HTTPError as e:
             code = e.code
             e.close()
+            if 300 <= code < 400:
+                raise TransportError(f"endpoint redirected the request (refused): HTTP {code}") from e
             if code < 500:
                 raise TransportError(f"endpoint refused the request: HTTP {code}") from e
             last = e

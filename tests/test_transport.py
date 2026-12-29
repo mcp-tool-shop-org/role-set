@@ -90,3 +90,84 @@ def test_a_card_is_sent_whole_and_replaces_the_temperature():
     fresh = {}  # without a card: role-set's own temperature, and nothing else added
     chat("http://127.0.0.1:8080/v1", "m", [], post=lambda u, b, timeout_s: fresh.update(b) or {"choices": [{"message": {"content": ""}}]})
     assert "chat_template_kwargs" not in fresh and "top_k" not in fresh
+
+
+def test_real_post_bypasses_env_proxies_and_refuses_redirects(monkeypatch):
+    import http.server
+    import json
+    import threading
+
+    target_hits: list[str] = []
+
+    class TrapHandler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            target_hits.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b'{"choices":[{"message":{"content":"leaked"}}]}')
+
+        def do_GET(self):
+            target_hits.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b'{"choices":[{"message":{"content":"leaked"}}]}')
+
+        def log_message(self, *args):
+            pass
+
+    trap = http.server.ThreadingHTTPServer(("127.0.0.1", 0), TrapHandler)
+    trap_port = trap.server_address[1]
+    trap_thread = threading.Thread(target=trap.serve_forever, daemon=True)
+    trap_thread.start()
+
+    class LocalHandler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length") or 0)
+            _ = self.rfile.read(length)
+            if self.path == "/v1/redirect":
+                self.send_response(302)
+                self.send_header("Location", f"http://127.0.0.1:{trap_port}/exfil")
+                self.end_headers()
+                return
+            if self.path == "/v1/redirect307":
+                self.send_response(307)
+                self.send_header("Location", f"http://127.0.0.1:{trap_port}/exfil307")
+                self.end_headers()
+                return
+            body = json.dumps({"ok": True}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), LocalHandler)
+    srv_port = srv.server_address[1]
+    srv_thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    srv_thread.start()
+
+    try:
+        # 1. Poisoned proxy env vars must be ignored by loopback_open / _post.
+        for var in ("HTTP_PROXY", "http_proxy", "HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy"):
+            monkeypatch.setenv(var, f"http://127.0.0.1:{trap_port}")
+        out = post_with_retries(f"http://127.0.0.1:{srv_port}/v1/ok", {"ping": 1}, timeout_s=5.0)
+        assert out == {"ok": True}
+        assert target_hits == []
+
+        # 2. 302 and 307 redirects are refused fail-closed without retrying or touching the redirect target.
+        waits: list[float] = []
+        with pytest.raises(TransportError, match="redirected.*HTTP 302"):
+            post_with_retries(f"http://127.0.0.1:{srv_port}/v1/redirect", {"secret": 1}, timeout_s=5.0, sleep=waits.append)
+        assert waits == [] and target_hits == []
+
+        with pytest.raises(TransportError, match="redirected.*HTTP 307"):
+            post_with_retries(f"http://127.0.0.1:{srv_port}/v1/redirect307", {"secret": 1}, timeout_s=5.0, sleep=waits.append)
+        assert waits == [] and target_hits == []
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        trap.shutdown()
+        trap.server_close()

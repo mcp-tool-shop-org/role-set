@@ -69,3 +69,16 @@ The first PyPI release. The dependency moved from a git URL to `aspire-si-gates=
 | D. Shipping hygiene | 8/10 | Dependency scan in CI (npm audit on the site tree), `shipcheck deps` passes after one high advisory (undici) was cleared, a wheel and sdist build and install cleanly. Dependabot alerting not verified from this environment |
 | E. Identity (soft) | 10/10 | Unchanged; translations refreshed for the new README |
 | **Overall** | **39/50** | A prototype release, 0.x by the version rule |
+
+## Post-remediation assessment (0.3.1 CI & site hardening, 2026-12-29)
+
+Hardening pass on `0.3.1` (version unchanged): cleared all `site/` npm audit vulnerabilities (`0 vulnerabilities` at both `--audit-level=moderate` and `--audit-level=high`), split fast CI checks into a parallel `checks` job (Ruff, SHA-pinned Node 22, Atlas `1.28.0`, fail-closed `site/` `npm audit` + `npm run build`, Python `pip-audit`, offline CLI smoke), isolated Codecov OIDC `id-token: write` into a dedicated `codecov` job, passed `--no-cov` on `test-py313` and `test-py314`, hardened `pages.yml` (`cancel-in-progress: false`, explicit timeouts, pre-build `npm audit`), added secret/key ignore patterns to `.gitignore`, fixed Starlight light/dark theme tokens and decorative logo `alt`, and reconciled `SECURITY.md`, `SHIP_GATE.md`, `CONTRIBUTING.md`, and the handbook with live `0.3.1` code and org policy (`.github/dependabot.yml` intentionally keeps `open-pull-requests-limit: 0` for OpenSSF Scorecard compliance; CodeQL Default Setup runs on GitHub).
+
+| Category | Score | Notes |
+|----------|-------|-------|
+| A. Security | 9/10 | `SECURITY.md` reconciled to `0.3.x` and `llama-server` wave shutdown; Codecov OIDC isolated from `test`; `.gitignore` blocks `.env`/keys/certs; CodeQL Default Setup + weekly Scorecard SARIF active |
+| B. Error handling | 4/10 | Unchanged in this CI/site pass (`REFUSED:` lines and per-command exit codes remain live in `0.3.1`) |
+| C. Operator docs | 9/10 | Handbook reconciled with `0.3.1` (`rescore`, `critic-eval`, `critic-rescore-offline`, `--cards` examples, T11/T12 generators, `0.3.x` support line) |
+| D. Shipping hygiene | 9/10 | Parallel `checks` job runs `npm audit --audit-level=high`, `npm run build`, `pip-audit`, Ruff, and Atlas; `site/` reports `0 vulnerabilities`; `pages.yml` queues deploys safely with timeouts; `release.yml` uses SLSA provenance + Cosign + PyPI OIDC; `.github/dependabot.yml` retains `open-pull-requests-limit: 0` per org policy |
+| E. Identity (soft) | 10/10 | Starlight light/dark accent contrast fixed and logo `alt=""` deduplicated |
+| **Overall** | **41/50** | Prototype `0.3.1` hardening; Section B tracked separately |

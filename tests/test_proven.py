@@ -118,6 +118,16 @@ def test_the_llama_server_binary_is_pinned():
     }
     with pytest.raises(GuardError, match="rebuild or re-pin"):
         proven.require_server({"commit": "b1", "sha256": SHA_S}, "7" * 64, [g4_build])
+    # Placeholder / malformed digests in default_server, builds, or measured_sha256 are refused.
+    for bad in ("placeholder", "TBD", "deadbeef", "g" * 64):
+        with pytest.raises(GuardError, match="llama_server's sha256 is not a sha256"):
+            proven.require_server({"commit": "b1", "sha256": bad}, bad)
+        with pytest.raises(GuardError, match=r"llama_server_builds\[0\]'s sha256 is not a sha256"):
+            proven.require_server({"commit": "b1", "sha256": SHA_S}, SHA_S, [{"commit": "b1", "sha256": bad}])
+        with pytest.raises(GuardError, match="measured sha256 is not a sha256"):
+            proven.require_server({"commit": "b1", "sha256": SHA_S}, bad)
+    # Uppercase valid 64-hex measured digest still matches after case-folding.
+    assert proven.require_server({"commit": "b1", "sha256": SHA_S}, SHA_S.upper()) == {"commit": "b1", "sha256": SHA_S}
 
 
 def test_a_critic_of_the_writers_family_is_refused():

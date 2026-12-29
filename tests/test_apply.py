@@ -149,7 +149,7 @@ def test_the_runner_checks_an_apply_item_against_the_whole_training_set(tmp_path
     assert seen and seen[0] == len(training)  # nothing accepted yet in this run, so only the training rows
 
 
-def test_an_apply_plan_without_the_training_set_is_refused(tmp_path: Path, capsys):
+def test_an_apply_plan_without_the_training_set_is_refused(tmp_path: Path, domain_table: Path, capsys):
     from role_set.cli import main
     from role_set.pack import PackManifest, pack_hash
     from test_write import TRAIT_FILES
@@ -161,6 +161,6 @@ def test_an_apply_plan_without_the_training_set_is_refused(tmp_path: Path, capsy
     shas, whole = pack_hash(TRAIT_FILES)
     (pack / "pack.json").write_text(json.dumps(PackManifest("verifier", "abc1234", shas, whole).as_dict()), encoding="utf-8")
     plan = tmp_path / "apply.json"
-    assert main(["plan", "--lessons", "T02", "--seed", "1", "--out", str(plan), "--apply"]) == 0
+    assert main(["plan", "--lessons", "T02", "--seed", "1", "--out", str(plan), "--apply", "--domains", str(domain_table)]) == 0
     rc = main(["write", "--plan", str(plan), "--pack", str(pack), "--out", str(tmp_path / "o"), "--mock"])
     assert rc == 2 and "--training" in capsys.readouterr().err

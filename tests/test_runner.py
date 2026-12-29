@@ -797,3 +797,63 @@ def test_critic_void_retry_sends_different_seed_and_is_reproducible(tmp_path: Pa
     assert seeds_1 == seeds_2
 
 
+def test_line_wrapped_text_cannot_bypass_lesson_copy_or_user_spans():
+    from role_set.runner import lesson_copy, lesson_spans, spent_span, trained_spans
+
+    lesson = "## 2. As a verifier, you go to the source\n\nA verifier who rewrites is no longer checking anything at all here.\n"
+    spans = lesson_spans(lesson)
+    want = "a verifier who rewrites is no longer checking"
+    assert want in spans
+
+    # 5-word and 7-word wrapped copies across user, thinking, and reply (including CRLF, tabs, blank lines).
+    wrapped_5 = "A verifier who rewrites is\r\n\r\nno\tlonger   checking anything"
+    wrapped_7 = "A verifier who rewrites is no longer\nchecking anything at all"
+    for field_name in ("user", "thinking", "reply"):
+        for sample in (wrapped_5, wrapped_7):
+            turn = {"user": "Clean prompt.", "thinking": "Clean thought.", "reply": "Clean reply."}
+            turn[field_name] = sample
+            row = {"material": "Unrelated material line.", "turns": [turn]}
+            assert lesson_copy(row, spans) == want
+
+    # Text separated by an excluded material line must NOT falsely bridge across the material line.
+    split_by_mat = {
+        "material": "EXCLUDED MATERIAL LINE",
+        "turns": [{
+            "user": "A verifier who rewrites is\nEXCLUDED MATERIAL LINE\nno longer checking anything",
+            "thinking": "",
+            "reply": "",
+        }],
+    }
+    assert lesson_copy(split_by_mat, spans) is None
+
+    # Wrapped trained prompt cannot bypass spent_span / _user_spans.
+    trained = {
+        "material": "Desk hours",
+        "turns": [{
+            "user": "Material:\nDesk hours\nRead the notice and tell me whether\nthe desk opens on Sundays at all.",
+            "thinking": "",
+            "reply": "",
+        }],
+    }
+    spent = trained_spans([trained])
+    reused_5 = {
+        "material": "Desk hours",
+        "turns": [{
+            "user": "Material:\nDesk hours\nRead the notice and tell\n\nme whether the desk opens",
+            "thinking": "",
+            "reply": "",
+        }],
+    }
+    assert spent_span(reused_5, spent) == "notice and tell me whether the desk opens"
+    assert "read the notice and tell me whether the" in spent
+    bridged_by_mat = {
+        "material": "Desk hours",
+        "turns": [{
+            "user": "Read the notice and tell\nDesk hours\nme whether the desk opens",
+            "thinking": "",
+            "reply": "",
+        }],
+    }
+    assert spent_span(bridged_by_mat, spent) is None
+
+

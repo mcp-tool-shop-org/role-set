@@ -33,7 +33,14 @@ from role_set.guards import GuardError
 from role_set.mock import MockCritic, mock_gates
 from role_set.pack import PackError, verify
 from role_set.prompts import load_pack, parse_json_object
-from role_set.rescore import WINDOW_RE, _window_tokens_from_paths
+from role_set.rescore import (
+    _collect_forbidden_tokens,
+    _flaw_word,
+    _header_release_tags,
+    _make_blind_critic,
+    _resolve_writer_entry,
+    _window_tokens_from_paths,
+)
 from role_set.transport import Completion
 from role_set.write import critic_caller, resolve_critic
 
@@ -94,13 +101,6 @@ def _trace_from_user(user: str) -> str:
 def _checker_verdict_from_user(user: str) -> str:
     m = CHECKER_VERDICT_RE.search(user)
     return m.group(1).strip() if m else ""
-
-
-def _flaw_word(reply: str | None) -> str | None:
-    if not reply or not isinstance(reply, str):
-        return None
-    word = reply.strip().split()[0].strip(".,:;'\"").lower() if reply.strip() else ""
-    return word if word in FLAWS + ("none",) else None
 
 
 def _sum_thinking(values: list[int | None]) -> int | None:
@@ -311,18 +311,16 @@ def _writer_for_item(d: dict, header: dict, listed: proven.ProvenList | None, *,
                 w_pins["writer_model"] = fallback.strip()
                 break
 
-    model = (w_pins.get("writer_model") or "").strip()
-    writers = listed.writers if listed is not None else {}
-    if model in writers:
-        entry = dict(writers[model])
-    elif w_pins.get("writer_family"):
-        entry = {"served_as": model or "writer", "family": w_pins["writer_family"], "card": w_pins.get("card_candidate")}
-    elif mock or model in ("", "mock") or not header:
-        if model not in ("", "mock"):
-            raise CriticEvalError(f"REFUSED: item {d.get('item_id') or d.get('id')!r} names writer {model!r}, which is not on the proven writer list")
-        entry = {"served_as": model or ("mock" if mock else ""), "family": ""}
-    else:
-        raise CriticEvalError(f"REFUSED: item {d.get('item_id') or d.get('id')!r} names writer {model!r}, which is not on the proven writer list")
+    entry = _resolve_writer_entry(
+        w_pins,
+        listed,
+        mock=mock,
+        default_served_as="writer",
+        error_cls=CriticEvalError,
+        refusal_prefix=f"item {d.get('item_id') or d.get('id')!r} names writer",
+        allow_empty_model=True,
+        empty_served_as="mock" if mock else "",
+    )
     return w_pins, entry
 
 
@@ -334,52 +332,27 @@ def _forbidden_for_item(
     listed: proven.ProvenList | None,
     base_tokens: set[str],
 ) -> set[str]:
-    out: set[str] = set(base_tokens)
-    for val in (
-        d.get("arm"),
-        d.get("writer"),
-        d.get("writer_model"),
-        (d.get("candidate") or {}).get("model") if isinstance(d.get("candidate"), dict) else None,
-        w_pins.get("writer_model"),
-        w_pins.get("card_candidate"),
-        w_pins.get("writer_repo"),
-        w_pins.get("writer_gguf_file"),
-        writer_entry.get("served_as"),
-        writer_entry.get("card"),
-        writer_entry.get("repo"),
-        writer_entry.get("gguf_file"),
-    ):
-        if isinstance(val, str) and val.strip() and val.strip() != "mock":
-            out.add(val.strip())
-    if listed is not None:
-        for w in listed.writers.values():
-            for k in ("served_as", "card", "repo", "gguf_file"):
-                v = w.get(k)
-                if isinstance(v, str) and v.strip() and v.strip() != "mock":
-                    out.add(v.strip())
-    for text_blob in (json.dumps(header, ensure_ascii=False), json.dumps(d.get("receipt") or {}, ensure_ascii=False)):
-        for m in WINDOW_RE.findall(text_blob):
-            if len(m) >= 7:
-                out.add(m)
-    return out
+    cand_model = (d.get("candidate") or {}).get("model") if isinstance(d.get("candidate"), dict) else None
+    return _collect_forbidden_tokens(
+        w_pins,
+        writer_entry,
+        base_tokens=base_tokens,
+        extra_values=(d.get("arm"), d.get("writer"), d.get("writer_model"), cand_model),
+        listed=listed,
+        window_blobs=(header, d.get("receipt") or {}),
+    )
 
 
 def _blind_critic(critic, forbidden: set[str], item_id: str):
     """Refuse-don't-strip: any forbidden writer, served_as or window string in the critic's messages refuses the run."""
 
-    def wrapped(messages: list[dict], **kwargs):
-        for m in messages:
-            text = str(m.get("content") or "")
-            for tok in forbidden:
-                if tok and tok in text:
-                    raise CriticEvalError(
-                        f"REFUSED: unblinded identifier in critic messages at item {item_id}"
-                    )
-        return critic(messages, **kwargs)
-
-    wrapped.takes_check = getattr(critic, "takes_check", False)
-    wrapped.card = getattr(critic, "card", None)
-    return wrapped
+    return _make_blind_critic(
+        critic,
+        forbidden,
+        error_cls=CriticEvalError,
+        location=f"item {item_id}",
+        preserve_attrs=True,
+    )
 
 
 def _load_eval_items(path: Path) -> tuple[dict, list[dict]]:
@@ -660,14 +633,7 @@ def run_critic_eval(cfg: CriticEvalConfig, *, critic=None) -> dict:
         raise CriticEvalError(str(e)) from e
     journaled_critic = journal.wrap("critic", critic, card=c_card)
 
-    base_tokens = _window_tokens_from_paths(cfg.items)
-    tag = ((header.get("writer_host") or {}).get("machine") or {}).get("colab_release_tag")
-    if isinstance(tag, str) and tag.strip():
-        base_tokens.add(tag.strip())
-    for w in header.get("waves") or []:
-        wtag = ((w.get("pins") or {}).get("machine") or {}).get("colab_release_tag")
-        if isinstance(wtag, str) and wtag.strip():
-            base_tokens.add(wtag.strip())
+    base_tokens = _window_tokens_from_paths(cfg.items) | _header_release_tags(header)
 
     eval_path = cfg.out / "critic-eval.jsonl"
     eval_path.write_text("", encoding="utf-8")
@@ -1172,11 +1138,6 @@ def _verdict_replies_from_eval(eval_rec: dict, num_turns: int) -> list[str]:
             )
         replies.append(raw)
     return replies
-
-
-def _verdict_reply_from_eval(eval_rec: dict) -> str:
-    """Single-turn raw_reply extractor; refuses when raw_reply is missing."""
-    return _verdict_replies_from_eval(eval_rec, 1)[0]
 
 
 def _flaw_reply_from_eval(eval_rec: dict) -> str:

@@ -210,7 +210,7 @@ def test_apply_slot_critique_with_verification_b_training_row_without_model_is_a
     assert out.accepted, out.refusals
 
 
-def test_mock_write_then_critique_over_plan_with_apply_slot_accepts_apply_row(tmp_path):
+def test_mock_write_then_critique_over_plan_with_apply_slot_accepts_apply_row(tmp_path, domain_table):
     import json
     from role_set import waves
     from role_set.cli import main
@@ -233,7 +233,7 @@ def test_mock_write_then_critique_over_plan_with_apply_slot_accepts_apply_row(tm
     (root / "pack.json").write_text(json.dumps(PackManifest("verifier", "abc1234", shas, whole).as_dict()), encoding="utf-8")
 
     plan = tmp_path / "plan.json"
-    assert main(["plan", "--lessons", "T10", "--seed", "0", "--out", str(plan), "--apply"]) == 0
+    assert main(["plan", "--lessons", "T10", "--seed", "0", "--out", str(plan), "--apply", "--domains", str(domain_table)]) == 0
     plan_data = json.loads(plan.read_text(encoding="utf-8"))
     plan_data["pilot"] = True
     # Keep a small plan of two apply slots (one supported C, one cannot_tell D) so both paths are exercised.

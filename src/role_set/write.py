@@ -332,8 +332,13 @@ def build(cfg: WriteConfig, *, now=time.time):
                            "from the state before it")
     # The plan was made against one exclusion state; the run checks against the same one (Argon §9.4 #15).
     plan_data = json.loads(cfg.plan.read_text(encoding="utf-8"))
-    planned = plan_data.get("exclusion_state_sha256")
-    if planned and planned != prior.sha256:
+    planned_raw = plan_data.get("exclusion_state_sha256")
+    if not isinstance(planned_raw, str) or not proven.SHA256_RE.fullmatch(planned_raw.strip().lower()):
+        raise WriteRefused(
+            "REFUSED: the plan is missing a valid exclusion_state_sha256; re-plan it with --domains or --exclusion-state"
+        )
+    planned = planned_raw.strip().lower()
+    if planned != prior.sha256:
         raise WriteRefused(f"REFUSED: the plan was made against exclusion state {planned[:12]}, and --exclusion-state is "
                            f"{prior.sha256[:12]}; pass the state the plan was made from")
     # A batch pin: every wave of the batch checks against the same earlier batches.

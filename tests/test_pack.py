@@ -111,3 +111,56 @@ def test_split_and_build_refuse_malformed_sources():
         build_files({**good, "handoff": "## 4. The rules\n\nr\n\n## 5. x\n\ny\n"})
     with pytest.raises(PackError, match="came out empty"):
         build_files({**good, "schema": "   \n"})
+
+
+def test_verify_refuses_untracked_files_forged_per_file_hashes_and_malformed_digests(source_repo, tmp_path: Path):
+    repo, sha = source_repo
+    out = tmp_path / "pack"
+    sync(repo, sha, out)
+
+    # 1. Untracked file at root or in a subdirectory is refused.
+    extra = out / "untracked.md"
+    extra.write_text("injected\n", encoding="utf-8", newline="\n")
+    with pytest.raises(PackError, match="untracked.*untracked\\.md"):
+        verify(out)
+    extra.unlink()
+
+    nested_extra = out / "traits" / "T99.md"
+    nested_extra.write_text("injected nested\n", encoding="utf-8", newline="\n")
+    with pytest.raises(PackError, match="untracked.*traits/T99\\.md"):
+        verify(out)
+    nested_extra.unlink()
+    assert verify(out).commit == sha
+
+    # 2. Forged per-file hash (64 zeros) with untouched pack_sha256 is refused.
+    manifest_path = out / "pack.json"
+    orig_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    forged_per_file = json.loads(json.dumps(orig_manifest))
+    forged_per_file["files"]["role.md"] = "0" * 64
+    manifest_path.write_text(json.dumps(forged_per_file, indent=1) + "\n", encoding="utf-8", newline="\n")
+    with pytest.raises(PackError, match="drifted.*role\\.md"):
+        verify(out)
+
+    # 3. Valid per-file hashes with forged whole-pack digest is refused.
+    forged_whole = json.loads(json.dumps(orig_manifest))
+    forged_whole["pack_sha256"] = "0" * 64
+    manifest_path.write_text(json.dumps(forged_whole, indent=1) + "\n", encoding="utf-8", newline="\n")
+    with pytest.raises(PackError, match="drifted.*pack_sha256"):
+        verify(out)
+
+    # 4. Malformed (non-64-hex) digest in pack_sha256 or files is refused in load_manifest.
+    bad_whole = json.loads(json.dumps(orig_manifest))
+    bad_whole["pack_sha256"] = "not-a-sha256"
+    manifest_path.write_text(json.dumps(bad_whole, indent=1) + "\n", encoding="utf-8", newline="\n")
+    with pytest.raises(PackError, match="malformed sha256"):
+        load_manifest(out)
+
+    bad_file_sha = json.loads(json.dumps(orig_manifest))
+    bad_file_sha["files"]["role.md"] = "ABCD" * 16
+    manifest_path.write_text(json.dumps(bad_file_sha, indent=1) + "\n", encoding="utf-8", newline="\n")
+    with pytest.raises(PackError, match="malformed sha256"):
+        load_manifest(out)
+
+    # Restore valid manifest and verify it passes again.
+    manifest_path.write_text(json.dumps(orig_manifest, indent=1) + "\n", encoding="utf-8", newline="\n")
+    assert verify(out).pack_sha256 == orig_manifest["pack_sha256"]

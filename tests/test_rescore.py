@@ -849,4 +849,74 @@ def test_sample_manifest_is_independent_of_argument_order(
     assert man_qg == man_gq
 
 
+def test_blind_critic_refuses_mixed_case_identifiers():
+    from role_set.rescore import _blind_critic
+
+    called: list[int] = []
+    wrapped = _blind_critic(lambda msgs, **kw: called.append(1) or "ok", {"qwen3.8-27b", "release-window12f-tag"}, 4)
+    assert wrapped([{"role": "user", "content": "Clean neutral prompt."}]) == "ok"
+    assert called == [1]
+
+    for leaked in ("Written by QWEN3.8-27B.", "From ReLeAsE-WiNdOw12F-TaG run"):
+        with pytest.raises(RescoreError, match="unblinded identifier.*queue index 4") as exc_info:
+            wrapped([{"role": "user", "content": leaked}])
+        assert "qwen" not in str(exc_info.value).lower()
+    assert called == [1]
+
+
+def test_shared_writer_pin_resolution_and_header_tags():
+    from role_set import proven
+    from role_set.rescore import _header_release_tags, _resolve_writer_entry
+
+    listed = proven.load(ROOT / "writers.json")
+    # 1. Header release tag extraction skips non-dict inputs and pulls both writer_host and wave tags.
+    tags = _header_release_tags(
+        None,  # type: ignore[arg-type]
+        {"writer_host": {"machine": {"colab_release_tag": "tag-host"}}, "waves": [{"pins": {"machine": {"colab_release_tag": "tag-wave"}}}]},
+    )
+    assert tags == {"tag-host", "tag-wave"}
+
+    # 2. Fallback to writer_family, arm_fallback, mock, and refusal on unknown writer.
+    by_fam = _resolve_writer_entry(
+        {"writer_model": "custom", "writer_family": "custom-fam"},
+        listed,
+        mock=False,
+        default_served_as="arm",
+        error_cls=RescoreError,
+        refusal_prefix="arm drafts name writer",
+    )
+    assert by_fam["family"] == "custom-fam"
+
+    by_arm = _resolve_writer_entry(
+        {"writer_model": ""},
+        listed,
+        mock=False,
+        default_served_as="qwen3.8-27b",
+        error_cls=RescoreError,
+        refusal_prefix="arm drafts name writer",
+        arm_fallback="qwen3.8-27b",
+    )
+    assert by_arm["served_as"] == "qwen3.8-27b"
+
+    by_mock = _resolve_writer_entry(
+        {"writer_model": "mock"},
+        listed,
+        mock=True,
+        default_served_as="mock-arm",
+        error_cls=RescoreError,
+        refusal_prefix="arm drafts name writer",
+    )
+    assert by_mock == {"served_as": "mock", "family": ""}
+
+    with pytest.raises(RescoreError, match="not on the proven writer list"):
+        _resolve_writer_entry(
+            {"writer_model": "unlisted-writer"},
+            listed,
+            mock=False,
+            default_served_as="arm",
+            error_cls=RescoreError,
+            refusal_prefix="arm drafts name writer",
+        )
+
+
 

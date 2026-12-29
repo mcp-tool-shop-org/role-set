@@ -219,7 +219,7 @@ def test_compare_verdict_repairs_unique_mark_stripped_quote_and_refuses_ambiguou
     assert not v_none.ok and v_none.code == "VOID" and v_none.repairs == []
 
 
-def test_cannot_tell_construction_setting_brief_callkey_and_per_draft_recording(tmp_path):
+def test_cannot_tell_construction_setting_brief_callkey_and_per_draft_recording(tmp_path, domain_table):
     from role_set import callcache, prompts
     from role_set.cli import VERIFIER_SIDES, main as cli_main
     from role_set.guards import GuardError
@@ -287,7 +287,7 @@ def test_cannot_tell_construction_setting_brief_callkey_and_per_draft_recording(
 
     # Per-draft recording in drafts.jsonl and wave-drafts.jsonl.
     plan_file = tmp_path / "plan.json"
-    assert cli_main(["plan", "--lessons", "T10", "--seed", "0", "--out", str(plan_file)]) == 0
+    assert cli_main(["plan", "--lessons", "T10", "--seed", "0", "--domains", str(domain_table), "--out", str(plan_file)]) == 0
     files = {
         "role.md": "# Lesson 1\n\nthe role\n",
         "traits/T10.md": "## 10. As a verifier, you judge the exact size\n\nCheck the exact size.\n",
@@ -360,7 +360,7 @@ def test_cannot_tell_construction_setting_brief_callkey_and_per_draft_recording(
         )
 
 
-def test_post_refusal_span_call_off_vs_on_and_fallback(tmp_path):
+def test_post_refusal_span_call_off_vs_on_and_fallback(tmp_path, domain_table):
     from role_set import critic as critic_mod
     from role_set.assemble import Material
     from role_set.gates import load_gates
@@ -533,7 +533,7 @@ def test_post_refusal_span_call_off_vs_on_and_fallback(tmp_path):
     assert refusal_row["refusal_span"]["span"] == "and Tuesdays"
 
     plan_file = tmp_path / "plan_prs.json"
-    assert cli_main(["plan", "--lessons", "T10", "--seed", "0", "--out", str(plan_file)]) == 0
+    assert cli_main(["plan", "--lessons", "T10", "--seed", "0", "--domains", str(domain_table), "--out", str(plan_file)]) == 0
     files = {
         "role.md": "# Lesson 1\n\nthe role\n",
         "traits/T10.md": "## 10. As a verifier, you judge the exact size\n\nCheck the exact size.\n",
@@ -660,7 +660,7 @@ def test_all_default_settings_match_4033ebd_writer_and_critic_requests_over_full
 def test_callcache_and_write_guard_side_pairing_and_post_refusal_span_while_keeping_default_bytes_identical(tmp_path):
     """FIX 3: request_key, callcache.load, CallJournal, and write.run include side_pairing and post_refusal_span
     only when non-default, keeping 4033ebd default keys and journal lines byte-identical while refusing cross-setting replay."""
-    from role_set import callcache
+    from role_set import callcache, exclusion
     from role_set.guards import GuardError
     from role_set.pack import PackManifest, pack_hash
     from role_set.plan import Slot
@@ -729,6 +729,7 @@ def test_callcache_and_write_guard_side_pairing_and_post_refusal_span_while_keep
                 "role": "verifier",
                 "seed": 0,
                 "pilot": True,
+                "exclusion_state_sha256": exclusion.State().sha256,
                 "sides": {"T10": ["judges the exact size", "an equivalent wording still matches"]},
                 "figures": [],
                 "slots": [slot_c.as_dict()],

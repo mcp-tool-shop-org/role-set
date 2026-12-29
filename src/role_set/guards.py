@@ -7,8 +7,10 @@ the file's modified time and never opens it.
 
 from __future__ import annotations
 
+import urllib.error
+import urllib.request
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 LOOPBACK = "127.0.0.1"
 HEARTBEAT_MAX_AGE_S = 60
@@ -19,10 +21,51 @@ class GuardError(Exception):
     """A run is refused. Nothing is sent."""
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Refuse all 3xx redirects fail-closed so a local endpoint cannot redirect traffic off loopback."""
+
+    def http_error_302(self, req, fp, code, msg, headers):
+        if fp is not None:
+            fp.close()
+        err = urllib.error.HTTPError(
+            req.full_url,
+            code,
+            f"REFUSED: HTTP {code} redirect blocked on loopback transport",
+            headers,
+            None,
+        )
+        err.close()
+        raise err
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
+
+
+def loopback_opener() -> urllib.request.OpenerDirector:
+    """An HTTP opener that bypasses all environment proxies and blocks all 3xx redirects."""
+
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirectHandler())
+
+
+def loopback_open(req_or_url: str | urllib.request.Request, *, timeout: float):
+    """Open a validated loopback HTTP URL without environment proxies or redirects."""
+
+    url = req_or_url.full_url if isinstance(req_or_url, urllib.request.Request) else req_or_url
+    require_local_endpoint(url)
+    return loopback_opener().open(req_or_url, timeout=timeout)
+
+
+def _has_control_or_space(text: str) -> bool:
+    return any(ord(ch) <= 0x20 or ord(ch) == 0x7F for ch in text)
+
+
 def require_local_endpoint(url: str) -> str:
     """Only http://127.0.0.1:<port>/... is accepted: a local llama-server, or one behind offrig's or Colab's tunnel."""
 
-    raw = url.strip() if isinstance(url, str) else ""
+    if not isinstance(url, str) or any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in url):
+        raise GuardError(f"REFUSED: invalid endpoint URL {url!r}")
+    raw = url.strip(" ")
+    if not raw or " " in raw or "\\" in raw:
+        raise GuardError(f"REFUSED: invalid endpoint URL {url!r}")
     try:
         parsed = urlparse(raw)
         port = parsed.port
@@ -30,10 +73,21 @@ def require_local_endpoint(url: str) -> str:
         raise GuardError(f"REFUSED: invalid endpoint URL {url!r}: {e}") from e
     if parsed.scheme != "http":
         raise GuardError(f"REFUSED: endpoint must be plain http on the loopback, got {url!r}")
+    if parsed.username is not None or parsed.password is not None or "@" in parsed.netloc:
+        raise GuardError(f"REFUSED: endpoint URL must not contain userinfo, got {url!r}")
     if parsed.hostname != LOOPBACK:
         raise GuardError(f"REFUSED: endpoint host must be {LOOPBACK}, got {parsed.hostname!r}")
-    if port is None:
-        raise GuardError("REFUSED: endpoint needs an explicit port (the lane's tunnel port)")
+    if port is None or not (1 <= port <= 65535):
+        raise GuardError("REFUSED: endpoint needs an explicit port 1-65535 (the lane's tunnel port)")
+    if parsed.netloc != f"{LOOPBACK}:{port}":
+        raise GuardError(f"REFUSED: invalid loopback authority {parsed.netloc!r}")
+    if parsed.params or parsed.query or parsed.fragment:
+        raise GuardError(f"REFUSED: endpoint URL must not contain params, query or fragment, got {url!r}")
+    decoded_path = unquote(parsed.path)
+    if _has_control_or_space(decoded_path) or "\\" in decoded_path:
+        raise GuardError(f"REFUSED: invalid endpoint path in {url!r}")
+    if ".." in parsed.path.split("/") or ".." in decoded_path.split("/"):
+        raise GuardError(f"REFUSED: endpoint path must not traverse directories, got {url!r}")
     return raw
 
 
