@@ -37,12 +37,13 @@ CLI checks (`role-set plan` and `role-set puzzle-check` on fixtures).
 
 ## Linting, Dependency Audits, and Repository Map
 
-Run Ruff and OSV dependency audits before opening a pull request:
+Run Ruff, OSV Python dependency audits, and site audits/builds before opening a pull request (matching CI's parallel `checks` job):
 
 ```bash
-ruff check src tests scripts fuzz
-pip-audit -s osv --skip-editable
-cd site && npm audit --audit-level=high
+uv run ruff check src tests scripts fuzz
+uv export --frozen --no-emit-project --no-hashes -o /tmp/requirements-audit.txt
+uvx pip-audit -s osv --no-deps -r /tmp/requirements-audit.txt
+cd site && npm ci && npm audit --audit-level=high && npm run build
 ```
 
 Whenever tracked directories or top-level files are added, renamed, or removed,
@@ -82,10 +83,16 @@ python fuzz/fuzz_role_set.py -max_total_time=60
 1. Create a focused branch from `main`.
 2. Add or update tests alongside any parser, validator, generator, or CLI change.
 3. Keep every GitHub Actions workflow step pinned to a 40-character commit SHA
-   with a `# vX.Y.Z` version comment (enforced by `tests/test_python_support.py`).
-4. Ensure `ruff check src tests scripts fuzz`, `pytest -W error -m "not sweep"`,
-   and `npx --yes @dogfood-lab/atlas@1.28.0 check` all exit `0`.
-5. Open a pull request against `main` with a clear summary of what changed and why.
+   with a `# vX.Y.Z` version comment and every `astral-sh/setup-uv` step pinned
+   to `version: "0.13.5"` (enforced by `tests/test_python_support.py`).
+4. Do not raise `open-pull-requests-limit: 0` in `.github/dependabot.yml` (org
+   OpenSSF Scorecard policy keeps Dependabot alerts active without automated PR
+   churn; CI enforces `npm audit --audit-level=high` and `pip-audit -s osv`).
+5. Ensure `ruff check src tests scripts fuzz`, `pytest -W error -m "not sweep"`
+   (secondary CI legs `test-py313` and `test-py314` run with `--no-cov`),
+   `site/` `npm audit --audit-level=high && npm run build`, and
+   `npx --yes @dogfood-lab/atlas@1.28.0 check` all exit `0`.
+6. Open a pull request against `main` with a clear summary of what changed and why.
 
 For security vulnerabilities, do **not** open a public issue; follow the private
 disclosure instructions in [SECURITY.md](SECURITY.md).

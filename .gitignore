@@ -15,3 +15,13 @@ site/.astro/
 site/dist/
 site/node_modules/
 .polyglot-cache.json
+
+# secrets and credentials (never commit)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*secret*.json
+credentials*.json

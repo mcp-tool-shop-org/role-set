@@ -32,10 +32,10 @@ A model name that contains `cloud` is refused. A writer that is not in
 role-set never rents a machine and never talks to a pod. A pod, when one is
 used, is offrig's. role-set only sees the tunnel offrig opened on the loopback.
 
-The local GPU is used for the critic, and only inside a grant. `write` and
-`critic-control` require `--grant` and a heartbeat file whose modified time is
-under 60 seconds. The heartbeat file is not opened. On the way out, the critic
-is unloaded.
+When running on the local rig (any `--machine` line that does not name a Colab
+VM or pod), `write` and `critic-control` require `--grant` and a `--heartbeat`
+file whose modified time is under 60 seconds. The heartbeat file is not opened.
+`llama-server` has no unload endpoint: the wave script that launched it stops it.
 
 The store's firewall refuses sealed material, interview material, and DEV
 material during a stage, at ingest. `ingest` reads the twelve public interview

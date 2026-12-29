@@ -29,7 +29,7 @@ uv run role-set --version
 uv run role-set plan --role verifier --lessons T02,T03 --seed 0 --out plan.json
 ```
 
-`--role` defaults to `verifier`. `--seed` defaults to 0. `--out` defaults to `plan.json`. `--lessons` is required, as a comma-separated list such as `T02,T03,T06`. A lesson id the planner does not know is a refusal, and the command exits 2.
+`--role` defaults to `verifier`. `--seed` defaults to 0. `--out` defaults to `plan.json`. `--lessons` (alias `--lesson`) is required unless you pass `--pilot` or `--pilot-twins`, as a comma-separated list such as `T02,T03,T06`. Add `--domains roles/domains/naics-2022.json` for a real batch, `--buffers` for buffered slots, `--apply` for apply-only items, `--exclusion-state` to count earlier batches in the skeleton floor, and `--side-pairing verdict_safe` for verdict-safe side pairing. A lesson id the planner does not know is a refusal, and the command exits 2.
 
 Open the file before you spend anything. It is the batch R&D can read with no model call in it.
 
@@ -68,9 +68,9 @@ uv sync --frozen
 uv run pytest -m "not sweep"
 ```
 
-That is the suite CI's `test` job runs. Line coverage has a floor of 90, set in `pyproject.toml` and matched by the Codecov targets in `codecov.yml`, and the run fails under it. It measures about 97. The suite includes the T10 record check: it recomputes the record's hash and the variety floors from the committed record in minutes. The exhaustive rebuild is the `sweep` marker, which CI runs only on `workflow_dispatch`. See [The T10 generator](./generator/).
+That is the suite CI's `test` job runs on Python 3.15 (`test-py313` and `test-py314` run the same suite with `--no-cov`). Line coverage has a floor of 90, set in `pyproject.toml` and matched by the Codecov targets in `codecov.yml`, and the run fails under it. It measures about 97. The suite includes the T10 record check: it recomputes the record's hash and the variety floors from the committed record in minutes. The exhaustive rebuild is the `sweep` marker, which CI runs on `workflow_dispatch` and pushes to `main`. See [The T10 generator](./generator/).
 
-CI also runs atlas check, `plan` on lessons `T02,T03` and `puzzle-check` on `tests/fixtures/puzzle-check/sample.jsonl`. No step loads a model.
+CI also runs a parallel `checks` job covering Ruff lint, Atlas check, `site/` `npm audit --audit-level=high` and `npm run build`, Python `pip-audit`, `plan` on lessons `T02,T03`, and `puzzle-check` on `tests/fixtures/puzzle-check/sample.jsonl`. No step loads a model.
 
 `scripts/verify.ps1` (and `scripts/verify.sh`) runs a local set in one command: sync, pytest, one plan, one puzzle-check. Its pytest call follows the `addopts` in `pyproject.toml`, which skip the sweep, so it runs the same suite as CI's `test` job.
 

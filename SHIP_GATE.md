@@ -5,13 +5,13 @@
 
 **Tags:** `[all]` every repo · `[npm]` `[pypi]` `[vsix]` `[desktop]` `[container]` published artifacts · `[mcp]` MCP servers · `[cli]` CLI tools
 
-**This release:** 0.3.0 prototype, 2026-10-29: the first PyPI release. Lines re-run for this release carry 2026-10-29. A skipped line says why. Earlier lines keep the date they were checked.
+**This release:** 0.3.1 prototype (reconciled 2026-12-29; version unchanged from `v0.3.1` tag). Lines re-checked carry 2026-12-29. A skipped line says why. Earlier lines keep the date they were checked.
 
 ---
 
 ## A. Security Baseline
 
-- [x] `[all]` SECURITY.md exists (report email, supported versions, response timeline) — executed by `npx @mcptoolshop/shipcheck security-docs` (A1: present + reporting contact, not an empty stub) (2026-10-14, re-run: passed; SECURITY.md supports 0.2.x)
+- [x] `[all]` SECURITY.md exists (report email, supported versions, response timeline) — executed by `npx @mcptoolshop/shipcheck security-docs` (A1: present + reporting contact, not an empty stub) (2026-12-29; `SECURITY.md` supports `0.3.x`, reflects `llama-server` wave-script shutdown, CodeQL Default Setup active on GitHub, and weekly OpenSSF Scorecard SARIF runs via `.github/workflows/scorecard.yml`)
 - [x] `[all]` README includes threat model paragraph (data touched, data NOT touched, permissions required) — executed by `npx @mcptoolshop/shipcheck security-docs` (A2: trust/threat-model section present + non-empty; *quality* is not machine-checkable) (2026-10-14, re-run: passed)
 - [ ] `[all]` SKIP: `shipcheck secrets` exited 0 as a skip ("no publishable packages found"). It scans npm tarballs, and this repo is Python. Ticking the box would record a scan that did not run. The identity scan of a git archive is the scan this release runs before every push.
 - [x] `[all]` No telemetry by default — state it explicitly even if obvious (2026-10-11, README and SECURITY.md)
@@ -35,25 +35,25 @@
 
 ## C. Operator Docs
 
-- [x] `[all]` README is current: what it does, install, usage, supported platforms + runtime versions (2026-10-14, Python 3.12; rewritten for the two role packs, the T10 generator and the commands as they are)
-- [x] `[all]` CHANGELOG.md (Keep a Changelog format) (2026-10-14, [0.2.0] grouped Added / Changed / Fixed, new [Unreleased] heading)
-- [x] `[all]` LICENSE file present and repo states support status (2026-10-14, MIT; SECURITY.md supports 0.2.x as a prototype)
-- [x] `[cli]` `--help` output accurate for all commands and flags (2026-10-14, the README command table and examples checked against `role-set --help` and each subcommand; the generator has no subcommand and the README says so)
+- [x] `[all]` README is current: what it does, install, usage, supported platforms + runtime versions (2026-12-29; Python 3.13+ with 3.15 main target, `pip install role-set`, T10/T11/T12 generators, `rescore`, `critic-eval`, and `critic-rescore-offline` documented in handbook)
+- [x] `[all]` CHANGELOG.md (Keep a Changelog format) (2026-12-08, `[0.3.1]` shipped, `[Unreleased]` heading preserved)
+- [x] `[all]` LICENSE file present and repo states support status (2026-12-29, MIT; `SECURITY.md` and `site/src/content/docs/handbook/security.md` both list `0.3.x` as the supported prototype line)
+- [x] `[cli]` `--help` output accurate for all commands and flags (2026-12-29, handbook examples updated with required `--cards` and `rescore` / `critic-eval` / `critic-rescore-offline` coverage)
 - [ ] `[cli|mcp|desktop]` SKIP: no log-level flag. Run records go to `drafts.jsonl`, `refusals.jsonl`, and `batch-report.json`. There is no silent / normal / verbose / debug switch.
 - [ ] `[mcp]` SKIP: not an MCP server.
 - [ ] `[complex]` SKIP: the operator handbook is the Starlight handbook under `site/`, not a root `HANDBOOK.md`.
 
 ## D. Shipping Hygiene
 
-- [x] `[all]` `verify` script exists (test + build + smoke in one command) (2026-10-11, `scripts/verify.ps1` and `scripts/verify.sh`: `uv sync --frozen`, pytest, `plan`, `puzzle-check`. No model. 2026-10-14: its pytest call does not exclude the `sweep` marker, so it is slower than CI's job; noted, not changed in this release)
-- [x] `[all]` Version in manifest matches git tag — executed by `npx @mcptoolshop/shipcheck manifest` (D2: manifest version not behind the newest released tag; `--expect <ver>` for a strict release-time match) (2026-10-14, version 0.2.0; `shipcheck manifest --expect 0.2.0` passed; newest tag v0.1.0, v0.2.0 is the Publisher's after merge)
-- [x] `[all]` Dependency scanning runs in CI (ecosystem-appropriate) — executed by `npx @mcptoolshop/shipcheck ci` (2026-10-29; `npm audit --audit-level=high` on the site tree in ci.yml. The Python side has one pinned runtime dependency, aspire-si-gates 1.7.6, checked by `uv.lock` and the identity hash.)
-- [x] `[all]` No known high/critical vulnerabilities in any dependency tree — executed by `npx @mcptoolshop/shipcheck deps` (2026-10-29; the site tree had one high advisory (undici) and `npm audit fix` cleared it, 0 vulnerabilities now. Dependabot alerting was not verified from this environment: no token in env.)
-- [ ] `[all]` SKIP: no auto-PR update bot. The org rule restricts that bot. The vulnerability outcome is the `deps` line above.
+- [x] `[all]` `verify` script exists (test + build + smoke in one command) (2026-12-29, `scripts/verify.ps1` and `scripts/verify.sh`: `uv sync --frozen`, `pytest` following `pyproject.toml` `addopts` `-m 'not sweep'`, `plan`, `puzzle-check`. No model.)
+- [x] `[all]` Version in manifest matches git tag — executed by `npx @mcptoolshop/shipcheck manifest` (D2: manifest version not behind the newest released tag; `--expect <ver>` for a strict release-time match) (2026-12-29, `pyproject.toml` version `0.3.1` matches tag `v0.3.1`)
+- [x] `[all]` Dependency scanning runs in CI (ecosystem-appropriate) — executed by `npx @mcptoolshop/shipcheck ci` (2026-12-29; `.github/workflows/ci.yml` `checks` job runs `pip-audit -s osv` against the frozen `uv.lock` export and network-resilient fail-closed `npm audit --audit-level=high` + `npm run build` on `site/`; `.github/workflows/pages.yml` also runs fail-closed `npm audit --audit-level=high` before deploy.)
+- [x] `[all]` No known high/critical vulnerabilities in any dependency tree — executed by `npx @mcptoolshop/shipcheck deps` (2026-12-29; `site/` `npm audit --audit-level=moderate` and `--audit-level=high` both report `0 vulnerabilities`, and `pip-audit -s osv` reports `0` known vulnerabilities against `uv.lock`.)
+- [ ] `[all]` SKIP: `.github/dependabot.yml` is committed for `github-actions`, `pip`, and `npm` (`/site`) with `open-pull-requests-limit: 0` per org OpenSSF Scorecard policy (Dependabot alerts stay enabled without unreviewed auto-PR spam; vulnerability enforcement is gated by CI `npm audit` and `pip-audit` above).
 - [ ] `[npm]` SKIP: not an npm package.
 - [ ] `[npm]` SKIP: not an npm package.
 - [x] `[npm]` `engines.node` set · `[pypi]` `python_requires` set — executed by `npx @mcptoolshop/shipcheck manifest` (D6, checked per publishable package) (2026-10-29, `requires-python = ">=3.13"`)
-- [x] `[npm]` Lockfile committed · `[pypi]` Clean wheel + sdist build — lockfile executed by `npx @mcptoolshop/shipcheck manifest` (D7); the pypi wheel/sdist build was executed 2026-10-29: `uv build` makes both, and the wheel installs into a clean Python 3.15 venv and runs `role-set plan`; `uv.lock` is committed.)
+- [x] `[npm]` Lockfile committed · `[pypi]` Clean wheel + sdist build — lockfile executed by `npx @mcptoolshop/shipcheck manifest` (D7); `.github/workflows/release.yml` builds wheel + sdist via `uv build`, attests SLSA build provenance (`actions/attest-build-provenance`), signs with keyless Cosign (`.sigstore.json`), publishes to PyPI via OIDC Trusted Publishing, and seals an immutable GitHub Release; `uv.lock` and `uv.lock.exclude-newer` are committed.
 - [ ] `[vsix]` SKIP: not a VS Code extension.
 - [ ] `[desktop]` SKIP: not a desktop app.
 

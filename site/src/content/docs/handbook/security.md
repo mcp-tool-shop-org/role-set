@@ -39,4 +39,4 @@ The generator and its three scripts call no model and open no network connection
 
 ## Reporting
 
-Use GitHub's private security advisories on this repository, or the contact in `SECURITY.md`. Do not open a public issue for a vulnerability. The supported line is 0.2.x, as a prototype. Interfaces can change without notice. That includes the refusal text and the exit codes, which are per command and are not a single 0/1/2/3 scheme.
+Use GitHub's private security advisories on this repository, or the contact in `SECURITY.md`. Do not open a public issue for a vulnerability. The supported line is 0.3.x, as a prototype. Interfaces can change without notice. That includes the refusal text and the exit codes, which are per command and are not a single 0/1/2/3 scheme.
