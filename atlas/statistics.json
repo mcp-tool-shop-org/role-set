@@ -154,7 +154,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 101,
+      "qualifyingSourceCommits": 102,
       "rebaseline": null
     },
     {
@@ -174,7 +174,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 155,
+      "qualifyingSourceCommits": 156,
       "rebaseline": null
     }
   ],
@@ -307,8 +307,8 @@
         "path": "assets/logo/role-set-wordmark.png"
       },
       {
-        "commits": 65,
-        "lines": 1310,
+        "commits": 66,
+        "lines": 1320,
         "path": "atlas/README.md"
       },
       {
@@ -317,18 +317,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 65,
-        "lines": 4281,
+        "commits": 66,
+        "lines": 4309,
         "path": "atlas/page.json"
       },
       {
-        "commits": 65,
-        "lines": 12147,
+        "commits": 66,
+        "lines": 12289,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 65,
-        "lines": 49247,
+        "commits": 66,
+        "lines": 49311,
         "path": "atlas/structure.json"
       },
       {
@@ -767,8 +767,8 @@
         "path": "src/role_set/cards.py"
       },
       {
-        "commits": 44,
-        "lines": 1544,
+        "commits": 45,
+        "lines": 1594,
         "path": "src/role_set/cli.py"
       },
       {
@@ -1357,6 +1357,11 @@
         "path": "tests/test_warmup_and_critic_record.py"
       },
       {
+        "commits": 1,
+        "lines": 36,
+        "path": "tests/test_wave_g24_cli_json_errors.py"
+      },
+      {
         "commits": 2,
         "lines": 108,
         "path": "tests/test_wave_pins.py"
@@ -1397,9 +1402,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2027-01-02T13:14:07.869Z",
+  "generatedAt": "2027-01-02T13:54:19.832Z",
   "generatedFrom": {
-    "commit": "6894cb9bd2a36f700587754476ccf5c34e6a674b"
+    "commit": "395096357851bdf00c1c9e006a955ac53f11ef5c"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -1630,43 +1635,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 60,
-      "shared": 60,
+      "either": 61,
+      "shared": 61,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 60,
-      "shared": 60,
+      "either": 61,
+      "shared": 61,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 60,
-      "shared": 60,
+      "either": 61,
+      "shared": 61,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 60,
-      "shared": 60,
+      "either": 61,
+      "shared": 61,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 60,
-      "shared": 60,
+      "either": 61,
+      "shared": 61,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 60,
-      "shared": 60,
+      "either": 61,
+      "shared": 61,
       "strength": 1
     },
     {
@@ -1792,16 +1797,16 @@
     "floor": "fallen",
     "floorHeld": true,
     "floorTrigger": "revision-depth",
-    "headDate": "2027-01-02T03:07:06-05:00",
+    "headDate": "2027-01-02T08:31:37-05:00",
     "inScopeFiles": 242,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 209,
+    "qualifyingCommits": 210,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-06T08:07:06.000Z",
+    "since": "2026-07-06T13:31:37.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

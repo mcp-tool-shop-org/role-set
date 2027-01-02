@@ -5,7 +5,7 @@
 
 **Tags:** `[all]` every repo · `[npm]` `[pypi]` `[vsix]` `[desktop]` `[container]` published artifacts · `[mcp]` MCP servers · `[cli]` CLI tools
 
-**This release:** 0.3.1 prototype (reconciled 2026-12-29; version unchanged from `v0.3.1` tag). Lines re-checked carry 2026-12-29. A skipped line says why. Earlier lines keep the date they were checked.
+**This release:** 0.4.0 prototype (reconciled 2027-01-02 against `pyproject.toml` `0.4.0`). Lines re-checked carry 2027-01-02. A skipped line says why. Earlier lines keep the date they were checked.
 
 ---
 
@@ -25,9 +25,9 @@
 
 ## B. Error Handling
 
-- [ ] `[all]` SKIP: a refusal prints a `REFUSED:` line and the command's exit code. A `code` / `message` / `hint` object would change the program. This release does not.
+- [x] `[all]` Structured error contract (`--error-format json` emits `{"code", "message", "hint"}` JSON on stderr for both command exceptions and argparse usage errors; default `text` format preserves `REFUSED:` / `code:` / `hint:` output) (2027-01-02)
 - [ ] `[cli]` SKIP: exit codes are per command, not 0 ok / 1 user error / 2 runtime / 3 partial. `plan`, `cost`, `pack`, `readout`, and `store` return 2 on a refusal and 0 otherwise. `ingest` returns 2 when the firewall refused any row. `write` returns 2 on a refusal or a halt. `critic-control` returns 2 when a leg misses its bar. `harvest` returns 2 when it wrote no excerpts. `puzzle-check` returns 1 when a check fails. `pilot-auto` returns 3 when `attempts` is empty.
-- [ ] `[cli]` SKIP: there is no `--debug` flag. A caught refusal prints one line. An unexpected exception still prints a Python traceback.
+- [x] `[cli]` `--debug` flag supported globally and on subcommands: appends the full Python traceback to stderr (or `"traceback"` field under `--error-format json`) when a command fails (2027-01-02)
 - [ ] `[mcp]` SKIP: not an MCP server.
 - [ ] `[mcp]` SKIP: not an MCP server.
 - [ ] `[desktop]` SKIP: not a desktop app.

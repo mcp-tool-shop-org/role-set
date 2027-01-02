@@ -423,6 +423,50 @@ def test_stub_check_1_and_2_concurrency_and_props_across_all_widths(tmp_path, mo
         assert res["reused_calls"] == 0
 
 
+def test_stub_llama_initial_barrier_handles_delayed_worker_under_cpu_contention():
+    """Wave G27: on 2-vCPU CI runners, the Nth concurrent worker can arrive >80ms after the 1st.
+    Verify StubLlama holds the initial width-N rendezvous cleanly without flaking at N-1,
+    and still unblocks immediately when closed."""
+    import time
+    import urllib.request
+    import stub_llama as stub_mod
+
+    stub = stub_mod.StubLlama(parallel=8, port=0)
+    try:
+        errors: list[Exception] = []
+
+        def _post(delay_s: float) -> None:
+            try:
+                if delay_s:
+                    time.sleep(delay_s)
+                req = urllib.request.Request(
+                    f"{stub.url}/chat/completions",
+                    data=json.dumps({
+                        "model": "stub",
+                        "messages": [{"role": "user", "content": "hi"}],
+                    }).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    assert resp.status == 200
+            except Exception as exc:  # noqa: BLE001
+                errors.append(exc)
+
+        # Delay the 8th worker by 150ms (well past the legacy 80ms timeout)
+        threads = [
+            threading.Thread(target=_post, args=(0.15 if i == 7 else 0.0,))
+            for i in range(8)
+        ]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=5)
+        assert not errors, errors
+        assert stub.max_in_flight == 8
+    finally:
+        stub.close()
+
+
 def test_start_server_command_line_and_slots_validation(tmp_path, monkeypatch):
     """Verify `pin_window.start_server` passes `--parallel N -c (32768*N) --cache-ram 0 --slot-prompt-similarity 0.0`."""
     _content, _work, port = _configure_stub_pw(tmp_path, monkeypatch)

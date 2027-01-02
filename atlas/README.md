@@ -1,6 +1,6 @@
 # role-set: how it works
 
-Mapped at 2027-01-02 from commit 6894cb9 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 3950963 by Atlas 1.28.0.
 
 ## What this is
 
@@ -8,9 +8,9 @@ role-set plans every slot of a role-shaping batch, has a loopback model write on
 
 10 parts, mostly Python (132 files), shell (9), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and PowerShell (1). Work enters through 5 doors; the busiest is CI, which reaches 5 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run role-set.
 
-## What changed since 2027-01-02 (874fbcc)
+## What changed since 2027-01-02 (6894cb9)
 
-Nothing structural changed since 2027-01-02; 1 file added and 2 changed content.
+Nothing structural changed since 2027-01-02; 3 files changed content.
 
 ## What comes in
 
