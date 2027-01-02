@@ -40,7 +40,7 @@ NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 
 def _shared_strings(z: zipfile.ZipFile) -> list[str]:
     try:
-        root = ET.fromstring(z.read("xl/sharedStrings.xml"))
+        root = ET.fromstring(z.read("xl/sharedStrings.xml"))  # noqa: S314
     except KeyError:
         return []
     return ["".join(t.text or "" for t in si.iter(f"{{{NS['m']}}}t")) for si in root.findall("m:si", NS)]
@@ -52,7 +52,7 @@ def rows(xlsx: Path) -> list[list[str]]:
     with zipfile.ZipFile(xlsx) as z:
         strings = _shared_strings(z)
         sheet = sorted(n for n in z.namelist() if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", n))[0]
-        root = ET.fromstring(z.read(sheet))
+        root = ET.fromstring(z.read(sheet))  # noqa: S314
     out = []
     for r in root.iter(f"{{{NS['m']}}}row"):
         cells = []

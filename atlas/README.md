@@ -1,22 +1,16 @@
 # role-set: how it works
 
-Mapped at 2026-12-29 from commit 6f701f9 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 874fbcc by Atlas 1.28.0.
 
 ## What this is
 
 role-set plans every slot of a role-shaping batch, has a loopback model write only the writer's parts, and passes each item through aspire-si's gates. It never rents a pod. (written by a person)
 
-10 parts, mostly Python (129 files), shell (9), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and PowerShell (1). Work enters through 5 doors; the busiest is CI, which reaches 5 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run role-set.
+10 parts, mostly Python (131 files), shell (9), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and PowerShell (1). Work enters through 5 doors; the busiest is CI, which reaches 5 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run role-set.
 
-## What changed since 2026-12-08 (df16def)
+## What changed since 2026-12-29 (6f701f9)
 
-- CI's push trigger now also names `site/**` and no longer names `site/package*.json`.
-- CI now also runs site/astro.config.mjs and site/src/.
-- roles/domains/naics-2022.json is now also read by docs/role-set-design.md.
-- roles/verifier/ is now also read by docs/role-set-design.md.
-- scripts/colab/lock_common.sh is now read by tests/test_cli.py.
-- And 7 more new writers and readers of places.
-- 60 files changed content, across 7 parts.
+Nothing structural changed since 2026-12-29; 2 files added and 17 changed content.
 
 ## What comes in
 
@@ -29,7 +23,7 @@ role-set plans every slot of a role-shaping batch, has a loopback model write on
 ## What happens through CI
 
 1. The workflow runs site/astro.config.mjs and site/src/ in site and tests/ in tests.
-2. That reaches fuzz (1 file), scripts (15 files) and src (43 files).
+2. That reaches fuzz (1 file), scripts (16 files) and src (43 files).
 3. It uploads coverage to Codecov.
 
 ## Who reads the results
@@ -103,7 +97,7 @@ Read those in order to follow one run of role-set end to end. This path follows 
 
 - 8 imports could not be resolved: `scripts/batchdrift/replay.py` imports `pin_window`, which is no module on its import path and no declared dependency, twice; `scripts/colab/pin_window.py` imports `replay`, which is no module on its import path and no declared dependency; `tests/test_batchdrift.py` imports `build_requests60`, which is no module on its import path and no declared dependency; and 4 more.
 - 9 writes and 33 reads use paths built at run time and are not named here.
-- 73 writes and 162 reads go to a path their caller passes, not to this repository.
+- 74 writes and 162 reads go to a path their caller passes, not to this repository.
 - 9 writes and 7 reads go to the directory the command is run in or a path their caller passes, not to this repository.
 - 15 reads go to the directory the command is run in, not to this repository.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.

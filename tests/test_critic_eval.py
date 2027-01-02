@@ -5366,6 +5366,69 @@ def test_critic_eval_blind_critic_is_case_insensitive_and_dead_helper_removed():
     assert called == [1]
 
 
+def test_critic_loaders_fail_closed_when_seal_is_missing_or_corrupt(tmp_path: Path):
+    import hashlib
+
+    import role_set.critic_eval as ce_mod
+
+    item = {
+        "item_id": "row1:d",
+        "source_row_id": "row1",
+        "perturbation_type": "d",
+        "kind": "D",
+        "material": "Line 1.",
+        "statement": "Stmt 1.",
+        "key": {"verdict": "supported", "deciding": ["Line 1."]},
+    }
+    key_file = tmp_path / "keys.jsonl"
+    key_file.write_text(json.dumps(item) + "\n", encoding="utf-8")
+    seal = waves.seal_path(key_file)
+
+    # Both _load_key_records and _load_eval_items refuse when the sidecar seal is missing by default.
+    with pytest.raises(CriticEvalError, match="missing seal"):
+        ce_mod._load_key_records(key_file)
+    with pytest.raises(CriticEvalError, match="missing seal"):
+        ce_mod._load_eval_items(key_file)
+
+    # Empty seal refuses with CriticEvalError (not IndexError).
+    seal.write_text("   \n", encoding="utf-8")
+    with pytest.raises(CriticEvalError, match="cannot read the file and its seal"):
+        ce_mod._load_key_records(key_file)
+
+    # Non-hex seal refuses.
+    seal.write_text("not-hex  keys.jsonl\n", encoding="utf-8")
+    with pytest.raises(CriticEvalError, match="invalid seal"):
+        ce_mod._load_key_records(key_file)
+
+    # Mismatched seal refuses even when require_seal=False.
+    seal.write_text(f"{'0' * 64}  keys.jsonl\n", encoding="utf-8")
+    with pytest.raises(CriticEvalError, match="doesn't match its seal"):
+        ce_mod._load_key_records(key_file, require_seal=False)
+
+    # Valid seal passes for both loaders.
+    digest = hashlib.sha256(key_file.read_bytes()).hexdigest()
+    seal.write_text(f"{digest}  keys.jsonl\n", encoding="utf-8")
+    _, key_recs = ce_mod._load_key_records(key_file)
+    _, eval_recs = ce_mod._load_eval_items(key_file)
+    assert len(key_recs) == 1 and len(eval_recs) == 1
+
+    # Non-mock offline rescore refuses unsealed --items and unsealed --keys.
+    unsealed_items = tmp_path / "unsealed-items.jsonl"
+    unsealed_items.write_text(json.dumps(item) + "\n", encoding="utf-8")
+    eval_dir = tmp_path / "eval0"
+    eval_dir.mkdir()
+    eval_file = eval_dir / "critic-eval.jsonl"
+    eval_file.write_text(
+        json.dumps({"item_id": "row1:d", "perturbation_type": "d", "seed": 0, "verdict_check": {"code": "AGREE", "detail": "ok", "raw_reply": "VERDICT: supported\nDECIDING: Line 1.\nESCALATE: no"}}) + "\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(CriticEvalError, match="missing seal"):
+        run_critic_rescore_offline(
+            CriticRescoreOfflineConfig(eval_files=(eval_file,), items=unsealed_items, mock=False)
+        )
+
+
+
 
 
 

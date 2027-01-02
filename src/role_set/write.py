@@ -30,7 +30,7 @@ from role_set.guards import (
     require_local_endpoint,
     require_model_allowed,
 )
-from role_set.harvest import load_pool
+from role_set.harvest import HarvestError, load_pool
 from role_set.mock import MockCritic, MockWriter, answers_from_drafts, mock_excerpts, mock_gates
 from role_set.pack import PackError, verify
 from role_set.plan import SIDE_PAIRING_SETTINGS, Slot, _align_verdict_sides
@@ -112,7 +112,7 @@ def _pool(cfg: WriteConfig, slots: list[Slot], pins: dict) -> dict[str, list] | 
         try:
             raw = cfg.pool.read_bytes()
             excerpts = load_pool(cfg.pool)
-        except (OSError, ValueError, KeyError) as e:
+        except (OSError, ValueError, KeyError, HarvestError) as e:
             raise WriteRefused(f"REFUSED: cannot read --pool {cfg.pool}: {e}") from e
         pins["pool_sha256"] = hashlib.sha256(raw).hexdigest()
     if not cfg.mock and cfg.wave in ("inline", "write", "rewrite"):

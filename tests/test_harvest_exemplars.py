@@ -412,3 +412,96 @@ def test_exemplars_are_read_pinned_and_picked_from_other_traits(tmp_path: Path):
         load_exemplars(repo, sha, ["../stage1-sealed-FROZEN/x.jsonl"])
     with pytest.raises(ExemplarError, match="cannot read"):
         load_exemplars(repo, sha, ["batch9-t99.jsonl"])
+
+
+def test_load_pool_enforces_sha256_seal_and_harvest_hardening(clones, tmp_path: Path):
+    import hashlib
+
+    from role_set.harvest import _resolve_clone_path
+
+    root, shas = clones
+    pool_path = tmp_path / "pool.jsonl"
+    row = json.dumps({
+        "text": "## [1.0.0] - 2026-01-01\n- Added a flag.\n- Fixed output.\n",
+        "content_kind": "changelog",
+        "source": {"repo": "good-tool", "commit": shas["good-tool"], "path": "CHANGELOG.md", "lines": "L1-L3", "licence": "MIT License"},
+    })
+    pool_path.write_text(row + "\n", encoding="utf-8")
+    seal_path = pool_path.with_name(pool_path.name + ".sha256")
+
+    # Missing seal fails closed.
+    with pytest.raises(HarvestError, match="missing seal"):
+        load_pool(pool_path)
+
+    # Empty seal fails closed.
+    seal_path.write_text("   \n", encoding="utf-8")
+    with pytest.raises(HarvestError, match="cannot read pool"):
+        load_pool(pool_path)
+
+    # Invalid (non-hex) seal fails closed.
+    seal_path.write_text("not-a-sha256  pool.jsonl\n", encoding="utf-8")
+    with pytest.raises(HarvestError, match="invalid seal"):
+        load_pool(pool_path)
+
+    # Tampered pool fails closed.
+    seal_path.write_text(f"{'0' * 64}  pool.jsonl\n", encoding="utf-8")
+    with pytest.raises(HarvestError, match="doesn't match its seal"):
+        load_pool(pool_path)
+
+    # Matching seal loads cleanly.
+    digest = hashlib.sha256(pool_path.read_bytes()).hexdigest()
+    seal_path.write_text(f"{digest}  pool.jsonl\n", encoding="utf-8")
+    loaded = load_pool(pool_path)
+    assert len(loaded["changelog"]) == 1
+
+    # Case-insensitive exclusion list check on both name and clone directory name.
+    for bad_name in ("Offrig", "RND", "  PortLight ", "ASPIRE-SI"):
+        with pytest.raises(HarvestError, match="exclusion list"):
+            harvest_repo(root / "good-tool", shas["good-tool"], name=bad_name)
+    excluded_dir = root / "Offrig"
+    excluded_dir.mkdir(exist_ok=True)
+    with pytest.raises(HarvestError, match="exclusion list"):
+        harvest_repo(excluded_dir, shas["good-tool"], name="safe-alias")
+
+    # Path traversal and non-single-segment clone names are refused.
+    for bad_clone in ("", ".", "..", "../outside", "sub/repo", r"sub\repo"):
+        with pytest.raises(HarvestError, match="single directory name"):
+            _resolve_clone_path(root, bad_clone)
+
+    out = tmp_path / "hardened-pool.jsonl"
+    report = harvest(
+        [
+            {"name": "../outside", "commit": shas["good-tool"]},
+            {"name": "Offrig", "commit": shas["good-tool"]},
+            {"name": "good-tool", "commit": shas["good-tool"]},
+        ],
+        root,
+        out,
+    )
+    assert report.repos == 1 and len(report.refused) == 2
+    assert any("single directory name" in msg for msg in report.refused)
+    assert any("exclusion list" in msg for msg in report.refused)
+
+    # Symlink escaping clones_root is refused by _resolve_clone_path.
+    outside_repo = tmp_path / "outside-repo"
+    outside_repo.mkdir()
+    escape_link = root / "escape-link"
+    try:
+        escape_link.symlink_to(outside_repo, target_is_directory=True)
+    except OSError:
+        # Windows without symlink privileges: verify containment logic via monkeypatched resolve().
+        orig_resolve = Path.resolve
+
+        def fake_resolve(self: Path, *args, **kwargs) -> Path:
+            if self.name == "escape-link":
+                return outside_repo
+            return orig_resolve(self, *args, **kwargs)
+
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(Path, "resolve", fake_resolve)
+            with pytest.raises(HarvestError, match="escapes clones root"):
+                _resolve_clone_path(root, "escape-link")
+    else:
+        with pytest.raises(HarvestError, match="escapes clones root"):
+            _resolve_clone_path(root, "escape-link")
+

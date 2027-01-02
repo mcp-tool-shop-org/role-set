@@ -666,7 +666,7 @@ def card_licence(card):
     # A bare "other" names no licence at all: None, so it can never match (R&D on #98).
     return fields.get("license_name") if licence == "other" else licence
 """
-exec(CARD_LICENCE_SRC)  # defines card_licence here; the upload child execs the same text
+exec(CARD_LICENCE_SRC)  # noqa: S102 - defines card_licence in-module for UPLOAD_CHILD parity
 
 
 # The upload runs in a fresh interpreter (R&D, 2026-10-18, window 13i): for a model without `env`, converter_python

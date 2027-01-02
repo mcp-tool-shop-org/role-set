@@ -269,10 +269,23 @@ strip_colab_banner() {
 }
 scrub_log() {
   sed -u -E \
-    -e 's/(colab-runtime-proxy-token|access_token)=[^&"'\''[:space:])]+/\1=[REDACTED]/g' \
-    -e 's/([Bb]earer[[:space:]]+)[A-Za-z0-9._-]+/\1REDACTED/g' \
-    -e 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/[REDACTED]/g' \
-    -e 's/hf_[A-Za-z0-9]{6,}/[REDACTED]/g'
+    -e 's/(([Xx]-)?colab-runtime-proxy-token"?[[:space:]]*[:=][[:space:]]*"?)[^ "'"'"'&;,)\]}]+/\1[REDACTED]/g' \
+    -e 's/("?(access_token|refresh_token|id_token|client_secret|oauth_token)"?[[:space:]]*[:=][[:space:]]*"?)[^ "'"'"'&;,)\]}]+/\1[REDACTED]/g' \
+    -e 's/([Bb]earer[[:space:]]+)[A-Za-z0-9._~+\/=-]+/\1[REDACTED]/g' \
+    -e 's/ya29\.[A-Za-z0-9._-]+/[REDACTED_OAUTH_TOKEN]/g' \
+    -e 's/1\/\/[A-Za-z0-9._-]+/[REDACTED_OAUTH_TOKEN]/g' \
+    -e 's/eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}/[REDACTED_JWT]/g' \
+    -e 's/\bhf_(home|cache|low|match|hub|transfer|xet|calls|download|deactivate_async_load)\b/__ROLESET_HF_SAFE_\1__/g' \
+    -e 's/\bhf_[A-Za-z0-9]+\b/hf_[REDACTED]/g' \
+    -e 's/__ROLESET_HF_SAFE_(home|cache|low|match|hub|transfer|xet|calls|download|deactivate_async_load)__/hf_\1/g' \
+    -e 's/(HF_TOKEN(_[A-Za-z0-9_]+)?|HUGGING_FACE_HUB_TOKEN)=[^ "'"'"';]+/\1=[REDACTED]/g' \
+    -e 's/(^|[^A-Za-z0-9_])(gh[pousr]_|github_pat_)[A-Za-z0-9_]{16,}/\1\2[REDACTED]/g' \
+    -e 's/((GITHUB|GH)_TOKEN|GH_ENTERPRISE_TOKEN|GITHUB_PAT)=[^ "'"'"';]+/\1=[REDACTED]/g'
+}
+scrub_downloaded_file() {
+  local target="${1:-}"
+  [ -f "$target" ] || return 0
+  python3 "$here/scrub_log.py" "$target" >/dev/null 2>&1 || true
 }
 usage() { ( trap - TERM INT; exec timeout -k "$KILL_GRACE_S" "$USAGE_T" colab usage </dev/null 2>&1 ); }  # every usage call is bounded
 bal() { usage | strip_colab_banner | grep -oP 'balance: \K[0-9.]+' || true; }
@@ -534,6 +547,9 @@ stop_all() {
     fi
     outcome_draft "$end_tag" "$SPENT_FINAL" || true
   fi
+  for _log_f in "$OUT/job.log" "$OUT/smoke-window.log" "$OUT/status.log" "$OUT/stop.log" "$OUT/gate.jsonl" "$OUT/rate.json" "$OUT/outcome.draft.json"; do
+    scrub_downloaded_file "$_log_f"
+  done
   return "$exit_rc"
 }
 trap stop_all EXIT
@@ -771,6 +787,7 @@ fetch_log() {  # $1: a name for this fetcher's part file, so the watcher's and t
   [ "$dl_rc" -eq 0 ] || { rm -f "$part"; return 1; }
   grep -Eqi "^\[colab\] (Download failed|Error|Session .* not found)" "$OUT/.fetch.out" && { rm -f "$part"; return 1; }
   [ -f "$part" ] || return 1
+  scrub_downloaded_file "$part"
   new=$(stat -c %s "$part"); old=$(stat -c %s "$OUT/job.log" 2>/dev/null || echo 0)
   if [ "$new" -ge "$old" ]; then mv -f "$part" "$OUT/job.log"; else rm -f "$part"; return 1; fi
 }
@@ -940,6 +957,7 @@ for lp in (log1_p, log2_p):
     with lp.open("a", encoding="utf-8", newline="\n") as f:
         f.write(entry)
 PY
+        scrub_downloaded_file "$dest"
       done
     done
   ) 8>"$COPYBACK_LOCK"
@@ -1393,6 +1411,11 @@ if [ "$(cat "$OUT/.end" 2>/dev/null)" != gone ]; then
   for f in ${PIN_DOWNLOADS:-$DEFAULT_DL}; do
     dl_out=$( ( trap - TERM INT; exec timeout -k "$KILL_GRACE_S" "$DL_S" colab download -s "$S" "/content/pin/$f" "$OUT/$f" </dev/null 2>&1 ) ) && dl_rc=0 || dl_rc=$?
     printf '%s\n' "$dl_out" | strip_colab_banner | tail -1 | scrub_log
+    case "$f" in
+      *.log|*.txt|*.json|*.jsonl)
+        scrub_downloaded_file "$OUT/$f"
+        ;;
+    esac
   done
   # The exit sequence's fetch time, the measure for PIN_CAP_MARGIN.
   echo "exit fetch took $(( $(date +%s) - f0 ))s"

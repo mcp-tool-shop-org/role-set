@@ -196,9 +196,12 @@ def test_write_halts_are_reported_and_cleanup_runs(pack_dir: Path, plan_file: Pa
 
 
 def test_mock_write_draws_from_a_pool_and_refuses_bad_exemplars(pack_dir: Path, plan_file: Path, tmp_path: Path):
+    import hashlib
+
     pool = tmp_path / "pool.jsonl"
     pool.write_text(json.dumps({"text": "## [1.0.0] - 2026-01-01\n- Added the thing.\n", "content_kind": "changelog",
                                 "source": {"repo": "x/y", "commit": "abc", "path": "CHANGELOG.md", "lines": "L1-L2", "licence": "MIT License"}}) + "\n", encoding="utf-8")
+    pool.with_name(pool.name + ".sha256").write_text(f"{hashlib.sha256(pool.read_bytes()).hexdigest()}  {pool.name}\n", encoding="utf-8")
     result = run(WriteConfig(plan=plan_file, pack=pack_dir, out=tmp_path / "o", mock=True, pool=pool))
     rows = [json.loads(ln) for ln in (tmp_path / "o" / "mock" / "accepted.jsonl").read_text(encoding="utf-8").splitlines()]
     assert result["accepted"] == 40 and any(r["key_basis"] == "source" for r in rows)
@@ -308,6 +311,15 @@ def test_real_write_requires_pool_and_sufficient_excerpts_before_warmup_and_pins
             "source": {"repo": "x/y", "commit": "abc1234", "path": "CHANGELOG.md", "lines": "L1-L4", "licence": "MIT License"},
         })
         + "\n",
+        encoding="utf-8",
+    )
+    # 2a. An unsealed pool refuses before warmup.
+    with pytest.raises(WriteRefused, match=r"missing seal"):
+        run(WriteConfig(**base_kw, pool=short_pool))
+    assert writer_calls == []
+    # 2b. Once sealed, the short-kind guard refuses before warmup.
+    short_pool.with_name(short_pool.name + ".sha256").write_text(
+        f"{hashlib.sha256(short_pool.read_bytes()).hexdigest()}  {short_pool.name}\n",
         encoding="utf-8",
     )
     with pytest.raises(WriteRefused, match=r"REFUSED: real_source pool for kind '.*' has \d+ excerpt\(s\), need \d+"):
