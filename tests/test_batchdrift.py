@@ -8,7 +8,7 @@ import shutil
 import socket
 import sys
 import tarfile
-import time
+import threading
 from pathlib import Path
 
 import pytest
@@ -725,8 +725,36 @@ def test_stub_check_8_cap_watcher_cuts_cleanly_and_preserves_checkpoint_rows(tmp
 
     said_lines: list[str] = []
     monkeypatch.setattr(pw, "say", lambda msg: said_lines.append(str(msg)))
-    t_deadline = time.monotonic() + 0.45
-    monkeypatch.setattr(pw, "deadline_left", lambda: max(0, int(round((t_deadline - time.monotonic()) * 10))))
+    # With parallel=1 the first row has been flushed by the time the second
+    # request reaches the stub. Expire then, independent of server startup.
+    second_call = threading.Event()
+    watcher_cut = threading.Event()
+    stub_call = pw._SlowStub.__call__
+    proxy_class, _ = rp._import_proxy()
+    close_proxy = proxy_class.close
+    replay_thread = threading.current_thread()
+    calls = 0
+
+    def gate_second_call(stub, *args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            second_call.set()
+            # Hold the request in flight until the watcher sets its cut flag
+            # and starts closing the proxy. The timeout only guards a stuck test.
+            if not watcher_cut.wait(timeout=10):
+                raise AssertionError("deadline watcher did not close the proxy")
+        return stub_call(stub, *args, **kwargs)
+
+    def observe_close(proxy):
+        # The replay thread also closes the proxy during final cleanup.
+        if threading.current_thread() is not replay_thread:
+            watcher_cut.set()
+        return close_proxy(proxy)
+
+    monkeypatch.setattr(pw._SlowStub, "__call__", gate_second_call)
+    monkeypatch.setattr(proxy_class, "close", observe_close)
+    monkeypatch.setattr(pw, "deadline_left", lambda: 0 if second_call.is_set() else 60)
 
     with pytest.raises(pw.DeadlineReached, match="cut at the window's deadline"):
         rp.replay_arm(
@@ -746,12 +774,15 @@ def test_stub_check_8_cap_watcher_cuts_cleanly_and_preserves_checkpoint_rows(tmp
     assert pw.CUT_AT is not None
     assert pw.CUT_AT["wave"] == "batching-drift"
     assert pw.CUT_AT["arm"] == "A1"
-    assert 1 <= pw.CUT_AT["completed_calls"] < 12
+    assert second_call.is_set()
+    assert watcher_cut.is_set()
+    assert pw.CUT_AT["completed_calls"] == 1
 
     calls_file = Path(pw.CUT_AT["journal"])
     assert calls_file.is_file()
     saved_rows = [json.loads(ln) for ln in calls_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
     assert len(saved_rows) == pw.CUT_AT["completed_calls"]
+    assert saved_rows[0]["request_index"] == 0
     captured_out = capsys.readouterr().out
     assert "CALL_CHECKPOINT A1 batchdrift-A1" in captured_out
     assert any("CUT AT THE DEADLINE" in ln for ln in said_lines)
