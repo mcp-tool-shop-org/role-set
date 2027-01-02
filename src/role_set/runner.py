@@ -569,6 +569,9 @@ class Runner:
         self.training = training or []
         self.training_models = training_models or {}
         self._spent: set[str] | None = None
+        self._spent_view: frozenset[str] | None = None
+        self._spent_prior_len: int = 0
+        self._spent_accepted_len: int = 0
         self._extra_spent: set[str] = set()
         self.excerpts = {k: list(v) for k, v in (excerpts or {}).items()}
         self._slot_excerpt: dict[str, int] = {}
@@ -618,15 +621,55 @@ class Runner:
 
         if row.get("split") == "apply":
             return
+        spans = _user_spans(row)
+        if not spans:
+            return
         with self.lock:
-            self._extra_spent |= _user_spans(row)
+            self._extra_spent |= spans
+            if self._spent is not None:
+                before = len(self._spent)
+                self._spent |= spans
+                if len(self._spent) != before:
+                    self._spent_view = None
 
-    def _spent_spans(self) -> set[str]:
+    def _spent_spans(self) -> frozenset[str]:
         with self.lock:
-            if self._spent is None:
-                self._spent = trained_spans(self.training)
-            surviving = [r for r in self.prior_rows + self.accepted if r.get("split") != "apply"]
-            return self._spent | self._extra_spent | trained_spans(surviving)
+            if (
+                self._spent is None
+                or len(self.prior_rows) < self._spent_prior_len
+                or len(self.accepted) < self._spent_accepted_len
+            ):
+                self._spent = trained_spans(self.training) | self._extra_spent
+                for row in self.prior_rows:
+                    if row.get("split") != "apply":
+                        self._spent |= _user_spans(row)
+                for row in self.accepted:
+                    if row.get("split") != "apply":
+                        self._spent |= _user_spans(row)
+                self._spent_prior_len = len(self.prior_rows)
+                self._spent_accepted_len = len(self.accepted)
+                self._spent_view = frozenset(self._spent)
+            else:
+                changed = False
+                if len(self.prior_rows) > self._spent_prior_len:
+                    for row in self.prior_rows[self._spent_prior_len:]:
+                        if row.get("split") != "apply":
+                            before = len(self._spent)
+                            self._spent |= _user_spans(row)
+                            if len(self._spent) != before:
+                                changed = True
+                    self._spent_prior_len = len(self.prior_rows)
+                if len(self.accepted) > self._spent_accepted_len:
+                    for row in self.accepted[self._spent_accepted_len:]:
+                        if row.get("split") != "apply":
+                            before = len(self._spent)
+                            self._spent |= _user_spans(row)
+                            if len(self._spent) != before:
+                                changed = True
+                    self._spent_accepted_len = len(self.accepted)
+                if changed or self._spent_view is None:
+                    self._spent_view = frozenset(self._spent)
+            return self._spent_view
 
     def _lesson_spans(self, lesson: str) -> set[str]:
         if lesson not in self._spans_by_lesson:
@@ -709,8 +752,9 @@ class Runner:
         (self.out_dir / "status.json").write_text(json.dumps(self.status.as_dict(self.clock()), indent=1), encoding="utf-8")
 
     def _count_tokens(self, completion) -> None:
-        self.status.tokens_prompt += completion.prompt_tokens or 0
-        self.status.tokens_completion += completion.completion_tokens or 0
+        with self.lock:
+            self.status.tokens_prompt += completion.prompt_tokens or 0
+            self.status.tokens_completion += completion.completion_tokens or 0
 
     # ---- warm-up ----------------------------------------------------------------------------------------------
     def warmup(self, lesson: str) -> bool:
@@ -847,7 +891,12 @@ class Runner:
         material = row.get("material") or ""
         verdicts = []
         mismatch_ctx: tuple[str, str, str, str] | None = None
-        if slot.kind in ("C", "D") or (slot.kind == "E" and slot.e_type == "verdict"):
+        short_circuit = False
+        is_verdict_slot = slot.kind in ("C", "D") or (slot.kind == "E" and slot.e_type == "verdict")
+
+        # Stage 1: run the primary gating check first so rejected drafts never waste
+        # twin, flaw, or trait-vote critic calls.
+        if is_verdict_slot:
             statement = fields["statement"]
             # Each verdict-giving turn is checked with the material available at that turn.
             turns: list[tuple[str, str, list[str]]] = []
@@ -886,42 +935,8 @@ class Runner:
                 if not v.ok:
                     if v.code == "VERDICT_MISMATCH" and mismatch_ctx is None:
                         mismatch_ctx = (seen_material, statement, v.critic_verdict or "", key_verdict)
+                    short_circuit = True
                     break
-            twin = row.get("r10_twin")
-            if isinstance(twin, dict) and twin.get("statement") and twin.get("verdict"):
-                for ask in range(2):
-                    c = self._critic_call(
-                        verdict_messages(material, twin["statement"], verdict_prompt=self.verdict_prompt),
-                        check="twin_verdict",
-                        slot=slot.id,
-                        attempt=ask,
-                        **({"seed": retry_seed(0, ask)} if ask else {}),
-                    )
-                    self._count_tokens(c)
-                    tv = compare_twin_verdict(self.gates, c.text, twin["verdict"])
-                    if tv.code != "VOID":
-                        break
-                    self._log("critic_void", slot=slot.id, detail=tv.detail)
-                self._note(slot, "twin_verdict", tv, c.text)
-                verdicts.append((tv, c.text))
-                if not tv.ok and tv.code == "VERDICT_MISMATCH" and mismatch_ctx is None:
-                    mismatch_ctx = (material, twin["statement"], tv.critic_verdict or "", twin["verdict"])
-            if slot.kind == "C":
-                c = self._critic_call(
-                    flaw_messages(material, statement, fields["checker_trace"], row["checker_verdict"]),
-                    check="flaw",
-                    slot=slot.id,
-                    attempt=0,
-                )
-                self._count_tokens(c)
-                f = compare_flaw(c.text, row["planted_flaw"])
-                self._note(slot, "flaw", f, c.text)
-                if f.ok or self.flaw_gate:
-                    verdicts.append((f, c.text))
-                else:
-                    # Advisory until a control run shows the critic agrees on flaws (Window A: 9 of 24): logged, counted, never a refusal.
-                    self.status.critic_asked += 1
-                    self._log("flaw_advisory", slot=slot.id, detail=f.detail, critic_raw=c.text[:2000])
         elif slot.kind == "B":
             for ask in range(2):
                 c = self._critic_call(
@@ -938,16 +953,131 @@ class Runner:
                 self._log("critic_void", slot=slot.id, detail=v.detail)
             self._note(slot, "answer", v, c.text)
             self._gated_or_advisory(verdicts, slot, v, c.text, self.answer_gate, "answer_advisory")
-        # The trait is a majority of three calls (R&D, 2026-10-11): one call was unstable on 5 of 20 items.
-        votes = []
-        for seed in range(TRAIT_VOTES):
-            c = self._critic_call(trait_messages(_teaching_text(row), self.trait_names, TRAIT_STEPS),
-                                  check="trait", slot=slot.id, attempt=seed, temperature=TRAIT_TEMPERATURE, seed=seed)
-            self._count_tokens(c)
-            votes.append(c.text)
-        trait = compare_trait_votes(votes, slot.lesson)
-        self._note(slot, "trait", trait, json.dumps(votes, ensure_ascii=False))
-        self._gated_or_advisory(verdicts, slot, trait, json.dumps(votes, ensure_ascii=False), self.trait_gate, "trait_advisory")
+            if not v.ok and self.answer_gate:
+                short_circuit = True
+
+        # Stage 2: run independent post-primary checks (twin verdict, flaw, and 3 trait votes)
+        # concurrently, then fold their outputs in canonical order.
+        if not short_circuit:
+            twin = row.get("r10_twin") if is_verdict_slot else None
+            has_twin = isinstance(twin, dict) and bool(twin.get("statement")) and bool(twin.get("verdict"))
+            has_flaw = is_verdict_slot and slot.kind == "C"
+            trait_msgs = trait_messages(_teaching_text(row), self.trait_names, TRAIT_STEPS)
+
+            journal = getattr(self.critic, "_journal", None)
+
+            def _with_journal_capture(fn):
+                if journal is None:
+                    return fn(), []
+                journal.capture_thread_appends()
+                try:
+                    res = fn()
+                finally:
+                    captured = journal.release_thread_appends()
+                return res, captured
+
+            def _run_twin():
+                def _inner():
+                    completions = []
+                    voids = []
+                    last_c = None
+                    tv = None
+                    for ask in range(2):
+                        last_c = self._critic_call(
+                            verdict_messages(material, twin["statement"], verdict_prompt=self.verdict_prompt),
+                            check="twin_verdict",
+                            slot=slot.id,
+                            attempt=ask,
+                            **({"seed": retry_seed(0, ask)} if ask else {}),
+                        )
+                        completions.append(last_c)
+                        tv = compare_twin_verdict(self.gates, last_c.text, twin["verdict"])
+                        if tv.code != "VOID":
+                            break
+                        voids.append(tv.detail)
+                    return tv, last_c.text, completions, voids
+                return _with_journal_capture(_inner)
+
+            def _run_flaw():
+                def _inner():
+                    c_flaw = self._critic_call(
+                        flaw_messages(material, fields["statement"], fields["checker_trace"], row["checker_verdict"]),
+                        check="flaw",
+                        slot=slot.id,
+                        attempt=0,
+                    )
+                    return compare_flaw(c_flaw.text, row["planted_flaw"]), c_flaw
+                return _with_journal_capture(_inner)
+
+            def _run_trait(seed: int):
+                return _with_journal_capture(
+                    lambda: self._critic_call(
+                        trait_msgs,
+                        check="trait",
+                        slot=slot.id,
+                        attempt=seed,
+                        temperature=TRAIT_TEMPERATURE,
+                        seed=seed,
+                    )
+                )
+
+            task_count = int(has_twin) + int(has_flaw) + TRAIT_VOTES
+            if task_count > 1:
+                with ThreadPoolExecutor(max_workers=task_count) as pool:
+                    twin_fut = pool.submit(_run_twin) if has_twin else None
+                    flaw_fut = pool.submit(_run_flaw) if has_flaw else None
+                    trait_futs = [pool.submit(_run_trait, seed) for seed in range(TRAIT_VOTES)]
+                    twin_pair = twin_fut.result() if twin_fut is not None else None
+                    flaw_pair = flaw_fut.result() if flaw_fut is not None else None
+                    trait_pairs = [fut.result() for fut in trait_futs]
+            else:
+                twin_pair = _run_twin() if has_twin else None
+                flaw_pair = _run_flaw() if has_flaw else None
+                trait_pairs = [_run_trait(seed) for seed in range(TRAIT_VOTES)]
+
+            if journal is not None:
+                if twin_pair is not None:
+                    journal.flush_captured(twin_pair[1])
+                if flaw_pair is not None:
+                    journal.flush_captured(flaw_pair[1])
+                for _, captured in trait_pairs:
+                    journal.flush_captured(captured)
+
+            twin_res = twin_pair[0] if twin_pair is not None else None
+            flaw_res = flaw_pair[0] if flaw_pair is not None else None
+            trait_completions = [c for c, _ in trait_pairs]
+
+            if twin_res is not None:
+                tv, twin_raw, twin_completions, twin_voids = twin_res
+                for tc in twin_completions:
+                    self._count_tokens(tc)
+                for vd in twin_voids:
+                    self._log("critic_void", slot=slot.id, detail=vd)
+                self._note(slot, "twin_verdict", tv, twin_raw)
+                verdicts.append((tv, twin_raw))
+                if not tv.ok and tv.code == "VERDICT_MISMATCH" and mismatch_ctx is None:
+                    mismatch_ctx = (material, twin["statement"], tv.critic_verdict or "", twin["verdict"])
+
+            if flaw_res is not None:
+                f, c_flaw = flaw_res
+                self._count_tokens(c_flaw)
+                self._note(slot, "flaw", f, c_flaw.text)
+                if f.ok or self.flaw_gate:
+                    verdicts.append((f, c_flaw.text))
+                else:
+                    # Advisory until a control run shows the critic agrees on flaws (Window A: 9 of 24): logged, counted, never a refusal.
+                    self.status.critic_asked += 1
+                    self._log("flaw_advisory", slot=slot.id, detail=f.detail, critic_raw=c_flaw.text[:2000])
+
+            # The trait is a majority of three calls (R&D, 2026-10-11): one call was unstable on 5 of 20 items.
+            votes = []
+            for tc in trait_completions:
+                self._count_tokens(tc)
+                votes.append(tc.text)
+            trait = compare_trait_votes(votes, slot.lesson)
+            self._note(slot, "trait", trait, json.dumps(votes, ensure_ascii=False))
+            self._gated_or_advisory(verdicts, slot, trait, json.dumps(votes, ensure_ascii=False), self.trait_gate, "trait_advisory")
+
         for v, raw in verdicts:
             self.status.critic_asked += 1
             if v.ok:
@@ -1238,6 +1368,9 @@ class Runner:
         repairs: list[dict] | None = None,
     ) -> None:
         self.accepted.append(row)
+        self.note_training_row(row)
+        if self._spent is not None:
+            self._spent_accepted_len = len(self.accepted)
         self.status.accepted += 1
         framing = row["turns"][0]["user"].split("\n", 1)[0]
         if framing and slot.kind in ("C", "D", "E"):
