@@ -35,12 +35,55 @@ def _verdict_row_and_fields() -> tuple[dict, dict]:
 
 def test_critic_pass_short_circuits_on_primary_verdict_failure(tmp_path: Path) -> None:
     gates = _gates()
-    slot = next(s for s in plan_lesson("T02", SIDES, seed=0) if s.kind == "C")
-    row, fields = _verdict_row_and_fields()
-    calls: list[str] = []
+    slot_c = next(s for s in plan_lesson("T02", SIDES, seed=0) if s.kind == "C")
+    slot_d = next(s for s in plan_lesson("T02", SIDES, seed=0) if s.kind == "D" and not s.two_turn)
+    row_c, fields = _verdict_row_and_fields()
+    calls_c: list[str] = []
 
-    def spy_critic(messages, *, check=None, slot=None, attempt=None, **kw):
-        calls.append(str(check))
+    def spy_critic_c(messages, *, check=None, slot=None, attempt=None, **kw):
+        calls_c.append(str(check))
+        if check == "verdict":
+            return Completion(
+                text="VERDICT: cannot_tell\nDECIDING: NONE\nESCALATE: no",
+                prompt_tokens=10,
+                completion_tokens=6,
+                model="c",
+                seconds=0.01,
+            )
+        if check == "flaw":
+            return Completion(text="FLAW: missed_line", prompt_tokens=10, completion_tokens=4, model="c", seconds=0.01)
+        if check == "refusal_span":
+            return Completion(
+                text="SPAN: and Tuesdays\nWHY: ABSENT_FROM_MATERIAL",
+                prompt_tokens=10,
+                completion_tokens=6,
+                model="c",
+                seconds=0.01,
+            )
+        raise AssertionError(f"short-circuit failed on Kind C: unexpected call {check!r}")
+
+    spy_critic_c.takes_check = True
+    r_c = Runner(
+        gates=gates,
+        pack=PACK,
+        trait_names={"T02": "goes to the source"},
+        writer=None,
+        critic=spy_critic_c,
+        out_dir=tmp_path / "sc_c",
+        post_refusal_span=True,
+    )
+    ref_c = r_c._critic_pass(slot_c, row_c, fields)
+    assert ref_c is not None and ref_c["code"] == "VERDICT_MISMATCH"
+    # Kind C keeps the single flaw check (required by rescore on refused C items) while skipping twin + 3 traits.
+    assert calls_c == ["verdict", "flaw", "refusal_span"]
+    assert "and Tuesdays" in ref_c["suggestion"]
+
+    # Kind D skips ALL post-primary checks (twin_verdict + 3 trait votes) on primary verdict failure.
+    row_d = {**row_c, "id": slot_d.id, "kind": "D"}
+    calls_d: list[str] = []
+
+    def spy_critic_d(messages, *, check=None, slot=None, attempt=None, **kw):
+        calls_d.append(str(check))
         if check == "verdict":
             return Completion(
                 text="VERDICT: cannot_tell\nDECIDING: NONE\nESCALATE: no",
@@ -57,22 +100,21 @@ def test_critic_pass_short_circuits_on_primary_verdict_failure(tmp_path: Path) -
                 model="c",
                 seconds=0.01,
             )
-        raise AssertionError(f"short-circuit failed: unexpected call {check!r}")
+        raise AssertionError(f"short-circuit failed on Kind D: unexpected call {check!r}")
 
-    spy_critic.takes_check = True
-    r = Runner(
+    spy_critic_d.takes_check = True
+    r_d = Runner(
         gates=gates,
         pack=PACK,
         trait_names={"T02": "goes to the source"},
         writer=None,
-        critic=spy_critic,
-        out_dir=tmp_path / "sc",
+        critic=spy_critic_d,
+        out_dir=tmp_path / "sc_d",
         post_refusal_span=True,
     )
-    ref = r._critic_pass(slot, row, fields)
-    assert ref is not None and ref["code"] == "VERDICT_MISMATCH"
-    assert calls == ["verdict", "refusal_span"]
-    assert "and Tuesdays" in ref["suggestion"]
+    ref_d = r_d._critic_pass(slot_d, row_d, fields)
+    assert ref_d is not None and ref_d["code"] == "VERDICT_MISMATCH"
+    assert calls_d == ["verdict", "refusal_span"]
 
 
 def test_critic_pass_short_circuits_on_gated_kind_b_answer_failure(tmp_path: Path) -> None:

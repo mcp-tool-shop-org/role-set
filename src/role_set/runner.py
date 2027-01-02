@@ -958,11 +958,16 @@ class Runner:
 
         # Stage 2: run independent post-primary checks (twin verdict, flaw, and 3 trait votes)
         # concurrently, then fold their outputs in canonical order.
-        if not short_circuit:
-            twin = row.get("r10_twin") if is_verdict_slot else None
+        # On a primary verdict failure, skip twin_verdict and all 3 trait votes (saving 4-5 LLM
+        # calls on rejected drafts), while keeping the single Kind-C flaw check so downstream
+        # rescore evaluation retains flaw agreement metrics on refused Kind-C items.
+        run_flaw_only = short_circuit and is_verdict_slot and slot.kind == "C"
+        if not short_circuit or run_flaw_only:
+            twin = row.get("r10_twin") if (is_verdict_slot and not short_circuit) else None
             has_twin = isinstance(twin, dict) and bool(twin.get("statement")) and bool(twin.get("verdict"))
             has_flaw = is_verdict_slot and slot.kind == "C"
-            trait_msgs = trait_messages(_teaching_text(row), self.trait_names, TRAIT_STEPS)
+            run_traits = not short_circuit
+            trait_msgs = trait_messages(_teaching_text(row), self.trait_names, TRAIT_STEPS) if run_traits else None
 
             journal = getattr(self.critic, "_journal", None)
 
@@ -1021,19 +1026,19 @@ class Runner:
                     )
                 )
 
-            task_count = int(has_twin) + int(has_flaw) + TRAIT_VOTES
+            task_count = int(has_twin) + int(has_flaw) + (TRAIT_VOTES if run_traits else 0)
             if task_count > 1:
                 with ThreadPoolExecutor(max_workers=task_count) as pool:
                     twin_fut = pool.submit(_run_twin) if has_twin else None
                     flaw_fut = pool.submit(_run_flaw) if has_flaw else None
-                    trait_futs = [pool.submit(_run_trait, seed) for seed in range(TRAIT_VOTES)]
+                    trait_futs = [pool.submit(_run_trait, seed) for seed in range(TRAIT_VOTES)] if run_traits else []
                     twin_pair = twin_fut.result() if twin_fut is not None else None
                     flaw_pair = flaw_fut.result() if flaw_fut is not None else None
                     trait_pairs = [fut.result() for fut in trait_futs]
             else:
                 twin_pair = _run_twin() if has_twin else None
                 flaw_pair = _run_flaw() if has_flaw else None
-                trait_pairs = [_run_trait(seed) for seed in range(TRAIT_VOTES)]
+                trait_pairs = [_run_trait(seed) for seed in range(TRAIT_VOTES)] if run_traits else []
 
             if journal is not None:
                 if twin_pair is not None:
@@ -1070,13 +1075,14 @@ class Runner:
                     self._log("flaw_advisory", slot=slot.id, detail=f.detail, critic_raw=c_flaw.text[:2000])
 
             # The trait is a majority of three calls (R&D, 2026-10-11): one call was unstable on 5 of 20 items.
-            votes = []
-            for tc in trait_completions:
-                self._count_tokens(tc)
-                votes.append(tc.text)
-            trait = compare_trait_votes(votes, slot.lesson)
-            self._note(slot, "trait", trait, json.dumps(votes, ensure_ascii=False))
-            self._gated_or_advisory(verdicts, slot, trait, json.dumps(votes, ensure_ascii=False), self.trait_gate, "trait_advisory")
+            if run_traits:
+                votes = []
+                for tc in trait_completions:
+                    self._count_tokens(tc)
+                    votes.append(tc.text)
+                trait = compare_trait_votes(votes, slot.lesson)
+                self._note(slot, "trait", trait, json.dumps(votes, ensure_ascii=False))
+                self._gated_or_advisory(verdicts, slot, trait, json.dumps(votes, ensure_ascii=False), self.trait_gate, "trait_advisory")
 
         for v, raw in verdicts:
             self.status.critic_asked += 1
