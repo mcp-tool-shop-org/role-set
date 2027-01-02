@@ -240,7 +240,7 @@ def record_excerpts(
 
 def harvest_repo(repo: Path, commit: str, *, name: str | None = None, max_per_kind: int = 12) -> tuple[list[Excerpt], int]:
     name = name or repo.name
-    if name in EXCLUDED_REPOS:
+    if name.strip().lower() in EXCLUDED_REPOS or repo.name.strip().lower() in EXCLUDED_REPOS:
         raise HarvestError(f"{name} is on the exclusion list and never enters the pool")
     if not re.fullmatch(r"[0-9a-f]{7,40}", commit):
         raise HarvestError(f"{name}: pin a commit sha, not a branch")
@@ -293,6 +293,19 @@ def harvest_repo(repo: Path, commit: str, *, name: str | None = None, max_per_ki
     return excerpts, dropped
 
 
+def _resolve_clone_path(clones_root: Path, name: str) -> Path:
+    """Resolve clones_root / name and refuse any traversal, separator, or symlink escape."""
+
+    if not isinstance(name, str) or not name.strip() or name in (".", "..") or "/" in name or "\\" in name:
+        raise HarvestError(f"{name!r}: clone name must be a single directory name under clones root")
+    root = clones_root.resolve()
+    candidate = clones_root / name
+    resolved = candidate.resolve()
+    if resolved == root or not resolved.is_relative_to(root):
+        raise HarvestError(f"{name!r}: clone path escapes clones root")
+    return resolved
+
+
 def harvest(allow_list: list[dict], clones_root: Path, out: Path) -> HarvestReport:
     """allow_list entries: {"name", "commit"}; the clone is clones_root/name. Writes out as JSONL."""
 
@@ -302,7 +315,8 @@ def harvest(allow_list: list[dict], clones_root: Path, out: Path) -> HarvestRepo
     for entry in allow_list:
         name, commit = entry["name"], entry["commit"]
         try:
-            got, dropped = harvest_repo(clones_root / name, commit, name=name)
+            clone_path = _resolve_clone_path(clones_root, name)
+            got, dropped = harvest_repo(clone_path, commit, name=name)
         except HarvestError as e:
             report.refused.append(str(e))
             continue
@@ -324,12 +338,26 @@ def harvest(allow_list: list[dict], clones_root: Path, out: Path) -> HarvestRepo
 
 
 def load_pool(path: Path) -> dict[str, list]:
-    """The pool grouped by content kind, as the runner takes it."""
+    """The pool grouped by content kind, as the runner takes it. Verifies the companion .sha256 seal."""
 
     from role_set.assemble import Material
 
+    seal = path.with_name(path.name + ".sha256")
+    if not seal.is_file():
+        raise HarvestError(f"REFUSED: missing seal {seal.name} for pool {path.name}")
+    try:
+        raw = path.read_bytes()
+        want = seal.read_text(encoding="utf-8").split()[0].strip().lower()
+    except (OSError, IndexError) as e:
+        raise HarvestError(f"REFUSED: cannot read pool {path.name} and its seal {seal.name} ({type(e).__name__})") from e
+    if not re.fullmatch(r"[0-9a-f]{64}", want):
+        raise HarvestError(f"REFUSED: invalid seal {seal.name} for pool {path.name}")
+    got = hashlib.sha256(raw).hexdigest()
+    if got != want:
+        raise HarvestError(f"REFUSED: {path.name} ({got[:12]}) doesn't match its seal ({want[:12]})")
+
     groups: dict[str, list] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in raw.decode("utf-8").splitlines():
         if not line.strip():
             continue
         d = json.loads(line)

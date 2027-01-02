@@ -16,6 +16,7 @@ import hashlib
 import json
 import re
 import subprocess
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -23,9 +24,14 @@ from role_set.store import ARMS, SOURCES, begin_ingest, finish_ingest, insert_di
 
 SCHEMA = "stage1-receipt-v1"
 HELD_OUT_PREFIXES = {"sx-": "SEALED", "pl-": "DEV", "rv-": "DEV"}
-# An absolute path: a drive letter, a UNC share, or a POSIX root (including Git Bash's /e/). Diagnostics rows carry
-# backup destinations and stop reasons; the store feeds round reports, and paths stay out of anything shared.
-ABS_PATH = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]:[\\/]|^\\\\[^\\]+\\|(?<![\w.:/])/(?:[a-z]|home|Users|mnt|root|tmp|var|opt|srv)/")
+HELD_OUT_ID_RE = re.compile(r"(?<![A-Za-z0-9_])(sx|pl|rv)-[A-Za-z0-9][A-Za-z0-9_-]*", re.IGNORECASE)
+# An absolute path: a drive letter, a UNC share, or a POSIX root (including Git Bash's /e/). The store feeds round
+# reports, and host paths stay out of anything shared.
+ABS_PATH = re.compile(
+    r"(?<![A-Za-z0-9])[A-Za-z]:[\\/]"
+    r"|(?:^|[\s\"'(=])\\\\[^\\\s]+\\"
+    r"|(?<![\w.:/])/(?:[a-z]|home|Users|mnt|root|tmp|var|opt|srv)/"
+)
 DENY_MARKERS = ("sealed", "interview", "pilot-30", "stage1-eval", "taskset")
 INTERVIEW_FILE = "docs/runs/stage1-eval/interview.py"
 SPAN = 8
@@ -65,8 +71,15 @@ class IngestResult:
         }
 
 
+def _norm_unicode(text: str) -> str:
+    nfkc = unicodedata.normalize("NFKC", text)
+    no_cf = "".join(ch for ch in nfkc if unicodedata.category(ch) != "Cf")
+    nfkd = unicodedata.normalize("NFKD", no_cf)
+    return "".join(ch for ch in nfkd if not unicodedata.combining(ch))
+
+
 def _norm_words(text: str) -> list[str]:
-    return re.sub(r"[^a-z0-9 ]+", " ", text.lower()).split()
+    return re.sub(r"[^a-z0-9 ]+", " ", _norm_unicode(text).lower()).split()
 
 
 def shingles(text: str, n: int = SPAN) -> set[tuple[str, ...]]:
@@ -143,17 +156,32 @@ def _has_pre_interview_key(obj) -> bool:
 
 
 def _match_held_out_prefix(key: str, val: str) -> tuple[str, str] | None:
-    norm = val.strip().lower()
+    norm = _norm_unicode(val).strip().lower()
     for prefix, code in HELD_OUT_PREFIXES.items():
         if norm.startswith(prefix):
             return (code, f"{key} {val!r} is a held-out id")
     return None
 
 
-def _find_held_out_id(obj) -> tuple[str, str] | None:
+def _match_held_out_text(key: str, val: str) -> tuple[str, str] | None:
+    norm = _norm_unicode(val)
+    m = HELD_OUT_ID_RE.search(norm)
+    if m is not None:
+        prefix = m.group(1).lower() + "-"
+        return (HELD_OUT_PREFIXES[prefix], f"{key} references held-out id {m.group(0)!r}")
+    return None
+
+
+def _find_held_out_id(obj, *, field_name: str = "value") -> tuple[str, str] | None:
+    if isinstance(obj, str):
+        return _match_held_out_text(field_name, obj)
     if isinstance(obj, dict):
         for key, val in obj.items():
+            key_label = key if isinstance(key, str) else field_name
             if isinstance(key, str):
+                hit = _match_held_out_text("key", key)
+                if hit is not None:
+                    return hit
                 k_low = key.strip().lower()
                 if k_low in ("id", "ids") or k_low.endswith(("_id", "_ids")):
                     if isinstance(val, str):
@@ -166,12 +194,12 @@ def _find_held_out_id(obj) -> tuple[str, str] | None:
                                 hit = _match_held_out_prefix(key, elem)
                                 if hit is not None:
                                     return hit
-            hit = _find_held_out_id(val)
+            hit = _find_held_out_id(val, field_name=key_label)
             if hit is not None:
                 return hit
     elif isinstance(obj, (list, tuple)):
         for item in obj:
-            hit = _find_held_out_id(item)
+            hit = _find_held_out_id(item, field_name=field_name)
             if hit is not None:
                 return hit
     return None
@@ -204,10 +232,9 @@ def check_row(row: dict, *, path_round: int, path_arm: str, path_seed: int, ques
     held_out = _find_held_out_id(row)
     if held_out is not None:
         return held_out
-    if src == "diagnostics":
-        for text in _strings(row):
-            if ABS_PATH.search(text):
-                return ("PATH", "a diagnostics field holds an absolute path; record it relative to the run's output root or as a label")
+    for text in _strings(row):
+        if ABS_PATH.search(text):
+            return ("PATH", "a row field holds an absolute host path; record it relative to the run's output root or as a label")
     if src != "diagnostics":
         for key in ("question_id", "lesson", "kind"):
             if not isinstance(row.get(key), str) or not row[key]:
@@ -222,6 +249,23 @@ def check_row(row: dict, *, path_round: int, path_arm: str, path_seed: int, ques
     return None
 
 
+def _check_receipt_file(path: Path, receipts_root: Path) -> Path:
+    """Refuse symlinked receipt files, paths escaping the receipts directory, or targets naming held-out sets."""
+
+    if path.is_symlink():
+        raise IngestError(f"REFUSED: receipt file {path.name} is a symlink")
+    resolved = path.resolve()
+    lowered = "/".join(resolved.parts).lower()
+    for marker in DENY_MARKERS:
+        if marker in lowered:
+            raise IngestError(f"REFUSED: receipt file {path.name} resolves to a held-out path ({marker})")
+    if not resolved.is_relative_to(receipts_root):
+        raise IngestError(f"REFUSED: receipt file {path.name} resolves outside the receipts directory")
+    if not resolved.is_file():
+        raise IngestError(f"REFUSED: receipt file {path.name} is not a regular file")
+    return resolved
+
+
 def ingest(receipts: Path, store_path: Path, *, questions: list[str], allow_dev: bool = False, amendment: str | None = None) -> IngestResult:
     path_round, path_arm, path_seed = check_receipts_dir(receipts)
     if allow_dev and not amendment:
@@ -229,33 +273,35 @@ def ingest(receipts: Path, store_path: Path, *, questions: list[str], allow_dev:
     q_shingles: set = set()
     for q in questions:
         q_shingles |= shingles(q)
+    receipts_root = receipts.resolve()
     files = sorted(receipts.glob("*.jsonl"))
     if not files:
         raise IngestError("REFUSED: no .jsonl receipts in the directory")
+    checked_files = [(f.name, _check_receipt_file(f, receipts_root)) for f in files]
     conn = open_store(store_path)
     try:
         ingest_id = begin_ingest(conn, receipts.name, amendment)
         accepted = duplicates = 0
         refusals: list[Refusal] = []
-        for f in files:
+        for fname, f in checked_files:
             for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
                 if not line.strip():
                     continue
                 try:
                     row = json.loads(line)
                 except json.JSONDecodeError as e:
-                    refusals.append(Refusal(f.name, n, "JSON", str(e)[:120]))
+                    refusals.append(Refusal(fname, n, "JSON", str(e)[:120]))
                     continue
                 bad = check_row(row, path_round=path_round, path_arm=path_arm, path_seed=path_seed, question_shingles=q_shingles, allow_dev=allow_dev)
                 if bad:
-                    refusals.append(Refusal(f.name, n, bad[0], bad[1]))
+                    refusals.append(Refusal(fname, n, bad[0], bad[1]))
                     continue
                 fresh = insert_diagnostics(conn, ingest_id, row) if row["source"] == "diagnostics" else insert_quiz(conn, ingest_id, row)
                 if fresh:
                     accepted += 1
                 else:
                     duplicates += 1
-        finish_ingest(conn, ingest_id, files=len(files), accepted=accepted, refused=len(refusals), refusals=[r.as_dict() for r in refusals])
+        finish_ingest(conn, ingest_id, files=len(checked_files), accepted=accepted, refused=len(refusals), refusals=[r.as_dict() for r in refusals])
     finally:
         conn.close()
-    return IngestResult(ingest_id=ingest_id, files=len(files), accepted=accepted, duplicates=duplicates, refusals=refusals)
+    return IngestResult(ingest_id=ingest_id, files=len(checked_files), accepted=accepted, duplicates=duplicates, refusals=refusals)

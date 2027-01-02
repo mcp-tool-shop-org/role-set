@@ -355,24 +355,33 @@ def _blind_critic(critic, forbidden: set[str], item_id: str):
     )
 
 
-def _load_eval_items(path: Path) -> tuple[dict, list[dict]]:
+def _verify_file_seal(path: Path, raw: bytes, *, require_seal: bool) -> None:
+    seal = waves.seal_path(path)
+    if not seal.is_file():
+        if require_seal:
+            raise CriticEvalError(f"REFUSED: missing seal {seal.name} for {path.name}")
+        return
+    try:
+        want = seal.read_text(encoding="utf-8").split()[0].strip().lower()
+    except (OSError, IndexError) as e:
+        raise CriticEvalError(f"REFUSED: cannot read the file and its seal {seal.name} ({type(e).__name__})") from e
+    if not re.fullmatch(r"[0-9a-f]{64}", want):
+        raise CriticEvalError(f"REFUSED: invalid seal {seal.name} for {path.name}")
+    got = hashlib.sha256(raw).hexdigest()
+    if got != want:
+        raise CriticEvalError(
+            f"REFUSED: {path.name} ({got[:12]}) doesn't match its seal ({want[:12]}); it changed in transit, so fetch it again"
+        )
+
+
+def _load_eval_items(path: Path, *, require_seal: bool = True) -> tuple[dict, list[dict]]:
     """Read items for `critic-eval` from a sealed waves file (`waves.read`) or a bench JSONL file (`id`, `material`,
-    `statement`, `key` per line, checking its `.sha256` seal when present)."""
+    `statement`, `key` per line), verifying its `.sha256` seal."""
 
     if not path.is_file():
         raise CriticEvalError(f"REFUSED: cannot read items file {path}")
-    seal = waves.seal_path(path)
     raw = path.read_bytes()
-    if seal.exists():
-        try:
-            want = seal.read_text(encoding="utf-8").split()[0].strip().lower()
-        except (OSError, IndexError) as e:
-            raise CriticEvalError(f"REFUSED: cannot read the drafts file and its seal {seal.name} ({type(e).__name__})") from e
-        got = hashlib.sha256(raw).hexdigest()
-        if got != want:
-            raise CriticEvalError(
-                f"REFUSED: {path.name} ({got[:12]}) doesn't match its seal ({want[:12]}); it changed in transit, so fetch it again"
-            )
+    _verify_file_seal(path, raw, require_seal=require_seal)
     try:
         lines = [json.loads(x) for x in raw.decode("utf-8").splitlines() if x.strip()]
     except ValueError as e:
@@ -416,7 +425,7 @@ def run_critic_eval(cfg: CriticEvalConfig, *, critic=None) -> dict:
         except PackError as e:
             raise CriticEvalError(str(e)) from e
 
-    header, drafts = _load_eval_items(cfg.items)
+    header, drafts = _load_eval_items(cfg.items, require_seal=not cfg.mock)
     input_sha256 = waves.file_sha256(cfg.items)
 
     verdict_from_sha256: str | None = None
@@ -1034,20 +1043,15 @@ def run_critic_eval(cfg: CriticEvalConfig, *, critic=None) -> dict:
 
 # ---- offline re-scorer (P0, Pc, P2, P3) ---------------------------------------------------------------------
 
-def _load_key_records(path: Path) -> tuple[dict | None, list[dict]]:
-    """Read items or alternate keys from a sealed waves file or a JSONL file (checking its .sha256 seal if present)."""
+def _load_key_records(path: Path, *, require_seal: bool = True) -> tuple[dict | None, list[dict]]:
+    """Read items or alternate keys from a sealed waves file or a JSONL file, verifying its `.sha256` seal."""
 
     if not path.is_file():
         raise CriticEvalError(f"REFUSED: cannot read items/key file {path}")
-    seal = waves.seal_path(path)
-    if seal.exists():
-        raw = path.read_bytes()
-        want = seal.read_text(encoding="utf-8").split()[0].strip().lower()
-        got = hashlib.sha256(raw).hexdigest()
-        if got != want:
-            raise CriticEvalError(f"REFUSED: {path.name} ({got[:12]}) doesn't match its seal ({want[:12]})")
+    raw = path.read_bytes()
+    _verify_file_seal(path, raw, require_seal=require_seal)
     try:
-        lines = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+        lines = [json.loads(x) for x in raw.decode("utf-8").splitlines() if x.strip()]
     except ValueError as e:
         raise CriticEvalError(f"REFUSED: cannot parse {path.name} ({type(e).__name__})") from e
     if not lines:
@@ -1509,7 +1513,7 @@ def run_critic_rescore_offline(cfg: CriticRescoreOfflineConfig) -> dict:
         raise CriticEvalError("REFUSED: critic-rescore-offline needs --items <items.jsonl>")
 
     items_path = Path(cfg.items)
-    items_header, base_items_list = _load_key_records(items_path)
+    items_header, base_items_list = _load_key_records(items_path, require_seal=not cfg.mock)
     items_sha256 = waves.file_sha256(items_path)
 
     eval_paths = [Path(p) for p in cfg.eval_files]
@@ -1614,7 +1618,7 @@ def run_critic_rescore_offline(cfg: CriticRescoreOfflineConfig) -> dict:
         by_item_id[ki["item_id"]] = len(key_items)
         key_items.append(ki)
     for kp in cfg.keys:
-        _, k_records = _load_key_records(Path(kp))
+        _, k_records = _load_key_records(Path(kp), require_seal=not cfg.mock)
         for ki in k_records:
             if ki["item_id"] in by_item_id:
                 idx = by_item_id[ki["item_id"]]

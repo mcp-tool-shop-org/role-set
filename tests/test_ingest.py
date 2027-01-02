@@ -189,3 +189,77 @@ def test_ingest_firewall_blocks_nested_uppercase_short_and_split_evasion():
 
     # Clean row still passes.
     assert check(quiz_row()) is None
+
+
+def test_ingest_firewall_blocks_symlinks_prose_ids_unicode_shingles_and_non_diag_host_paths(
+    receipts: Path, tmp_path: Path, monkeypatch
+):
+    from role_set.ingest import _check_receipt_file
+
+    def check(row):
+        return check_row(row, path_round=2, path_arm="ROLE", path_seed=0, question_shingles=Q_SHINGLES, allow_dev=False)
+
+    # 1. Held-out IDs in non-standard keys, dict keys, prose, and fullwidth Unicode are refused.
+    assert check(quiz_row(note="copied from sx-0041 during review"))[0] == "SEALED"
+    assert check(quiz_row(ref="pl-07"))[0] == "DEV"
+    assert check(quiz_row(answer="see rv-03-v1 for comparison"))[0] == "DEV"
+    assert check(quiz_row(extra={"sx-0099": "masked"}))[0] == "SEALED"
+    assert check(quiz_row(trace="fullwidth \uff53\uff58\uff0d\uff10\uff10\uff14\uff11 in prose"))[0] == "SEALED"
+
+    # 2. Unicode-obfuscated interview questions (fullwidth, combining marks, zero-width spaces) are caught.
+    q0 = QUESTIONS[0]
+    fullwidth_q = "".join(chr(ord(c) + 0xFEE0) if "!" <= c <= "~" else c for c in q0)
+    assert check(quiz_row(trace=fullwidth_q))[0] == "INTERVIEW"
+    zwsp_q = q0.replace("statement", "state\u200bment").replace("document", "docu\u200dment")
+    assert check(quiz_row(trace=zwsp_q))[0] == "INTERVIEW"
+    accented_q = q0.replace("e", "e\u0301").replace("a", "a\u0300")
+    assert check(quiz_row(trace=accented_q))[0] == "INTERVIEW"
+
+    # 3. Host absolute paths are refused on non-diagnostics rows (quiz/rehearsal) too, while /usr/ stays allowed.
+    assert check(quiz_row(trace="saved to D:/archive/stage1/2"))[0] == "PATH"
+    assert check(quiz_row(answer="read from /home/runner/out.jsonl"))[0] == "PATH"
+    assert check(quiz_row(trace=r"unc \\fileserver\share\eval.jsonl"))[0] == "PATH"
+    assert check(quiz_row(trace="the excerpt runs /usr/local/bin/tool, and the line decides it")) is None
+
+    # 4. Symlinked receipt files and paths resolving outside receipts/ or into held-out dirs are refused before DB write.
+    outside_dir = tmp_path / "sealed"
+    outside_dir.mkdir()
+    outside_file = outside_dir / "leak.jsonl"
+    outside_file.write_text(json.dumps(quiz_row()) + "\n", encoding="utf-8")
+
+    # Direct unit checks of _check_receipt_file cover symlink, held-out target, and outside-root branches cross-platform.
+    receipts_root = receipts.resolve()
+    normal_file = receipts / "clean.jsonl"
+    normal_file.write_text(json.dumps(quiz_row()) + "\n", encoding="utf-8")
+    assert _check_receipt_file(normal_file, receipts_root) == normal_file.resolve()
+
+    monkeypatch.setattr(Path, "is_symlink", lambda self: self.name == "sym.jsonl")
+    with pytest.raises(IngestError, match="symlink"):
+        _check_receipt_file(receipts / "sym.jsonl", receipts_root)
+    monkeypatch.undo()
+
+    orig_resolve = Path.resolve
+    monkeypatch.setattr(Path, "resolve", lambda self, *a, **kw: outside_file if self.name == "bad.jsonl" else orig_resolve(self, *a, **kw))
+    with pytest.raises(IngestError, match="held-out path"):
+        _check_receipt_file(receipts / "bad.jsonl", receipts_root)
+
+    plain_outside = tmp_path / "elsewhere" / "plain.jsonl"
+    plain_outside.parent.mkdir()
+    plain_outside.write_text(json.dumps(quiz_row()) + "\n", encoding="utf-8")
+    monkeypatch.setattr(Path, "resolve", lambda self, *a, **kw: plain_outside if self.name == "esc.jsonl" else orig_resolve(self, *a, **kw))
+    with pytest.raises(IngestError, match="outside the receipts directory"):
+        _check_receipt_file(receipts / "esc.jsonl", receipts_root)
+    monkeypatch.undo()
+
+    # End-to-end ingest refusal when a real symlink is present (on OSes that permit symlinks).
+    link_file = receipts / "linked.jsonl"
+    try:
+        link_file.symlink_to(outside_file)
+    except OSError:
+        pass
+    else:
+        db = tmp_path / "never-created.db"
+        with pytest.raises(IngestError, match="symlink"):
+            ingest(receipts, db, questions=QUESTIONS)
+        assert not db.exists()
+
