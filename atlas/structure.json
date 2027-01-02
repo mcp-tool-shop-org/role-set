@@ -2874,7 +2874,7 @@
           "path": "scripts/colab/scrub_log.py"
         },
         {
-          "hash": "740b1301d89d3cf41f11d3b4732489821587ae2c54378291e024366e9e88eadc",
+          "hash": "1611d1ecd935a87562bed4ee96b36b557658faced7e6beb456963d5723f5233c",
           "names": [
             "scripts/toolcount/__init__.py",
             "scripts/toolcount/compass_lists.py",
@@ -4864,10 +4864,10 @@
             {
               "in": "main",
               "kind": "except",
-              "line": 844
+              "line": 886
             }
           ],
-          "hash": "25d1d62e9e2c67cd9ec2c9d23aa2a7c4497e28048c5dbeb07d2de808b1096614",
+          "hash": "ff024302e74e13cc89053781dcb9fbd5f6ee7c88b7121a6df586e5713ff13294",
           "importOrder": [
             "src/role_set/__init__.py",
             "src/role_set/autostart.py",
@@ -5543,7 +5543,7 @@
             {
               "calls": [
                 {
-                  "line": 558,
+                  "line": 599,
                   "name": "PROFILES",
                   "passed": true,
                   "target": {
@@ -5559,14 +5559,14 @@
             {
               "calls": [
                 {
-                  "line": 765,
+                  "line": 806,
                   "name": "CriticEvalConfig",
                   "target": {
                     "file": "src/role_set/critic_eval.py"
                   }
                 },
                 {
-                  "line": 783,
+                  "line": 824,
                   "name": "run_critic_eval",
                   "target": {
                     "file": "src/role_set/critic_eval.py"
@@ -5581,14 +5581,14 @@
             {
               "calls": [
                 {
-                  "line": 789,
+                  "line": 830,
                   "name": "CriticRescoreOfflineConfig",
                   "target": {
                     "file": "src/role_set/critic_eval.py"
                   }
                 },
                 {
-                  "line": 796,
+                  "line": 837,
                   "name": "run_critic_rescore_offline",
                   "target": {
                     "file": "src/role_set/critic_eval.py"
@@ -5603,14 +5603,14 @@
             {
               "calls": [
                 {
-                  "line": 802,
+                  "line": 843,
                   "name": "RescoreConfig",
                   "target": {
                     "file": "src/role_set/rescore.py"
                   }
                 },
                 {
-                  "line": 815,
+                  "line": 856,
                   "name": "run_rescore",
                   "target": {
                     "file": "src/role_set/rescore.py"
@@ -5625,28 +5625,28 @@
             {
               "calls": [
                 {
-                  "line": 823,
+                  "line": 864,
                   "name": "stamp",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 824,
+                  "line": 865,
                   "name": "check_file",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 824,
+                  "line": 865,
                   "name": "refuse_repeats",
                   "target": {
                     "file": "src/role_set/__init__.py"
                   }
                 },
                 {
-                  "line": 828,
+                  "line": 869,
                   "name": "render",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -5661,7 +5661,7 @@
             {
               "calls": [
                 {
-                  "line": 833,
+                  "line": 874,
                   "name": "run",
                   "target": {
                     "file": "src/role_set/__init__.py"
@@ -5676,7 +5676,7 @@
             {
               "calls": [
                 {
-                  "line": 558,
+                  "line": 599,
                   "name": "PROFILES",
                   "passed": true,
                   "target": {
@@ -11961,7 +11961,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 55,
+      "testedBy": 56,
       "unresolvedSites": 0
     },
     {
@@ -14103,6 +14103,20 @@
         },
         {
           "exports": [
+            "test_argparse_error_emits_json_when_flag_follows_subcommand",
+            "test_argparse_error_emits_json_when_flag_precedes_subcommand",
+            "test_argparse_error_stays_text_by_default"
+          ],
+          "hash": "98ec694147a767922c0b08c00a5c07af2da545c1c600b6f0695a2d892b9b1292",
+          "importsFiles": [
+            "src/role_set/cli.py"
+          ],
+          "path": "tests/test_wave_g24_cli_json_errors.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
             "test_a_critique_wave_continues_drafts_whose_header_kept_card_pins_as_batch_pins",
             "test_a_critique_wave_still_refuses_another_batch",
             "test_a_new_header_keeps_the_card_with_the_writer",
@@ -14684,7 +14698,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 58
+          "files": 59
         },
         {
           "boundary": "fuzz",
@@ -14788,7 +14802,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 58,
+          "files": 59,
           "job": "test",
           "runner": "pytest",
           "step": "Test"
@@ -14796,7 +14810,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 58,
+          "files": 59,
           "job": "test-py313",
           "runner": "pytest",
           "step": "Test"
@@ -14804,7 +14818,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 58,
+          "files": 59,
           "job": "test-py314",
           "runner": "pytest",
           "step": "Test"
@@ -14812,7 +14826,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 58,
+          "files": 59,
           "job": "sweep",
           "runner": "pytest",
           "step": "Sweep"
@@ -15409,8 +15423,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "874fbcc70a31161df8bcc507bad30519919e68c9",
-    "tracked": 236
+    "commit": "6894cb9bd2a36f700587754476ccf5c34e6a674b",
+    "tracked": 237
   },
   "landings": [
     {
@@ -16674,6 +16688,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 78,
+  "testFiles": 79,
   "unassigned": []
 }

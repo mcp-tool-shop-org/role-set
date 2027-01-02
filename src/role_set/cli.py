@@ -500,6 +500,41 @@ def _harvest(args: argparse.Namespace) -> int:
     return 0 if report.excerpts else 2
 
 
+def _requested_error_format(argv: list[str] | None) -> str:
+    tokens = sys.argv[1:] if argv is None else list(argv)
+    fmt = "text"
+    for idx, tok in enumerate(tokens):
+        if tok == "--":
+            break
+        if tok == "--error-format" and idx + 1 < len(tokens):
+            if tokens[idx + 1] in ("text", "json"):
+                fmt = tokens[idx + 1]
+        elif tok.startswith("--error-format="):
+            val = tok.split("=", 1)[1]
+            if val in ("text", "json"):
+                fmt = val
+    return fmt
+
+
+class _StructuredArgumentParser(argparse.ArgumentParser):
+    """ArgumentParser that emits structured JSON errors when --error-format=json is requested."""
+
+    def __init__(self, *args, error_format: str = "text", **kwargs) -> None:
+        self._error_format = error_format
+        super().__init__(*args, **kwargs)
+
+    def error(self, message: str):
+        if self._error_format == "json":
+            _emit_error(
+                "INVALID_ARGS",
+                message,
+                "Run `role-set --help` to see valid commands and flags.",
+                error_format="json",
+            )
+            self.exit(2)
+        super().error(message)
+
+
 def _global_flags_parent() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument(
@@ -517,9 +552,15 @@ def _global_flags_parent() -> argparse.ArgumentParser:
     return common
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(*, error_format: str = "text") -> argparse.ArgumentParser:
     common = _global_flags_parent()
-    p = argparse.ArgumentParser(prog="role-set", description=__doc__)
+
+    class _BoundParser(_StructuredArgumentParser):
+        def __init__(self, *args, **kwargs) -> None:
+            kwargs.setdefault("error_format", error_format)
+            super().__init__(*args, **kwargs)
+
+    p = _BoundParser(prog="role-set", description=__doc__)
     p.add_argument("--version", action="version", version=f"role-set {__version__}")
     p.add_argument(
         "--error-format",
@@ -533,7 +574,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=False,
         help="include the full Python traceback on stderr when a command fails",
     )
-    sub = p.add_subparsers(dest="command", required=True)
+    sub = p.add_subparsers(dest="command", required=True, parser_class=_BoundParser)
 
     a = sub.add_parser("plan", parents=[common], help="fix every slot for a batch; no model call")
     a.add_argument("--role", default="verifier", help="role pack name to plan for (default: verifier)")
@@ -838,7 +879,8 @@ def _pilot_auto(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    err_fmt = _requested_error_format(argv)
+    args = build_parser(error_format=err_fmt).parse_args(argv)
     try:
         return args.func(args)
     except Exception as exc:
