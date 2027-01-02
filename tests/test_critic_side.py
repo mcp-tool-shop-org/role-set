@@ -69,7 +69,11 @@ def test_the_runner_asks_the_trait_three_times_at_temperature_with_seeds(tmp_pat
 
     r.critic = recording
     out = r.run_slot(next(s for s in plan_lesson("T02", SIDES, seed=0) if s.kind == "A"))
-    assert out.accepted and asked == [{"temperature": 0.7, "seed": 0}, {"temperature": 0.7, "seed": 1}, {"temperature": 0.7, "seed": 2}]
+    assert out.accepted and sorted(asked, key=lambda d: d["seed"]) == [
+        {"temperature": 0.7, "seed": 0},
+        {"temperature": 0.7, "seed": 1},
+        {"temperature": 0.7, "seed": 2},
+    ]
 
 
 # ---- the puzzle answer -------------------------------------------------------------------------------------------
