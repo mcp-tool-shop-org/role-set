@@ -505,3 +505,46 @@ def test_load_pool_enforces_sha256_seal_and_harvest_hardening(clones, tmp_path: 
         with pytest.raises(HarvestError, match="escapes clones root"):
             _resolve_clone_path(root, "escape-link")
 
+
+def test_harvest_repo_batches_blob_reads_via_single_cat_file_process(clones, monkeypatch):
+    import role_set.harvest as harvest_mod
+
+    root, shas = clones
+    repo = root / "good-tool"
+    # Add 20 extra candidate files so per-file git show would spawn >20 subprocesses.
+    for i in range(20):
+        (repo / "src" / f"mod_{i}.py").write_text(
+            f"def helper_{i}(value):\n    if value > {i}:\n        return value + 1\n    return value\n",
+            encoding="utf-8",
+        )
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "add many modules")
+    sha = _git(repo, "rev-parse", "HEAD")
+
+    git_run_calls: list[tuple[str, ...]] = []
+    popen_calls: list[list[str]] = []
+    orig_git = harvest_mod._git
+    orig_popen = subprocess.Popen
+
+    def spy_git(r: Path, *args: str) -> str:
+        git_run_calls.append(args)
+        return orig_git(r, *args)
+
+    def spy_popen(cmd, *args, **kwargs):
+        popen_calls.append(list(cmd))
+        return orig_popen(cmd, *args, **kwargs)
+
+    monkeypatch.setattr(harvest_mod, "_git", spy_git)
+    monkeypatch.setattr(harvest_mod.subprocess, "Popen", spy_popen)
+
+    excerpts, _dropped = harvest_repo(repo, sha, name="good-tool", max_per_kind=12)
+    assert len(excerpts) >= 12
+    # Only ls-tree runs via _git(); zero per-file `git show` subprocesses.
+    assert [c[0] for c in git_run_calls] == ["ls-tree"]
+    # Exactly one `git cat-file --batch` subprocess served every blob read
+    # (subprocess.run for ls-tree also delegates to subprocess.Popen).
+    cat_file_calls = [c for c in popen_calls if "cat-file" in c and "--batch" in c]
+    assert len(cat_file_calls) == 1
+    assert len(popen_calls) == 2
+    assert not any("show" in c for c in popen_calls)
+

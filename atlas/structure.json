@@ -7786,72 +7786,82 @@
               "line": 83
             },
             {
+              "in": "show",
+              "kind": "raise",
+              "line": 140
+            },
+            {
+              "in": "show",
+              "kind": "raise",
+              "line": 144
+            },
+            {
               "in": "licence_line",
               "kind": "except",
-              "line": 90
+              "line": 154
             },
             {
               "in": "licence_line",
               "kind": "raise",
-              "line": 91
+              "line": 155
             },
             {
               "in": "licence_line",
               "kind": "raise",
-              "line": 94
+              "line": 158
             },
             {
               "in": "harvest_repo",
               "kind": "raise",
-              "line": 244
+              "line": 308
             },
             {
               "in": "harvest_repo",
               "kind": "raise",
-              "line": 246
+              "line": 310
             },
             {
               "in": "_resolve_clone_path",
               "kind": "raise",
-              "line": 300
+              "line": 366
             },
             {
               "in": "_resolve_clone_path",
               "kind": "raise",
-              "line": 305
+              "line": 371
             },
             {
               "in": "harvest",
               "kind": "except",
-              "line": 320
+              "line": 386
             },
             {
               "in": "load_pool",
               "kind": "raise",
-              "line": 347
+              "line": 413
             },
             {
               "in": "load_pool",
               "kind": "except",
-              "line": 351
+              "line": 417
             },
             {
               "in": "load_pool",
               "kind": "raise",
-              "line": 352
+              "line": 418
             },
             {
               "in": "load_pool",
               "kind": "raise",
-              "line": 354
+              "line": 420
             },
             {
               "in": "load_pool",
               "kind": "raise",
-              "line": 357
+              "line": 423
             }
           ],
-          "hash": "91bf3509e7f8516699a034664997612164d1fd92ecbb285085816a5e331f4716",
+          "hash": "7aad139284cfd13766e8a38283e7ac8f24c10deaa1fb2c81b12eb284454ccfc2",
           "importsFiles": [
             "src/role_set/assemble.py"
           ],
@@ -7860,7 +7870,20 @@
             {
               "calls": [
                 {
-                  "line": 105,
+                  "line": 153,
+                  "name": "show",
+                  "target": null
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "licence_line"
+            },
+            {
+              "calls": [
+                {
+                  "line": 169,
                   "name": "splitlines",
                   "target": null
                 }
@@ -7873,7 +7896,7 @@
             {
               "calls": [
                 {
-                  "line": 121,
+                  "line": 185,
                   "name": "splitlines",
                   "target": null
                 }
@@ -7886,7 +7909,7 @@
             {
               "calls": [
                 {
-                  "line": 148,
+                  "line": 212,
                   "name": "splitlines",
                   "target": null
                 }
@@ -7899,7 +7922,7 @@
             {
               "calls": [
                 {
-                  "line": 229,
+                  "line": 293,
                   "name": "splitlines",
                   "target": null
                 }
@@ -7912,7 +7935,13 @@
             {
               "calls": [
                 {
-                  "line": 105,
+                  "line": 153,
+                  "name": "show",
+                  "target": null,
+                  "via": "licence_line"
+                },
+                {
+                  "line": 169,
                   "name": "splitlines",
                   "target": null,
                   "via": "changelog_excerpts"
@@ -7926,7 +7955,7 @@
             {
               "calls": [
                 {
-                  "line": 301,
+                  "line": 367,
                   "name": "resolve",
                   "target": null
                 }
@@ -7939,29 +7968,35 @@
             {
               "calls": [
                 {
-                  "line": 301,
+                  "line": 367,
                   "name": "resolve",
                   "target": null,
                   "via": "_resolve_clone_path"
                 },
                 {
-                  "line": 105,
+                  "line": 153,
+                  "name": "show",
+                  "target": null,
+                  "via": "licence_line"
+                },
+                {
+                  "line": 169,
                   "name": "splitlines",
                   "target": null,
                   "via": "changelog_excerpts"
                 },
                 {
-                  "line": 330,
+                  "line": 396,
                   "name": "open",
                   "target": null
                 },
                 {
-                  "line": 334,
+                  "line": 400,
                   "name": "read_bytes",
                   "target": null
                 },
                 {
-                  "line": 335,
+                  "line": 401,
                   "name": "with_name",
                   "target": null
                 }
@@ -7974,17 +8009,17 @@
             {
               "calls": [
                 {
-                  "line": 345,
+                  "line": 411,
                   "name": "with_name",
                   "target": null
                 },
                 {
-                  "line": 349,
+                  "line": 415,
                   "name": "read_bytes",
                   "target": null
                 },
                 {
-                  "line": 364,
+                  "line": 430,
                   "name": "Material",
                   "target": {
                     "file": "src/role_set/assemble.py"
@@ -10150,70 +10185,70 @@
             {
               "in": "open_slot",
               "kind": "except",
-              "line": 1120
+              "line": 1126
             },
             {
               "in": "open_slot",
               "kind": "except",
-              "line": 1127
+              "line": 1133
             },
             {
               "in": "locked_for",
               "kind": "raise",
-              "line": 1155
+              "line": 1161
             },
             {
               "in": "mechanical",
               "kind": "except",
-              "line": 1173
+              "line": 1179
             },
             {
               "in": "mechanical",
               "kind": "except",
-              "line": 1186
+              "line": 1192
             },
             {
               "in": "mechanical",
               "kind": "except",
-              "line": 1207
+              "line": 1213
             },
             {
               "in": "mechanical",
               "kind": "except",
-              "line": 1249
+              "line": 1255
             },
             {
               "in": "write_step",
               "kind": "except",
-              "line": 1267
+              "line": 1273
             },
             {
               "in": "critique_step",
               "kind": "except",
-              "line": 1299
+              "line": 1305
             },
             {
               "in": "_halt_cell",
               "kind": "raise",
-              "line": 1445
+              "line": 1451
             },
             {
               "in": "one",
               "kind": "except",
-              "line": 1488
+              "line": 1494
             },
             {
               "in": "one",
               "kind": "raise",
-              "line": 1496
+              "line": 1502
             },
             {
               "in": "_finish",
               "kind": "except",
-              "line": 1529
+              "line": 1535
             }
           ],
-          "hash": "1dc6bc223cdcec500c3a7b1086da2ceb1baf387a0abebd39037378e6d4e9dc68",
+          "hash": "a280d72b39c2261a5bfe8986070f11a1550d14d9c3e287d98cbecbf242cc53f6",
           "importOrder": [
             "src/role_set/assemble.py",
             "src/role_set/callcache.py",
@@ -11901,6 +11936,13 @@
         {
           "reads": 1,
           "where": [
+            "cwd:LICENSE"
+          ],
+          "writes": 0
+        },
+        {
+          "reads": 1,
+          "where": [
             "cwd:docs"
           ],
           "writes": 0
@@ -11955,7 +11997,7 @@
           "writes": 0
         }
       ],
-      "outsideReads": 74,
+      "outsideReads": 75,
       "outsideWrites": 19,
       "role": "code",
       "testRunners": [
@@ -12593,7 +12635,7 @@
             "test_three_unreadable_votes_are_not_unanimous_and_small_traits_are_thin",
             "test_trait_named_reads_the_trait_line_or_a_bare_id"
           ],
-          "hash": "52ca2888d184398948f2dd7f4d55f0d4adb15b4b2ba3fc72a433bab221990950",
+          "hash": "0d6c8cbabb64d573ca83e809d86c0b3e84907aca9104438fea5f02004250e36d",
           "importOrder": [
             "src/role_set/critic.py",
             "src/role_set/critic_control.py",
@@ -12967,11 +13009,12 @@
             "test_cutters",
             "test_exemplars_are_read_pinned_and_picked_from_other_traits",
             "test_harvest_record_tiers_md_tables_cap_and_dedup",
+            "test_harvest_repo_batches_blob_reads_via_single_cat_file_process",
             "test_harvest_repo_checks_licence_exclusions_and_private_lines",
             "test_harvest_writes_a_pool_the_runner_can_load",
             "test_load_pool_enforces_sha256_seal_and_harvest_hardening"
           ],
-          "hash": "8db6874c2d0c0dff026e13a423ec5079c210294303bcaf02ffaf70ba51af1a45",
+          "hash": "6b670becc67643168814ef481dff2a38f8045d975d5c45e9419e226a9e007bc9",
           "importOrder": [
             "src/role_set/exemplars.py",
             "src/role_set/harvest.py",
@@ -14123,7 +14166,7 @@
             "test_critic_pass_short_circuits_on_primary_verdict_failure",
             "test_spent_spans_updates_incrementally_without_rescanning_accepted_rows"
           ],
-          "hash": "dd843234995dd38b952f17e6baf3a291502816e3082b2da45bc3cf34cace84cb",
+          "hash": "8771dcd7828ae6d4fc26a49251bafdca35997f1a4b9aed4567e9035bb5bfeaa7",
           "importOrder": [
             "src/role_set/__init__.py",
             "src/role_set/runner.py",
@@ -15449,7 +15492,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "d1efac9272190dba769ef7fd5a25f4e77bed550a",
+    "commit": "bea04455290933ccdd7fb14453bd21d4f3515fea",
     "tracked": 238
   },
   "landings": [

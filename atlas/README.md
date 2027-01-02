@@ -1,6 +1,6 @@
 # role-set: how it works
 
-Mapped at 2027-01-02 from commit d1efac9 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit bea0445 by Atlas 1.28.0.
 
 ## What this is
 
@@ -8,9 +8,9 @@ role-set plans every slot of a role-shaping batch, has a loopback model write on
 
 10 parts, mostly Python (133 files), shell (9), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and PowerShell (1). Work enters through 5 doors; the busiest is CI, which reaches 5 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run role-set.
 
-## What changed since 2027-01-02 (3950963)
+## What changed since 2027-01-02 (d1efac9)
 
-Nothing structural changed since 2027-01-02; 1 file added and 2 changed content.
+Nothing structural changed since 2027-01-02; 5 files changed content.
 
 ## What comes in
 
@@ -99,7 +99,7 @@ Read those in order to follow one run of role-set end to end. This path follows 
 - 9 writes and 33 reads use paths built at run time and are not named here.
 - 74 writes and 162 reads go to a path their caller passes, not to this repository.
 - 9 writes and 7 reads go to the directory the command is run in or a path their caller passes, not to this repository.
-- 15 reads go to the directory the command is run in, not to this repository.
+- 16 reads go to the directory the command is run in, not to this repository.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.
