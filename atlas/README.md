@@ -1,16 +1,16 @@
 # role-set: how it works
 
-Mapped at 2027-01-02 from commit 874fbcc by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 6894cb9 by Atlas 1.28.0.
 
 ## What this is
 
 role-set plans every slot of a role-shaping batch, has a loopback model write only the writer's parts, and passes each item through aspire-si's gates. It never rents a pod. (written by a person)
 
-10 parts, mostly Python (131 files), shell (9), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and PowerShell (1). Work enters through 5 doors; the busiest is CI, which reaches 5 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run role-set.
+10 parts, mostly Python (132 files), shell (9), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and PowerShell (1). Work enters through 5 doors; the busiest is CI, which reaches 5 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run role-set.
 
-## What changed since 2026-12-29 (6f701f9)
+## What changed since 2027-01-02 (874fbcc)
 
-Nothing structural changed since 2026-12-29; 2 files added and 17 changed content.
+Nothing structural changed since 2027-01-02; 1 file added and 2 changed content.
 
 ## What comes in
 
@@ -56,7 +56,7 @@ CI writes nothing this map can see.
 - **src/role_set/readout.py** and **tests/test_paid_run_data.py** changed together in 7 of 14 commits, and the tests part imports the src part.
 - **src/role_set/generate/recipes.py** and **tests/test_generate.py** changed together in 6 of 12 commits, and the tests part imports the src part.
 
-7 files changed together with their own tests, as expected.
+8 files changed together with their own tests, as expected.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
