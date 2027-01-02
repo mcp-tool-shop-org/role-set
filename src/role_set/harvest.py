@@ -84,9 +84,73 @@ def _git(repo: Path, *args: str) -> str:
     return proc.stdout
 
 
-def licence_line(repo: Path, commit: str) -> str:
+def _read_exact(stream, n: int) -> bytes:
+    chunks: list[bytes] = []
+    remaining = n
+    while remaining > 0:
+        chunk = stream.read(remaining)
+        if not chunk:
+            break
+        chunks.append(chunk)
+        remaining -= len(chunk)
+    return b"".join(chunks)
+
+
+class _GitBatchReader:
+    """Read git blobs at a pinned commit through one persistent `git cat-file --batch` process."""
+
+    def __init__(self, repo: Path, commit: str) -> None:
+        self._repo = repo
+        self._commit = commit
+        self._proc: subprocess.Popen[bytes] | None = None
+
+    def __enter__(self) -> _GitBatchReader:
+        self._proc = subprocess.Popen(
+            ["git", "-C", str(self._repo), "cat-file", "--batch"],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        proc = self._proc
+        self._proc = None
+        if proc is None:
+            return
+        try:
+            if proc.stdin is not None:
+                proc.stdin.close()
+        finally:
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+            proc.wait()
+
+    def show(self, path: str) -> str:
+        proc = self._proc
+        if proc is None or proc.stdin is None or proc.stdout is None:
+            return _git(self._repo, "show", f"{self._commit}:{path}")
+        proc.stdin.write(f"{self._commit}:{path}\n".encode("utf-8"))
+        proc.stdin.flush()
+        header = proc.stdout.readline()
+        if not header:
+            err = proc.stderr.read().decode("utf-8", errors="replace").strip()[:160] if proc.stderr else ""
+            raise HarvestError(f"git cat-file failed in {self._repo.name}: {err}")
+        header_text = header.decode("utf-8", errors="replace").strip()
+        parts = header_text.split()
+        if len(parts) < 3 or parts[1] != "blob":
+            raise HarvestError(f"git show failed in {self._repo.name}: {header_text}")
+        size = int(parts[2])
+        data = _read_exact(proc.stdout, size)
+        _read_exact(proc.stdout, 1)  # trailing LF emitted by git cat-file --batch
+        return data.decode("utf-8", errors="replace")
+
+
+def licence_line(repo: Path, commit: str, *, reader: _GitBatchReader | None = None) -> str:
     try:
-        text = _git(repo, "show", f"{commit}:LICENSE")
+        text = reader.show("LICENSE") if reader is not None else _git(repo, "show", f"{commit}:LICENSE")
     except HarvestError:
         raise HarvestError(f"{repo.name}: no LICENSE file at {commit[:12]}") from None
     first = next((line.strip() for line in text.splitlines() if line.strip()), "")
@@ -244,52 +308,54 @@ def harvest_repo(repo: Path, commit: str, *, name: str | None = None, max_per_ki
         raise HarvestError(f"{name} is on the exclusion list and never enters the pool")
     if not re.fullmatch(r"[0-9a-f]{7,40}", commit):
         raise HarvestError(f"{name}: pin a commit sha, not a branch")
-    licence = licence_line(repo, commit)
-    files = _git(repo, "ls-tree", "-r", "--name-only", commit).splitlines()
     excerpts: list[Excerpt] = []
     dropped = 0
     counts: dict[str, int] = {}
     seen_texts: set[str] = set()
 
-    def add(kind: str, text: str, path: str, start: int, end: int) -> None:
-        nonlocal dropped
-        if counts.get(kind, 0) >= max_per_kind:
-            return
-        if PRIVATE_LINE.search(text):
-            dropped += 1
-            return
-        if "MIT License" in text:
-            dropped += 1
-            return
-        if text in seen_texts:
-            return
-        seen_texts.add(text)
-        counts[kind] = counts.get(kind, 0) + 1
-        excerpts.append(Excerpt(text, kind, {"repo": name, "commit": commit, "path": path, "lines": _lines_ref(start, end), "licence": licence}))
+    with _GitBatchReader(repo, commit) as reader:
+        licence = licence_line(repo, commit, reader=reader)
+        files = _git(repo, "ls-tree", "-r", "--name-only", commit).splitlines()
 
-    for path in files:
-        base = path.rsplit("/", 1)[-1].lower()
-        if base == "changelog.md":
-            for text, s, e in changelog_excerpts(_git(repo, "show", f"{commit}:{path}")):
-                add("changelog", text, path, s, e)
-        elif base == "readme.md" and "/" not in path:
-            for kind, text, s, e in readme_excerpts(_git(repo, "show", f"{commit}:{path}")):
-                add(kind, text, path, s, e)
-        elif path.endswith(CODE_SUFFIXES) and ("/src/" in path or path.startswith("src/")) and "test" not in path.lower():
-            if counts.get("code", 0) >= max_per_kind:
-                continue
-            for text, s, e in code_excerpts(_git(repo, "show", f"{commit}:{path}")):
-                add("code", text, path, s, e)
+        def add(kind: str, text: str, path: str, start: int, end: int) -> None:
+            nonlocal dropped
+            if counts.get(kind, 0) >= max_per_kind:
+                return
+            if PRIVATE_LINE.search(text):
+                dropped += 1
+                return
+            if "MIT License" in text:
+                dropped += 1
+                return
+            if text in seen_texts:
+                return
+            seen_texts.add(text)
+            counts[kind] = counts.get(kind, 0) + 1
+            excerpts.append(Excerpt(text, kind, {"repo": name, "commit": commit, "path": path, "lines": _lines_ref(start, end), "licence": licence}))
 
-    record_paths = sorted(
-        (p for p in files if not _skip_record_path(p)),
-        key=lambda p: (_record_tier(p), hashlib.sha256(f"{name}:{p}".encode()).hexdigest()),
-    )
-    for path in record_paths:
-        if counts.get("record", 0) >= max_per_kind:
-            break
-        for text, s, e in record_excerpts(_git(repo, "show", f"{commit}:{path}"), path)[:2]:
-            add("record", text, path, s, e)
+        for path in files:
+            base = path.rsplit("/", 1)[-1].lower()
+            if base == "changelog.md":
+                for text, s, e in changelog_excerpts(reader.show(path)):
+                    add("changelog", text, path, s, e)
+            elif base == "readme.md" and "/" not in path:
+                for kind, text, s, e in readme_excerpts(reader.show(path)):
+                    add(kind, text, path, s, e)
+            elif path.endswith(CODE_SUFFIXES) and ("/src/" in path or path.startswith("src/")) and "test" not in path.lower():
+                if counts.get("code", 0) >= max_per_kind:
+                    continue
+                for text, s, e in code_excerpts(reader.show(path)):
+                    add("code", text, path, s, e)
+
+        record_paths = sorted(
+            (p for p in files if not _skip_record_path(p)),
+            key=lambda p: (_record_tier(p), hashlib.sha256(f"{name}:{p}".encode()).hexdigest()),
+        )
+        for path in record_paths:
+            if counts.get("record", 0) >= max_per_kind:
+                break
+            for text, s, e in record_excerpts(reader.show(path), path)[:2]:
+                add("record", text, path, s, e)
     return excerpts, dropped
 
 
