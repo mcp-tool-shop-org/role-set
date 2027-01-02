@@ -4688,7 +4688,7 @@
               "line": 308
             }
           ],
-          "hash": "2e9ceb8725b9bdf781fb37434f31f044dbf8adf943ba86bff5ae5706890ab995",
+          "hash": "a072769eaa3ed740ccc4c84df4cf8398b45bc010b10fca20417d5c06dbc84055",
           "importsFiles": [
             "src/role_set/__init__.py",
             "src/role_set/cards.py",
@@ -10120,100 +10120,100 @@
             {
               "in": "_record_call",
               "kind": "except",
-              "line": 695
+              "line": 738
             },
             {
               "in": "_record_call",
               "kind": "raise",
-              "line": 706
+              "line": 749
             },
             {
               "in": "warmup",
               "kind": "except",
-              "line": 739
+              "line": 783
             },
             {
               "in": "_material_for",
               "kind": "raise",
-              "line": 769
+              "line": 813
             },
             {
               "in": "_material_for",
               "kind": "raise",
-              "line": 776
+              "line": 820
             },
             {
               "in": "_material_for",
               "kind": "raise",
-              "line": 785
+              "line": 829
             },
             {
               "in": "open_slot",
               "kind": "except",
-              "line": 990
+              "line": 1120
             },
             {
               "in": "open_slot",
               "kind": "except",
-              "line": 997
+              "line": 1127
             },
             {
               "in": "locked_for",
               "kind": "raise",
-              "line": 1025
+              "line": 1155
             },
             {
               "in": "mechanical",
               "kind": "except",
-              "line": 1043
+              "line": 1173
             },
             {
               "in": "mechanical",
               "kind": "except",
-              "line": 1056
+              "line": 1186
             },
             {
               "in": "mechanical",
               "kind": "except",
-              "line": 1077
+              "line": 1207
             },
             {
               "in": "mechanical",
               "kind": "except",
-              "line": 1119
+              "line": 1249
             },
             {
               "in": "write_step",
               "kind": "except",
-              "line": 1137
+              "line": 1267
             },
             {
               "in": "critique_step",
               "kind": "except",
-              "line": 1169
+              "line": 1299
             },
             {
               "in": "_halt_cell",
               "kind": "raise",
-              "line": 1312
+              "line": 1445
             },
             {
               "in": "one",
               "kind": "except",
-              "line": 1355
+              "line": 1488
             },
             {
               "in": "one",
               "kind": "raise",
-              "line": 1363
+              "line": 1496
             },
             {
               "in": "_finish",
               "kind": "except",
-              "line": 1396
+              "line": 1529
             }
           ],
-          "hash": "09aea030223cd7605aca003514b2e415c4b5aa2d138c8bca2fb07b6e0633f996",
+          "hash": "1dc6bc223cdcec500c3a7b1086da2ceb1baf387a0abebd39037378e6d4e9dc68",
           "importOrder": [
             "src/role_set/assemble.py",
             "src/role_set/callcache.py",
@@ -11961,7 +11961,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 56,
+      "testedBy": 57,
       "unresolvedSites": 0
     },
     {
@@ -14118,6 +14118,31 @@
         },
         {
           "exports": [
+            "test_critic_pass_runs_post_primary_checks_concurrently_in_canonical_order",
+            "test_critic_pass_short_circuits_on_gated_kind_b_answer_failure",
+            "test_critic_pass_short_circuits_on_primary_verdict_failure",
+            "test_spent_spans_updates_incrementally_without_rescanning_accepted_rows"
+          ],
+          "hash": "dd843234995dd38b952f17e6baf3a291502816e3082b2da45bc3cf34cace84cb",
+          "importOrder": [
+            "src/role_set/__init__.py",
+            "src/role_set/runner.py",
+            "src/role_set/plan.py",
+            "src/role_set/transport.py",
+            "tests/test_runner.py"
+          ],
+          "importsFiles": [
+            "src/role_set/__init__.py",
+            "src/role_set/plan.py",
+            "src/role_set/runner.py",
+            "src/role_set/transport.py",
+            "tests/test_runner.py"
+          ],
+          "path": "tests/test_wave_g35_critic_and_spent_perf.py",
+          "pytestStyle": true
+        },
+        {
+          "exports": [
             "test_a_critique_wave_continues_drafts_whose_header_kept_card_pins_as_batch_pins",
             "test_a_critique_wave_still_refuses_another_batch",
             "test_a_new_header_keeps_the_card_with_the_writer",
@@ -14699,7 +14724,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 59
+          "files": 60
         },
         {
           "boundary": "fuzz",
@@ -14803,7 +14828,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 59,
+          "files": 60,
           "job": "test",
           "runner": "pytest",
           "step": "Test"
@@ -14811,7 +14836,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 59,
+          "files": 60,
           "job": "test-py313",
           "runner": "pytest",
           "step": "Test"
@@ -14819,7 +14844,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 59,
+          "files": 60,
           "job": "test-py314",
           "runner": "pytest",
           "step": "Test"
@@ -14827,7 +14852,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 59,
+          "files": 60,
           "job": "sweep",
           "runner": "pytest",
           "step": "Sweep"
@@ -15424,8 +15449,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "395096357851bdf00c1c9e006a955ac53f11ef5c",
-    "tracked": 237
+    "commit": "d1efac9272190dba769ef7fd5a25f4e77bed550a",
+    "tracked": 238
   },
   "landings": [
     {
@@ -16689,6 +16714,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 79,
+  "testFiles": 80,
   "unassigned": []
 }

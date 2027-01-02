@@ -319,9 +319,27 @@ class CallJournal:
         self.side_pairing = side_pairing
         self.post_refusal_span = post_refusal_span
         self.lock = threading.Lock()
+        self._thread_state = threading.local()
         self.counts = {"reused": 0, "called": 0}
         path.parent.mkdir(parents=True, exist_ok=True)
         path.touch()
+
+    def capture_thread_appends(self) -> list[tuple]:
+        """Buffer journal appends on the calling thread for ordered flushing by the caller."""
+        buf: list[tuple] = []
+        self._thread_state.buffer = buf
+        return buf
+
+    def release_thread_appends(self) -> list[tuple]:
+        """Stop buffering appends on the calling thread and return captured entries."""
+        buf = getattr(self._thread_state, "buffer", None)
+        self._thread_state.buffer = None
+        return buf if buf is not None else []
+
+    def flush_captured(self, entries: list[tuple]) -> None:
+        """Write previously captured append entries in the exact order provided."""
+        for key, role, c, reused, kw in entries:
+            self._append(key, role, c, reused, **kw)
 
     def _append(
         self,
@@ -335,6 +353,23 @@ class CallJournal:
         slot: str | None = None,
         attempt: int | None = None,
     ) -> None:
+        buf = getattr(self._thread_state, "buffer", None)
+        if buf is not None:
+            buf.append(
+                (
+                    key,
+                    role,
+                    c,
+                    reused,
+                    {
+                        "check": check,
+                        "messages_sha256": messages_sha256,
+                        "slot": slot,
+                        "attempt": attempt,
+                    },
+                )
+            )
+            return
         payload: dict = {
             "key": key,
             "role": role,
@@ -410,6 +445,7 @@ class CallJournal:
         call.card = eff_card
         call.takes_slot_id = getattr(fn, "takes_slot_id", False)  # the keyed mock is told the slot (Runner._writer_call)
         call.takes_check = True
+        call._journal = self
         return call
 
     def summary(self) -> dict:
