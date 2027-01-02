@@ -271,7 +271,7 @@ scrub_log() {
   sed -u -E \
     -e 's/(([Xx]-)?colab-runtime-proxy-token"?[[:space:]]*[:=][[:space:]]*"?)[^] "'"'"'&;,)}]+/\1[REDACTED]/g' \
     -e 's/("?(access_token|refresh_token|id_token|client_secret|oauth_token)"?[[:space:]]*[:=][[:space:]]*"?)[^] "'"'"'&;,)}]+/\1[REDACTED]/g' \
-    -e 's/([Bb]earer[[:space:]]+)[A-Za-z0-9._~+\/=-]+/\1[REDACTED]/g' \
+    -e 's/([Bb]earer[[:space:]]+)[A-Za-z0-9._~+\/=-]+/\1REDACTED/g' \
     -e 's/ya29\.[A-Za-z0-9._-]+/[REDACTED_OAUTH_TOKEN]/g' \
     -e 's/1\/\/[A-Za-z0-9._-]+/[REDACTED_OAUTH_TOKEN]/g' \
     -e 's/eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}/[REDACTED_JWT]/g' \
