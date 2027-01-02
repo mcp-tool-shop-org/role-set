@@ -76,6 +76,7 @@ class StubLlama:
         self.cached_tokens = int(cached_tokens)
         self._flight_lock = threading.Lock()
         self._flight_cond = threading.Condition(self._flight_lock)
+        self._closed = False
         self._critic_lock = threading.Lock()
         self._arrival_seq = 0
         self.in_flight = 0
@@ -276,8 +277,11 @@ class StubLlama:
                     )
                     stub.requests.append(body)
                     stub._flight_cond.notify_all()
-                    if stub.parallel > 1:
-                        stub._flight_cond.wait_for(lambda: stub.in_flight >= stub.parallel, timeout=0.08)
+                    if stub.parallel > 1 and stub.max_in_flight < stub.parallel:
+                        stub._flight_cond.wait_for(
+                            lambda: stub._closed or stub.max_in_flight >= stub.parallel,
+                            timeout=2.0,
+                        )
                     in_flight_active = True
                 try:
                     if stub.out_of_order and stub.parallel > 1:
@@ -362,6 +366,9 @@ class StubLlama:
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
     def close(self) -> None:
+        with self._flight_cond:
+            self._closed = True
+            self._flight_cond.notify_all()
         self.server.shutdown()
         self.server.server_close()
 

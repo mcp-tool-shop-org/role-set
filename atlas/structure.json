@@ -444,7 +444,7 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "fd80b97d8a40767559595c7c84effefa9d3eaeae97be5601efef5d1547b3fe8e",
+          "hash": "660da6973d1b3fd4bb0e6230f88494eb4d790681fb7ff42ebd4ba41d865fbcb0",
           "path": "SHIP_GATE.md"
         },
         {
@@ -12067,7 +12067,7 @@
           "path": "tests/fixtures/window12g12h-chain.tar.gz"
         },
         {
-          "hash": "096c6e88d796f1a32fe59c363081338c2c5455f22a417bff62a945926db66031",
+          "hash": "db0b96a90532e352beef437d05338e98174a2889acbd3057af4568cb503a78de",
           "importsFiles": [
             "src/role_set/mock.py"
           ],
@@ -12195,9 +12195,10 @@
             "test_stub_check_5_and_7_full_6_arm_run_and_non_zero_exit_if_arm_missing",
             "test_stub_check_6_join_survives_out_of_order_completion",
             "test_stub_check_8_cap_watcher_cuts_cleanly_and_preserves_checkpoint_rows",
-            "test_stub_in_flight_decremented_before_response_sent_under_post_response_interleaving"
+            "test_stub_in_flight_decremented_before_response_sent_under_post_response_interleaving",
+            "test_stub_llama_initial_barrier_handles_delayed_worker_under_cpu_contention"
           ],
-          "hash": "f9cc82c36722c766f66f6d833e2c06a77299dc8522eddf236753cfd6aa518543",
+          "hash": "35f30f09644214a75fd818cb13fad950053722f43b5c8f7b9305e91b90b0d179",
           "importsFiles": [
             "src/role_set/__init__.py",
             "src/role_set/callcache.py",
@@ -15423,7 +15424,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "6894cb9bd2a36f700587754476ccf5c34e6a674b",
+    "commit": "395096357851bdf00c1c9e006a955ac53f11ef5c",
     "tracked": 237
   },
   "landings": [
