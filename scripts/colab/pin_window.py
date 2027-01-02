@@ -3536,7 +3536,7 @@ def ensure_zstandard() -> dict[str, str]:
 
 
 def _safe_tar_filter(member, dest_path: str):
-    """Reject absolute paths, '..' segments, and links outside dest_path before delegating to tarfile.data_filter."""
+    """Reject absolute paths, '..' segments, links outside dest_path, and device/FIFO members before delegating to tarfile.data_filter."""
 
     import tarfile as _tarfile  # noqa: PLC0415
 
@@ -3547,6 +3547,8 @@ def _safe_tar_filter(member, dest_path: str):
     parts = [p for p in norm_slashes.split("/") if p]
     if ".." in parts:
         raise RuntimeError(f"REFUSED: '..' segment in tar archive member: {raw_name!r}")
+    if member.isdev():
+        raise RuntimeError(f"REFUSED: special device/FIFO member in tar archive: {raw_name!r}")
     dest_real = os.path.realpath(dest_path)
     target_real = os.path.realpath(os.path.join(dest_real, *parts))
     if os.path.commonpath([target_real, dest_real]) != dest_real:

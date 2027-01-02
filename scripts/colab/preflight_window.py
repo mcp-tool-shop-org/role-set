@@ -28,7 +28,7 @@ import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pin_window import requires_python_allows  # noqa: E402 - the same rule the window applies
+from pin_window import _safe_tar_filter, requires_python_allows  # noqa: E402 - the same rule the window applies
 
 
 
@@ -40,6 +40,17 @@ def run(cmd: list[str], cwd: Path | None = None) -> str:
     if out.returncode != 0:
         raise RuntimeError(f"{' '.join(cmd[:4])}... exit {out.returncode}: {(out.stderr or out.stdout)[-1200:]}")
     return out.stdout
+
+
+def safe_extract_tar(archive: Path, dest: Path) -> None:
+    """Validate every tar member before extracting `archive` into `dest`."""
+    dest.mkdir(parents=True, exist_ok=True)
+    dest_str = str(dest)
+    with tarfile.open(archive, mode="r:*") as tf:
+        members = tf.getmembers()
+        for member in members:
+            _safe_tar_filter(member, dest_str)
+        tf.extractall(dest, members=members, filter=_safe_tar_filter)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -90,9 +101,7 @@ def main(argv: list[str] | None = None) -> int:
 
         pack = work / "pack"
         shutil.rmtree(pack, ignore_errors=True)
-        pack.mkdir()
-        with tarfile.open(a.pack) as tf:
-            tf.extractall(pack)  # noqa: S202 - our own pack, built from a pinned commit
+        safe_extract_tar(a.pack, pack)
         run([str(role_set), "pack", "verify", "--pack", str(pack)], cwd=rs_src)
         steps.append("pack verifies")
 

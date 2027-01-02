@@ -284,3 +284,121 @@ def test_ci_installs_exactly_the_pinned_uv_because_the_window_script_refuses_any
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     setups = ci.count("astral-sh/setup-uv@")
     assert setups and ci.count(f'version: "{pw.UV_VERSION}"') == setups
+
+
+def _write_tar(path: Path, entries: list[tuple[str, bytes | None, int, str | None, bytes]]) -> Path:
+    import io
+    import tarfile
+
+    with tarfile.open(path, "w", format=tarfile.PAX_FORMAT) as tf:
+        for name, data, mode, linkname, mtype in entries:
+            ti = tarfile.TarInfo(name)
+            ti.mode = mode
+            ti.type = mtype
+            if linkname is not None:
+                ti.linkname = linkname
+            if data is not None:
+                ti.size = len(data)
+                tf.addfile(ti, io.BytesIO(data))
+            else:
+                tf.addfile(ti)
+    return path
+
+
+def test_preflight_safe_extract_tar_extracts_valid_archive(tmp_path):
+    import tarfile
+
+    pre = _preflight()
+    archive = _write_tar(
+        tmp_path / "good.tar",
+        [
+            ("pack/manifest.json", b'{"ok": true}\n', 0o644, None, tarfile.REGTYPE),
+            ("pack/sub/data.txt", b"hello\n", 0o644, None, tarfile.REGTYPE),
+        ],
+    )
+    dest = tmp_path / "out"
+    pre.safe_extract_tar(archive, dest)
+    assert (dest / "pack" / "manifest.json").read_text(encoding="utf-8") == '{"ok": true}\n'
+    assert (dest / "pack" / "sub" / "data.txt").read_text(encoding="utf-8") == "hello\n"
+
+
+@pytest.mark.parametrize(
+    ("bad_entry", "expected_err"),
+    [
+        (("/etc/passwd", b"bad\n", 0o644, None, b"0"), r"REFUSED: absolute path in tar archive"),
+        (("C:/Windows/evil.txt", b"bad\n", 0o644, None, b"0"), r"REFUSED: absolute path in tar archive"),
+        (("C:evil.txt", b"bad\n", 0o644, None, b"0"), r"REFUSED: absolute path in tar archive"),
+        (("../escaped.txt", b"bad\n", 0o644, None, b"0"), r"REFUSED: '\.\.' segment in tar archive member"),
+        (("pack/../../escaped.txt", b"bad\n", 0o644, None, b"0"), r"REFUSED: '\.\.' segment in tar archive member"),
+        (("pack/link", None, 0o777, "../../escaped.txt", b"2"), r"REFUSED: link outside destination"),
+        (("pack/abslink", None, 0o777, "/etc/passwd", b"2"), r"REFUSED: absolute link target"),
+        (("pack/hardlink", None, 0o644, "../escaped.txt", b"1"), r"REFUSED: link outside destination"),
+        (("pack/devfifo", None, 0o644, None, b"6"), r"REFUSED: special device/FIFO member"),
+        (("pack/devchr", None, 0o644, None, b"3"), r"REFUSED: special device/FIFO member"),
+        (("pack/devblk", None, 0o644, None, b"4"), r"REFUSED: special device/FIFO member"),
+    ],
+)
+def test_preflight_safe_extract_tar_refuses_unsafe_members_before_extracting(tmp_path, bad_entry, expected_err):
+    import tarfile
+
+    pre = _preflight()
+    archive = _write_tar(
+        tmp_path / "bad.tar",
+        [
+            ("pack/benign.txt", b"ok\n", 0o644, None, tarfile.REGTYPE),
+            bad_entry,
+        ],
+    )
+    dest = tmp_path / "out"
+    with pytest.raises(RuntimeError, match=expected_err):
+        pre.safe_extract_tar(archive, dest)
+    assert not (dest / "pack" / "benign.txt").exists()
+    assert not (tmp_path / "escaped.txt").exists()
+
+
+def test_preflight_main_refuses_malicious_pack_tar_before_verify(tmp_path, monkeypatch, capsys):
+    import tarfile
+
+    pre = _preflight()
+    (tmp_path / "role-set" / ".git").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "role-set" / "pyproject.toml").write_text('[project]\nrequires-python = ">=3.13"\n', encoding="utf-8")
+    scripts = tmp_path / "rs-venv" / ("Scripts" if sys.platform == "win32" else "bin")
+    scripts.mkdir(parents=True)
+    (scripts / ("role-set.exe" if sys.platform == "win32" else "role-set")).write_text("", encoding="utf-8")
+    rnd_mod = tmp_path / "rnd" / "mcptoolshop_rnd" / "localbuilders"
+    rnd_mod.mkdir(parents=True)
+    (tmp_path / "rnd" / ".git").mkdir()
+    (rnd_mod / "__init__.py").write_text("", encoding="utf-8")
+    (tmp_path / "rnd" / "mcptoolshop_rnd" / "__init__.py").write_text("", encoding="utf-8")
+    (rnd_mod / "proxy.py").write_text("def load_candidate_config(path, cid):\n    return None\n", encoding="utf-8")
+
+    pack_tar = _write_tar(
+        tmp_path / "p.tar",
+        [("../escaped.txt", b"bad\n", 0o644, None, tarfile.REGTYPE)],
+    )
+    assert pack_tar.is_file()
+
+    calls: list[list[str]] = []
+
+    def fake_run(cmd, cwd=None):
+        calls.append(cmd)
+        if cmd[:2] == ["uv", "--version"]:
+            return f"uv {pre.UV_VERSION}"
+        if "sys.version" in " ".join(cmd):
+            return pre.ROLE_SET_PYTHON
+        return ""
+
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    monkeypatch.setattr(pre, "run", fake_run)
+    pre_loaded = {k for k in sys.modules if k == "mcptoolshop_rnd" or k.startswith("mcptoolshop_rnd.")}
+    try:
+        rc = pre.main(_preflight_args(tmp_path))
+    finally:
+        for k in list(sys.modules):
+            if (k == "mcptoolshop_rnd" or k.startswith("mcptoolshop_rnd.")) and k not in pre_loaded:
+                sys.modules.pop(k, None)
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert "REFUSED:" in out
+    assert not (tmp_path / "escaped.txt").exists()
+    assert not any("verify" in c for c in calls)
